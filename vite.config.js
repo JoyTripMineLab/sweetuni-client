@@ -10,6 +10,7 @@ export default defineConfig({
   base: '/client/',
   resolve: {
     alias: {
+      '@': path.resolve(__dirname, 'src'),
       '@vue/compiler-sfc': path.resolve(__dirname, 'node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js')
     }
   },

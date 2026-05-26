@@ -14,7 +14,8 @@ const routes = [
   { path: '/couple', component: () => import('../views/Couple.vue') },
   { path: '/letter', component: () => import('../views/Letter.vue') },
   { path: '/baby', component: () => import('../views/Baby.vue') },
-  { path: '/vow', component: () => import('../views/Vow.vue') }
+  { path: '/vow', component: () => import('../views/Vow.vue') },
+  { path: '/invitation', component: () => import('../views/Invitation.vue'), meta: { title: '电子喜帖' } }
 ]
 
 const router = createRouter({
