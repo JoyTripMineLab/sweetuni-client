@@ -123,7 +123,7 @@
       <div class="content-video-side">
         <div class="sub-section-header">
           <span class="sub-section-title">喜阅</span>
-          <div class="more-dots" @click="$router.push('/works')">● ● ●</div>
+          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
         </div>
         <div class="video-wrapper">
           <van-swipe class="video-swipe" :autoplay="3000" :loop="true" indicator-color="#e85d75">
@@ -144,7 +144,7 @@
       <div class="content-photo-side">
         <div class="sub-section-header">
           <span class="sub-section-title">喜阅</span>
-          <div class="more-dots" @click="$router.push('/works')">● ● ●</div>
+          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
         </div>
         <div class="photo-stack">
           <van-swipe class="photo-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
@@ -165,8 +165,8 @@
     <!-- 8. 喜庆日历板块 -->
     <div class="calendar-section">
       <div class="section-header">
-        <div class="section-title">喜庆日历</div>
-        <div class="more-dots" @click="$router.push('/calendar')">● ● ●</div>
+        <div class="section-title">喜庆</div>
+        <div class="more-ellipsis" @click="$router.push('/calendar')">···</div>
       </div>
       <div class="event-list">
         <div
@@ -218,6 +218,28 @@
         @cancel="showCityPicker = false"
       />
     </van-popup>
+
+    <!-- 底部公示区 -->
+    <div class="footer-zone">
+      <div class="footer-line">
+        <span>运营主体：佯装秀设数字文创工作室</span>
+        <span class="sep">|</span>
+        <a href="https://520.baby" target="_blank">官网：520.baby</a>
+        <span class="sep">|</span>
+        <span>ICP备XXXXXXXX号</span>
+      </div>
+      <div class="footer-line">
+        <a href="/#/guidance" target="_blank">指导单位：@南阳市委宣传部</a>
+        <span class="sep">、</span>
+        <a href="/#/guidance" target="_blank">@南阳市民政局</a>
+        <span class="sep">|</span>
+        <a href="/privacy">隐私政策</a>
+        <span class="sep">|</span>
+        <a href="/terms">用户协议</a>
+        <span class="sep">|</span>
+        <a href="/disclaimer">免责声明</a>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -280,6 +302,22 @@ const banners = ref([
     emoji: '🎁',
     bg: 'linear-gradient(135deg, #c92a42, #8b1a2d)',
     link: '/confession/valentine'
+  },
+  {
+    id: 4,
+    title: '端午甜蜜告白夜',
+    sub: '共度传统佳节，传递甜蜜心意',
+    emoji: '🐉',
+    bg: 'linear-gradient(135deg, #e85d75, #f5a623)',
+    link: '/confession/dragon-boat'
+  },
+  {
+    id: 5,
+    title: '城市联动甜蜜计划',
+    sub: '全城甜蜜联动，为爱加油',
+    emoji: '💕',
+    bg: 'linear-gradient(135deg, #c92a42, #e85d75)',
+    link: '/confession/city-link'
   }
 ])
 
@@ -394,7 +432,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.home { background: #faf7f5; min-height: 100vh; padding-bottom: 70px; }
+.home { background: #faf7f5; min-height: 100vh; padding-bottom: 90px; }
 
 /* 1. 顶部导航区 */
 .top-nav {
@@ -514,7 +552,7 @@ onMounted(async () => {
   margin-bottom: 8px;
 }
 .sub-section-title { font-size: 12px; font-weight: 700; color: #333; }
-.more-dots { font-size: 9px; color: #ccc; letter-spacing: 2px; cursor: pointer; }
+.more-ellipsis { font-size: 8px; color: #ccc; letter-spacing: 1px; cursor: pointer; }
 
 /* 视频区 */
 .video-wrapper { flex: 1; }
@@ -616,4 +654,24 @@ onMounted(async () => {
   position: relative; top: -24px;
   box-shadow: 0 4px 12px rgba(232,93,117,0.35);
 }
+
+/* 10. 底部公示区 */
+.footer-zone {
+  padding: 12px 16px 16px;
+  background: #faf7f5;
+  text-align: center;
+}
+.footer-line {
+  font-size: 10px;
+  color: #bbb;
+  line-height: 1.8;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+.footer-line a { color: #bbb; text-decoration: none; }
+.footer-line a:hover { color: #e85d75; }
+.sep { color: #ddd; }
 </style>
