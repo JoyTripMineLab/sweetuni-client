@@ -117,41 +117,48 @@
       </div>
     </div>
 
-    <!-- 7. 喜悦喜阅板块（左右并排） -->
+    <!-- 7. 喜阅板块（左视频16:9 / 右双照片框） -->
     <div class="content-section">
-      <div class="sub-section">
-        <div class="sub-section-header">
-          <span class="sub-section-title">喜悦</span>
-          <div class="more-dots" @click="$router.push('/works')">● ● ●</div>
-        </div>
-        <van-swipe class="sub-swipe" :autoplay="3000" :loop="true" indicator-color="#e85d75">
-          <van-swipe-item v-for="work in works" :key="work.id" @click="goWorkDetail(work)">
-            <div class="sub-card">
-              <div class="card-cover">
-                <img :src="work.cover" :alt="work.title" />
-                <div class="card-tag">{{ work.tag }}</div>
-              </div>
-              <div class="card-title">{{ work.title }}</div>
-            </div>
-          </van-swipe-item>
-        </van-swipe>
-      </div>
-      <div class="sub-section">
+      <!-- 左侧：Vlog视频区 16:9 -->
+      <div class="content-video-side">
         <div class="sub-section-header">
           <span class="sub-section-title">喜阅</span>
           <div class="more-dots" @click="$router.push('/works')">● ● ●</div>
         </div>
-        <van-swipe class="sub-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
-          <van-swipe-item v-for="work in works2" :key="work.id" @click="goWorkDetail(work)">
-            <div class="sub-card">
-              <div class="card-cover">
-                <img :src="work.cover" :alt="work.title" />
-                <div class="card-tag">{{ work.tag }}</div>
+        <div class="video-wrapper">
+          <van-swipe class="video-swipe" :autoplay="3000" :loop="true" indicator-color="#e85d75">
+            <van-swipe-item v-for="v in videos" :key="v.id" @click="goWorkDetail(v)">
+              <div class="video-card">
+                <div class="video-cover">
+                  <img :src="v.cover" :alt="v.title" />
+                  <div class="play-icon">▶</div>
+                  <div class="video-tag">{{ v.tag }}</div>
+                </div>
+                <div class="video-title">{{ v.title }}</div>
               </div>
-              <div class="card-title">{{ work.title }}</div>
-            </div>
-          </van-swipe-item>
-        </van-swipe>
+            </van-swipe-item>
+          </van-swipe>
+        </div>
+      </div>
+      <!-- 右侧：上下两个照片框（婚纱照） -->
+      <div class="content-photo-side">
+        <div class="sub-section-header">
+          <span class="sub-section-title">喜阅</span>
+          <div class="more-dots" @click="$router.push('/works')">● ● ●</div>
+        </div>
+        <div class="photo-stack">
+          <van-swipe class="photo-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
+            <van-swipe-item v-for="p in photos" :key="p.id" @click="goWorkDetail(p)">
+              <div class="photo-card">
+                <div class="photo-cover">
+                  <img :src="p.cover" :alt="p.title" />
+                  <div class="photo-tag">{{ p.tag }}</div>
+                </div>
+                <div class="photo-title">{{ p.title }}</div>
+              </div>
+            </van-swipe-item>
+          </van-swipe>
+        </div>
       </div>
     </div>
 
@@ -276,33 +283,45 @@ const banners = ref([
   }
 ])
 
-const works = ref([
+const videos = ref([
   {
     id: 1,
     title: '一场绝美婚礼的全程记录',
-    cover: 'https://via.placeholder.com/160x120/e85d75/ffffff?text=Wedding',
+    cover: 'https://via.placeholder.com/320x180/e85d75/ffffff?text=Wedding+Vlog',
     tag: '婚礼Vlog'
   },
   {
     id: 2,
     title: '红衣新娘，美得不可方物',
-    cover: 'https://via.placeholder.com/160x120/c92a42/ffffff?text=Dress',
-    tag: '婚纱照'
+    cover: 'https://via.placeholder.com/320x180/c92a42/ffffff?text=Dress+Vlog',
+    tag: '婚纱Vlog'
   }
 ])
 
-const works2 = ref([
+const photos = ref([
   {
     id: 3,
     title: '情侣日常甜蜜瞬间',
-    cover: 'https://via.placeholder.com/160x120/f5a623/ffffff?text=Love',
+    cover: 'https://via.placeholder.com/160x100/f5a623/ffffff?text=Love',
     tag: '日常影像'
   },
   {
     id: 4,
     title: '婚礼纪实感人瞬间',
-    cover: 'https://via.placeholder.com/160x120/8b1a2d/ffffff?text=Memory',
+    cover: 'https://via.placeholder.com/160x100/8b1a2d/ffffff?text=Memory',
     tag: '婚礼纪实'
+  },
+  {
+    id: 5,
+    title: '婚纱照精选',
+    cover: 'https://via.placeholder.com/160x100/e85d75/ffffff?text=Photo',
+    tag: '婚纱照'
+  },
+  {
+    id: 6,
+    title: '婚礼花絮',
+    cover: 'https://via.placeholder.com/160x100/c92a42/ffffff?text=Clip',
+    tag: '婚礼花絮'
   }
 ])
 
@@ -483,40 +502,72 @@ onMounted(async () => {
 .nav-icon { font-size: 28px; }
 .nav-item span { font-size: 12px; color: #333; }
 
-/* 7. 喜悦喜阅板块（左右并排） */
+/* 7. 喜阅板块（左视频16:9 / 右双照片框） */
 .content-section {
-  display: flex; gap: 12px;
+  display: flex; gap: 10px;
   padding: 12px 16px; background: #fff; margin-top: 12px;
 }
-.sub-section { flex: 1; }
+.content-video-side { flex: 1.4; display: flex; flex-direction: column; }
+.content-photo-side { flex: 1; display: flex; flex-direction: column; }
 .sub-section-header {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 8px;
 }
 .sub-section-title { font-size: 12px; font-weight: 700; color: #333; }
 .more-dots { font-size: 9px; color: #ccc; letter-spacing: 2px; cursor: pointer; }
-.sub-swipe { height: 110px; }
-.sub-card { padding: 0 2px; }
-.card-cover {
+
+/* 视频区 */
+.video-wrapper { flex: 1; }
+.video-swipe { height: 100%; }
+.video-card { padding: 0 2px; }
+.video-cover {
   position: relative; border-radius: 8px; overflow: hidden;
-  background: #f0e8e5; height: 80px;
+  background: #f0e8e5; aspect-ratio: 16/9; height: auto;
 }
-.card-cover img { width: 100%; height: 100%; object-fit: cover; }
-.card-tag {
+.video-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.play-icon {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(232,93,117,0.85); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 36px; text-align: center;
+}
+.video-tag {
+  position: absolute; bottom: 6px; left: 8px;
+  background: rgba(232,93,117,0.85); color: #fff;
+  font-size: 10px; padding: 2px 8px; border-radius: 8px;
+}
+.video-title {
+  font-size: 12px; color: #333; margin-top: 8px;
+  line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 照片区 */
+.photo-stack { flex: 1; display: flex; flex-direction: column; }
+.photo-swipe { height: 100%; }
+.photo-card { padding: 0 2px; }
+.photo-cover {
+  position: relative; border-radius: 8px; overflow: hidden;
+  background: #f0e8e5; height: 75px;
+}
+.photo-cover img { width: 100%; height: 100%; object-fit: cover; }
+.photo-tag {
   position: absolute; bottom: 4px; left: 6px;
   background: rgba(232,93,117,0.85); color: #fff;
   font-size: 10px; padding: 2px 6px; border-radius: 8px;
 }
-.card-title {
-  font-size: 12px; color: #333; margin-top: 6px;
-  line-height: 1.3; overflow: hidden; text-overflow: ellipsis;
-  white-space: nowrap;
+.photo-title {
+  font-size: 11px; color: #333; margin-top: 6px;
+  line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+
+/* 旧样式隐藏 */
+.sub-swipe, .sub-card, .card-cover, .card-tag, .card-title { display: none; }
 
 /* 8. 喜庆日历板块 */
 .calendar-section {
   padding: 12px 16px; background: #fff; margin-top: 12px;
-  padding-bottom: 80px;
+  padding-bottom: 70px;
 }
 .section-header {
   display: flex; justify-content: space-between; align-items: center;
