@@ -34,17 +34,17 @@
         <van-image
           v-if="isLoggedIn"
           round
-          width="44px"
-          height="44px"
+          width="32px"
+          height="32px"
           :src="userInfo.avatar || defaultAvatar"
         />
         <div v-else class="avatar-placeholder">
-          <van-icon name="user-o" size="22px" color="#999" />
+          <van-icon name="user-o" size="16px" color="#999" />
         </div>
       </div>
-      <div class="user-info">
-        <div class="username">{{ isLoggedIn ? userInfo.nickname : '未登录用户' }}</div>
-        <div class="greeting">{{ greeting }}，{{ isLoggedIn ? userInfo.nickname : '游客' }}</div>
+      <div class="user-info-row">
+        <span class="username">{{ isLoggedIn ? userInfo.nickname : '未登录用户' }}</span>
+        <span class="greeting">{{ greeting }}，{{ isLoggedIn ? userInfo.nickname : '游客' }}</span>
       </div>
     </div>
 
@@ -114,20 +114,43 @@
       </div>
     </div>
 
-    <!-- 7. 喜悦喜阅板块 -->
+    <!-- 7. 喜悦喜阅板块（拆分为左右两个轮播区） -->
     <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">喜悦喜阅（精选内容）</div>
-        <div class="section-more" @click="$router.push('/works')">更多</div>
-      </div>
-      <div class="card-grid">
-        <div class="content-card" v-for="work in works" :key="work.id" @click="goWorkDetail(work)">
-          <div class="card-cover">
-            <img :src="work.cover" :alt="work.title" />
-            <div class="card-tag">{{ work.tag }}</div>
-          </div>
-          <div class="card-title">{{ work.title }}</div>
+      <!-- 左侧：喜悦 -->
+      <div class="sub-section">
+        <div class="sub-section-header">
+          <span class="sub-section-title">喜悦</span>
+          <span class="sub-section-more" @click="$router.push('/works')">更多</span>
         </div>
+        <van-swipe class="sub-swipe" :autoplay="3000" :loop="true" indicator-color="#e85d75">
+          <van-swipe-item v-for="work in works" :key="work.id" @click="goWorkDetail(work)">
+            <div class="sub-card">
+              <div class="card-cover">
+                <img :src="work.cover" :alt="work.title" />
+                <div class="card-tag">{{ work.tag }}</div>
+              </div>
+              <div class="card-title">{{ work.title }}</div>
+            </div>
+          </van-swipe-item>
+        </van-swipe>
+      </div>
+      <!-- 右侧：喜阅 -->
+      <div class="sub-section">
+        <div class="sub-section-header">
+          <span class="sub-section-title">喜阅</span>
+          <span class="sub-section-more" @click="$router.push('/works')">更多</span>
+        </div>
+        <van-swipe class="sub-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
+          <van-swipe-item v-for="work in works2" :key="work.id" @click="goWorkDetail(work)">
+            <div class="sub-card">
+              <div class="card-cover">
+                <img :src="work.cover" :alt="work.title" />
+                <div class="card-tag">{{ work.tag }}</div>
+              </div>
+              <div class="card-title">{{ work.title }}</div>
+            </div>
+          </van-swipe-item>
+        </van-swipe>
       </div>
     </div>
 
@@ -261,6 +284,22 @@ const works = ref([
   }
 ])
 
+// 喜阅数据
+const works2 = ref([
+  {
+    id: 3,
+    title: '情侣日常甜蜜瞬间',
+    cover: 'https://via.placeholder.com/160x120/f5a623/ffffff?text=Love',
+    tag: '日常影像'
+  },
+  {
+    id: 4,
+    title: '婚礼纪实感人瞬间',
+    cover: 'https://via.placeholder.com/160x120/8b1a2d/ffffff?text=Memory',
+    tag: '婚礼纪实'
+  }
+])
+
 // 今日活动
 const todayEvent = ref({
   date: '06-14',
@@ -348,8 +387,8 @@ onMounted(async () => {
 /* 2. 滚动公告区 */
 .notice-bar {
   display: flex; align-items: center;
-  padding: 10px 12px; background: #fff5f5;
-  border-bottom: 1px solid #f0e8e5; gap: 8px; cursor: pointer;
+  padding: 4px 12px; background: transparent;
+  gap: 8px; cursor: pointer;
 }
 .notice-left { color: #e85d75; display: flex; align-items: center; }
 .notice-scroll-wrapper { flex: 1; overflow: hidden; }
@@ -364,32 +403,32 @@ onMounted(async () => {
 
 /* 3. 用户登录区 */
 .user-zone {
-  display: flex; align-items: center; gap: 12px;
-  padding: 16px; background: #fff;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; background: #fff;
   cursor: pointer;
 }
 .user-avatar .avatar-placeholder {
-  width: 44px; height: 44px; border-radius: 50%;
+  width: 32px; height: 32px; border-radius: 50%;
   background: #f5f5f5; display: flex; align-items: center; justify-content: center;
 }
-.user-info { display: flex; flex-direction: column; gap: 2px; }
-.username { font-size: 15px; font-weight: 600; color: #333; }
+.user-info-row { display: flex; align-items: center; gap: 6px; }
+.username { font-size: 14px; font-weight: 600; color: #333; }
 .greeting { font-size: 12px; color: #999; }
 
 /* 4. 一级功能按钮区 */
 .primary-actions {
   display: grid; grid-template-columns: repeat(4, 1fr);
-  gap: 10px; padding: 12px 16px; background: #fff;
+  gap: 6px; padding: 8px 16px; background: #fff;
   border-top: 1px solid #f0e8e5;
 }
 .action-btn {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 12px 0; background: #faf7f5; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 0; background: #faf7f5; border-radius: 10px;
   cursor: pointer; transition: background 0.2s;
 }
 .action-btn:hover { background: #f0e8e5; }
-.action-icon { font-size: 24px; }
-.action-btn span { font-size: 12px; color: #333; font-weight: 500; }
+.action-icon { font-size: 22px; }
+.action-btn span { font-size: 11px; color: #333; font-weight: 500; }
 
 /* 5. 活动轮播Banner区 */
 .banner-section { padding: 12px 0 0; }
@@ -420,42 +459,41 @@ onMounted(async () => {
 .nav-icon { font-size: 28px; }
 .nav-item span { font-size: 12px; color: #333; }
 
-/* 7. 喜悦喜阅板块 */
+/* 7. 喜悦喜阅板块（双轮播区） */
 .content-section {
-  padding: 16px; background: #fff; margin-top: 12px;
+  padding: 12px 16px; background: #fff; margin-top: 12px;
 }
-.section-header {
+.sub-section { margin-bottom: 12px; }
+.sub-section:last-child { margin-bottom: 0; }
+.sub-section-header {
   display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
-.section-title { font-size: 16px; font-weight: 700; color: #333; }
-.section-more, .section-subscribe {
-  font-size: 12px; color: #e85d75; cursor: pointer;
-}
-.card-grid {
-  display: grid; grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-.content-card { cursor: pointer; }
+.sub-section-title { font-size: 14px; font-weight: 700; color: #333; }
+.sub-section-more { font-size: 11px; color: #e85d75; cursor: pointer; }
+.sub-swipe { height: 110px; }
+.sub-card { padding: 0 2px; }
 .card-cover {
   position: relative; border-radius: 8px; overflow: hidden;
-  background: #f0e8e5; height: 120px;
+  background: #f0e8e5; height: 80px;
 }
 .card-cover img { width: 100%; height: 100%; object-fit: cover; }
 .card-tag {
-  position: absolute; bottom: 6px; left: 6px;
+  position: absolute; bottom: 4px; left: 6px;
   background: rgba(232,93,117,0.85); color: #fff;
-  font-size: 10px; padding: 2px 8px; border-radius: 10px;
+  font-size: 10px; padding: 2px 6px; border-radius: 8px;
 }
 .card-title {
-  font-size: 13px; color: #333; margin-top: 8px;
-  line-height: 1.4; overflow: hidden; text-overflow: ellipsis;
+  font-size: 12px; color: #333; margin-top: 6px;
+  line-height: 1.3; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap;
 }
+.card-grid { display: none; /* 旧布局隐藏 */ }
 
 /* 8. 喜庆日历板块 */
 .calendar-section {
-  padding: 16px; background: #fff; margin-top: 12px;
+  padding: 12px 16px; background: #fff; margin-top: 12px;
+  padding-bottom: 80px;
 }
 .today-event {
   display: flex; align-items: center; gap: 10px;
@@ -473,21 +511,25 @@ onMounted(async () => {
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0;
   display: flex; align-items: flex-end; justify-content: space-around;
-  padding: 8px 0 20px; background: #fff;
+  padding: 6px 0 12px; background: #fff;
   border-top: 1px solid #f0e8e5;
   z-index: 200;
 }
 .bottom-nav .nav-item {
   display: flex; flex-direction: column; align-items: center;
-  gap: 3px; cursor: pointer; padding: 0 8px;
+  gap: 2px; cursor: pointer; padding: 0 6px;
+  min-width: 44px;
 }
-.bottom-nav .nav-item span { font-size: 10px; color: #999; }
+.bottom-nav .nav-item i, .bottom-nav .nav-item .van-icon { font-size: 18px !important; }
+.bottom-nav .nav-item span { font-size: 9px; color: #999; }
+.bottom-nav .nav-item-center { position: relative; }
 .bottom-nav .nav-item-center .center-icon {
-  width: 50px; height: 50px; border-radius: 50%;
+  width: 44px; height: 44px; border-radius: 50%;
   background: linear-gradient(135deg, #e85d75, #c92a42);
-  color: #fff; font-size: 18px; font-weight: 800;
+  color: #fff; font-size: 16px; font-weight: 800;
   display: flex; align-items: center; justify-content: center;
-  margin-bottom: 2px;
+  position: relative; top: -16px;
+  box-shadow: 0 4px 12px rgba(232,93,117,0.4);
 }
 .bottom-nav .nav-item-center span { color: #e85d75; font-weight: 600; }
 </style>
