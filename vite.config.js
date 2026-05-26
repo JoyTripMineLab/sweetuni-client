@@ -1,9 +1,18 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   plugins: [vue()],
   base: '/client/',
+  resolve: {
+    alias: {
+      '@vue/compiler-sfc': path.resolve(__dirname, 'node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js')
+    }
+  },
   server: {
     port: 5173,
     proxy: {
