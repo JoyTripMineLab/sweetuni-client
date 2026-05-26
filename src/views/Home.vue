@@ -194,19 +194,19 @@
     <!-- 9. 底部导航栏 -->
     <div class="bottom-nav">
       <div class="nav-item" @click="$router.push('/')">
-        <van-icon name="home-o" />
+        <span class="nav-label">喜面</span>
       </div>
       <div class="nav-item" @click="$router.push('/market')">
-        <van-icon name="shop-o" />
+        <span class="nav-label">喜铺</span>
       </div>
       <div class="nav-item-center" @click="$router.push('/personal')">
         <div class="center-hex">囍</div>
       </div>
-      <div class="nav-item" @click="$router.push('/fortune')">
-        <van-icon name="star-o" />
-      </div>
       <div class="nav-item" @click="$router.push('/couple')">
-        <van-icon name="fire-o" />
+        <span class="nav-label">喜事</span>
+      </div>
+      <div class="nav-item" @click="$router.push('/fortune')">
+        <span class="nav-label">喜签</span>
       </div>
     </div>
 
@@ -594,7 +594,7 @@ onMounted(async () => {
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0;
   display: flex; align-items: flex-start; justify-content: space-around;
-  height: 40px; background: #fff;
+  height: 48px; background: #fff;
   border-top: 1px solid #f0e8e5;
   z-index: 200;
 }
@@ -602,17 +602,18 @@ onMounted(async () => {
   display: flex; align-items: center; justify-content: center;
   flex: 1; height: 100%; cursor: pointer;
 }
-.bottom-nav .nav-item .van-icon { font-size: 18px; color: #999; }
+.nav-label { font-size: 11px; color: #999; white-space: nowrap; }
 .nav-item-center {
   display: flex; align-items: flex-start; justify-content: center;
   flex: 1; height: 100%;
 }
 .center-hex {
-  width: 40px; height: 40px;
+  width: 48px; height: 48px;
   background: linear-gradient(135deg, #e85d75, #c92a42);
-  color: #fff; font-size: 14px; font-weight: 900;
+  color: #fff; font-size: 16px; font-weight: 900;
   display: flex; align-items: center; justify-content: center;
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  position: relative; top: -20px;
+  position: relative; top: -24px;
+  box-shadow: 0 4px 12px rgba(232,93,117,0.35);
 }
 </style>
