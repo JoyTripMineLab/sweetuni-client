@@ -64,7 +64,7 @@
       </div>
       <div class="action-btn" @click="$router.push('/vow')">
         <div class="action-icon">📜</div>
-        <span>订契约</span>
+        <span>订婚书</span>
       </div>
     </div>
 
