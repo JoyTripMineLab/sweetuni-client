@@ -222,7 +222,7 @@
     <!-- 底部公示区 -->
     <div class="footer-zone">
       <div class="footer-line">
-        <span>运营主体：佯装秀设数字文创工作室</span>
+        <span>运营主体：520世界告白日 · 申报主体：佯装秀设数字文创工作室</span>
         <span class="sep">|</span>
         <a href="https://520.baby" target="_blank">官网：520.baby</a>
         <span class="sep">|</span>
@@ -230,17 +230,13 @@
       </div>
       <div class="footer-line">
         <a href="/#/guidance" target="_blank">指导单位：@南阳市委宣传部</a>
-        <span class="sep">、</span>
-        <a href="/#/guidance" target="_blank">@南阳市民政局</a>
+        <span class="sep">@南阳市民政局</span>
         <span class="sep">|</span>
         <a href="/privacy">隐私政策</a>
         <span class="sep">|</span>
         <a href="/terms">用户协议</a>
         <span class="sep">|</span>
         <a href="/disclaimer">免责声明</a>
-      </div>
-      <div class="footer-line">
-        <span>520世界告白日 · 申报主体：佯装秀设（南阳）数字文创工作室</span>
       </div>
     </div>
   </div>
