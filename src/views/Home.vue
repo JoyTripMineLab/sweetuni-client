@@ -239,6 +239,9 @@
         <span class="sep">|</span>
         <a href="/disclaimer">免责声明</a>
       </div>
+      <div class="footer-line">
+        <span>520世界告白日 · 申报主体：佯装秀设（南阳）数字文创工作室</span>
+      </div>
     </div>
   </div>
 </template>
