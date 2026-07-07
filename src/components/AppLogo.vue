@@ -1,12 +1,13 @@
 <script setup>
 /**
- * 喜盟 AppLogo
- * 主体：双喜 (囍) 字 · 加粗居中 · 六边形外框 (寓意六合：东南西北上下)
- * 未央主理 · 2026-06-30 v2
+ * 喜盟 AppLogo · v3
+ * 沐燊 7/7 22:59 设计 · 双喜 + M monogram 融合
+ * 上半: 两个"喜"字(红色描边空心)
+ * 下半: "M"字母(黄色实心)
  */
 defineProps({
   size: { type: [Number, String], default: 52 },
-  variant: { type: String, default: 'tabbar' }  // 'tabbar'(首选，中央按钮用)
+  variant: { type: String, default: 'tabbar' }
 })
 </script>
 
@@ -16,51 +17,51 @@ defineProps({
     xmlns="http://www.w3.org/2000/svg"
     class="app-logo"
   >
-    <!-- ─── 1. 六边形外框 (六合：东南西北 + 上下) ─── -->
-    <!-- 平顶六边形，点 (8,32) (24,8) (56,8) ... 实际用标准六边形 -->
-    <polygon points="20,4 44,4 60,32 44,60 20,60 4,32"
-      fill="white"
-      stroke="#c2185b"
-      stroke-width="2.5"
+    <!-- ─── 1. 上半: 双「喜」字 (红色描边空心) ─── -->
+    <!-- 左"喜" -->
+    <g transform="translate(8 4)">
+      <!-- 士: 一 + 士 -->
+      <line x1="2" y1="2" x2="14" y2="2" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round" />
+      <line x1="3" y1="7" x2="13" y2="7" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round" />
+      <line x1="6" y1="5" x2="6" y2="10" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round" />
+      <line x1="10" y1="5" x2="10" y2="10" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round" />
+      <!-- 口 (上半) -->
+      <path d="M2 13 H14 V18 H2 Z" fill="none" stroke="#c2185b" stroke-width="2.5" stroke-linejoin="round" />
+      <!-- 口 (下半, 更宽) -->
+      <path d="M1 22 H15 V30 H1 Z" fill="none" stroke="#c2185b" stroke-width="2.5" stroke-linejoin="round" />
+    </g>
+    <!-- 右"喜" -->
+    <g transform="translate(34 4)">
+      <line x1="2" y1="2" x2="14" y2="2" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round" />
+      <line x1="3" y1="7" x2="13" y2="7" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round" />
+      <line x1="6" y1="5" x2="6" y2="10" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round" />
+      <line x1="10" y1="5" x2="10" y2="10" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M2 13 H14 V18 H2 Z" fill="none" stroke="#c2185b" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M1 22 H15 V30 H1 Z" fill="none" stroke="#c2185b" stroke-width="2.5" stroke-linejoin="round" />
+    </g>
+
+    <!-- ─── 2. 下半: "M" monogram (黄色实心) ─── -->
+    <!-- M 字形 · 黄底实心 · 居中 -->
+    <path
+      d="M 18 60
+         L 18 40
+         L 24 40
+         L 32 54
+         L 40 40
+         L 46 40
+         L 46 60
+         L 41 60
+         L 41 47
+         L 34 60
+         L 30 60
+         L 23 47
+         L 23 60
+         Z"
+      fill="#ffd54f"
+      stroke="#e69500"
+      stroke-width="0.5"
       stroke-linejoin="round"
     />
-    <!-- 内描边：六边形里再画一圈淡的，形成"框中框" -->
-    <polygon points="22,8 42,8 56,32 42,56 22,56 8,32"
-      fill="none"
-      stroke="#e8477c"
-      stroke-width="1"
-      stroke-opacity="0.5"
-    />
-
-    <!-- ─── 2. 主体 "囍" 字 ─── -->
-    <!-- 真实中文"囍"字：上下结构，上面一个"喜"，下面一个"喜" -->
-    <!-- 用嵌入的彩色 SVG 文字 -->
-    <text
-      x="32" y="46"
-      text-anchor="middle"
-      font-family="'Songti SC', 'STSong', 'SimSun', 'Noto Serif CJK SC', serif"
-      font-size="36"
-      font-weight="900"
-      fill="url(#xiGradient)"
-      style="letter-spacing: -2px;"
-    >囍</text>
-
-    <!-- ─── 3. 渐变定义 ─── -->
-    <defs>
-      <linearGradient id="xiGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e8477c" />
-        <stop offset="100%" stop-color="#c2185b" />
-      </linearGradient>
-    </defs>
-
-    <!-- ─── 4. 顶部装饰：四瓣花（喜庆点缀） ─── -->
-    <g transform="translate(32 9)">
-      <circle r="2" fill="#e8477c" />
-      <circle r="1.2" cx="-3" cy="0" fill="#ffd54f" />
-      <circle r="1.2" cx="3" cy="0" fill="#ffd54f" />
-      <circle r="1.2" cx="0" cy="-3" fill="#ffd54f" />
-      <circle r="1.2" cx="0" cy="3" fill="#ffd54f" />
-    </g>
   </svg>
 </template>
 
