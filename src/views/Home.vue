@@ -244,29 +244,6 @@
           </van-swipe>
         </div>
       </div>
-      <!-- 右侧：上下两个照片框（喜阅） -->
-      <div class="content-photo-side">
-        <div class="sub-section-header">
-          <span class="sub-section-title">喜阅</span>
-          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
-        </div>
-        <div class="photo-stack">
-          <van-swipe class="photo-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
-            <van-swipe-item v-for="p in photos" :key="p.id" @click="goWorkDetail(p)">
-              <div class="photo-card">
-                <div class="photo-cover">
-                  <img :src="p.cover" :alt="p.title" />
-                  <div class="photo-tag">{{ p.tag }}</div>
-                </div>
-                <div class="photo-title">{{ p.title }}</div>
-              </div>
-            </van-swipe-item>
-          </van-swipe>
-        </div>
-      </div>
-    </div>
-
-    <div class="bliss-section">
       <div class="section-header">
         <div class="section-title">喜盟</div>
         <div class="more-ellipsis">···</div>
@@ -615,33 +592,6 @@ const videos = ref([
     title: '明制汉婚 · 红妆入梦',
     cover: 'https://images.unsplash.com/photo-1604017011826-d48b4a5ec185?w=640&q=80',
     tag: '乐见'
-  }
-])
-
-const photos = ref([
-  {
-    id: 3,
-    title: '结发为夫妻',
-    cover: 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=320&q=80',
-    tag: '喜册'
-  },
-  {
-    id: 4,
-    title: '百年好合',
-    cover: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=320&q=80',
-    tag: '喜册'
-  },
-  {
-    id: 5,
-    title: '花轿迎亲',
-    cover: 'https://images.unsplash.com/photo-1583939002979-37eb5c64281e?w=320&q=80',
-    tag: '喜册'
-  },
-  {
-    id: 6,
-    title: '合卺交杯',
-    cover: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce0d7?w=320&q=80',
-    tag: '喜册'
   }
 ])
 
@@ -1104,28 +1054,21 @@ onMounted(async () => {
 
 /* 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 */
 
-/* 7. 喜阅板块 · 沐燊 7/7 21:05 喜闻/喜阅容器高度对齐(左右两块等高) */
+/* 7. 喜闻板块 · 沐燊 7/7 22:10 删除含小猫咪的喜阅大轮播图 · 喜闻视频块占满整行 */
 .content-section {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1fr;       /* 单列·视频块占满整行 */
   gap: var(--xi-gap-md);
   padding: 0.75rem 1rem;
   background: #fff;
   margin-top: 0;
   width: 100%;
   box-sizing: border-box;
-  grid-auto-rows: 1fr;             /* 沐燊 21:05: 左右两块强制等高 */
 }
 .content-video-side {
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-.content-photo-side {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: var(--xi-gap-md);
 }
 .sub-section-header {
   display: flex;
@@ -1201,52 +1144,6 @@ onMounted(async () => {
   font-size: var(--xi-text-sm);
   color: #333;
   margin-top: 0.5rem;
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.photo-stack {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.photo-swipe {
-  flex: 1;
-  height: 100% !important;
-  min-height: 0;
-}
-.photo-card { padding: 0 0.125rem; }
-.photo-cover {
-  position: relative;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  background: #f0e8e5;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-}
-.photo-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.photo-tag {
-  position: absolute;
-  bottom: 0.25rem;
-  left: auto;
-  right: 0.375rem;
-  background: rgba(232,93,117,0.85);
-  color: #fff;
-  font-size: var(--xi-text-xxs);
-  padding: 0.125rem 0.375rem;
-  border-radius: 0.5rem;
-}
-.photo-title {
-  font-size: var(--xi-text-xs);
-  color: #333;
-  margin-top: 0.375rem;
   line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
