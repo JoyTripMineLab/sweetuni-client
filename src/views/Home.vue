@@ -101,24 +101,45 @@
       </div>
     </div>
 
-    <!-- 5. 活动轮播Banner区 -->
+    <!-- 5. 活动轮播Banner区 · 沐燊 7/7 21:40 规范全参数调整 -->
     <div class="banner-section">
-      <van-swipe class="banner-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
+      <van-swipe
+        ref="bannerSwipe"
+        class="banner-swipe"
+        :autoplay="5000"
+        :loop="true"
+        :show-indicators="true"
+      >
         <van-swipe-item v-for="banner in banners" :key="banner.id" @click="goBannerDetail(banner)">
-          <div class="banner-item" :style="{ background: banner.bg }">
-            <div class="banner-content">
-              <div class="banner-left">
-                <div class="banner-title">{{ banner.title }}</div>
-                <div class="banner-sub">{{ banner.sub }}</div>
-              </div>
-              <div class="banner-right">{{ banner.emoji }}</div>
-            </div>
-            <!-- 右下角眼睛图标 -->
-            <div class="banner-eye" @click.stop="goBannerDetail(banner)">
-              <van-icon name="eye-o" size="18px" color="rgba(255,255,255,0.85)" />
+          <div class="banner-item">
+            <img :src="banner.cover" :alt="banner.title" class="banner-item__img" />
+            <div class="banner-item__overlay">
+              <div class="banner-tag">{{ banner.tag }}</div>
+              <div class="banner-title">{{ banner.title }}</div>
+              <div class="banner-sub">{{ banner.sub }}</div>
             </div>
           </div>
         </van-swipe-item>
+
+        <!-- 左右切换箭头 · 沐燊 7/7 21:40 规范 hover 显示 -->
+        <template #indicator="{ active, total }">
+          <div class="banner-dots">
+            <span
+              v-for="(_, idx) in total"
+              :key="idx"
+              class="banner-dot"
+              :class="{ 'banner-dot--active': active === idx }"
+              @click="bannerSwipeRef?.slideTo(idx)"
+            ></span>
+          </div>
+        </template>
+
+        <div class="banner-arrow banner-arrow--left" @click="prevBanner" v-show="bannerHover">
+          <van-icon name="arrow-left" size="20" color="#fff" />
+        </div>
+        <div class="banner-arrow banner-arrow--right" @click="nextBanner" v-show="bannerHover">
+          <van-icon name="arrow-right" size="20" color="#fff" />
+        </div>
       </van-swipe>
     </div>
 
@@ -566,48 +587,55 @@ const greeting = computed(() => {
   return '夜深了'
 })
 
+// 沐燊 7/7 21:40 规范 · Banner 重写为真实图片 · 5 张 (520盛典 + 集体婚礼 + 情人节 + 端午 + 城市联动)
 const banners = ref([
   {
     id: 1,
-    title: '520 全城告白盛典',
+    title: '520 全程告白盛典',
     sub: '与万人一起，为爱发声',
-    emoji: '🎈',
-    bg: 'linear-gradient(135deg, #e85d75, #c92a42)',
+    tag: '火热报名',
+    cover: '/assets/banner-wedding.jpg',
     link: '/confession/520'
   },
   {
     id: 2,
     title: '南阳首届集体婚礼',
     sub: '集体见证，甜蜜加倍',
-    emoji: '💒',
-    bg: 'linear-gradient(135deg, #f5a623, #e85d75)',
+    tag: '礼制大婚',
+    cover: '/assets/banner-wedding.jpg',
     link: '/event/group-wedding'
   },
   {
     id: 3,
     title: '情人节专属定制',
     sub: '为TA准备一份特别的惊喜',
-    emoji: '🎁',
-    bg: 'linear-gradient(135deg, #c92a42, #8b1a2d)',
+    tag: '甜蜜定制',
+    cover: '/assets/banner-valentine.jpg',
     link: '/confession/valentine'
   },
   {
     id: 4,
     title: '端午甜蜜告白夜',
     sub: '共度传统佳节，传递甜蜜心意',
-    emoji: '🐉',
-    bg: 'linear-gradient(135deg, #e85d75, #f5a623)',
+    tag: '端午佳节',
+    cover: '/assets/banner-qixi.jpg',
     link: '/confession/dragon-boat'
   },
   {
     id: 5,
     title: '城市联动甜蜜计划',
     sub: '全城甜蜜联动，为爱加油',
-    emoji: '💕',
-    bg: 'linear-gradient(135deg, #c92a42, #e85d75)',
+    tag: '全城联动',
+    cover: '/assets/banner-valentine.jpg',
     link: '/confession/city-link'
   }
 ])
+
+const bannerSwipeRef = ref(null)
+const bannerHover = ref(false)
+
+function prevBanner() { bannerSwipeRef.value?.prev() }
+function nextBanner() { bannerSwipeRef.value?.next() }
 
 const videos = ref([
   {
@@ -1026,36 +1054,111 @@ onMounted(async () => {
 .action-btn--red:active .action-icon    { background: #D63066; color: #fff; }
 .action-btn--gold:active .action-icon   { background: #E69500; color: #fff; }
 
-/* 5. 活动轮播Banner区 · 沐燊 7/7 规范: 固定高度 200px */
+/* 5. 活动轮播Banner区 · 沐燊 7/7 21:40 完整规范全参数调整 */
 .banner-section { padding: 0.75rem 0 0; }
 .banner-swipe {
   width: 100%;
-  height: 200px;              /* 规范: 固定高度 200px */
-}
-.banner-item {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  padding: 0 1.5rem;
-  color: #fff;
+  height: 220px;              /* 规范: 固定高度 220px */
   position: relative;
 }
-.banner-content {
+.banner-item {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.banner-item__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.banner-item__overlay {
+  position: absolute;
+  inset: 0;
+  padding: 18px 22px 26px;    /* 规范: 上下50px, 底部18px */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(transparent 35%, rgba(0,0,0,0.6) 100%);
+  color: #fff;
+}
+.banner-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 10px;           /* 规范: 标签内边距 3px 10px */
+  border-radius: 12px;         /* 规范: 圆角 12px */
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+  font-size: 11px;             /* 规范: 标签文字 11px */
+  font-weight: 500;
+  margin-bottom: 8px;
+  border: 0.5px solid rgba(255,255,255,0.3);
+}
+.banner-title {
+  font-size: 22px;             /* 规范: 主标题 22px / 加粗 700 */
+  font-weight: 700;
+  margin-bottom: 4px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  line-height: 1.2;
+}
+.banner-sub {
+  font-size: 14px;             /* 规范: 副标题 14px */
+  opacity: 0.9;
+  line-height: 1.4;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+
+/* 圆点指示器 · 沐燊 7/7 21:40 从右下改到底部居中 */
+.banner-swipe .van-swipe__indicators,
+.banner-dots {
+  display: flex;
+  justify-content: center;     /* 规范: 底部居中 */
+  align-items: center;
+  gap: 4px;
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+}
+.banner-swipe .van-swipe__indicator {
+  width: 16px;                 /* 规范: 常态 16px */
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.4);
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.banner-swipe .van-swipe__indicator--active {
+  width: 20px;                 /* 规范: 激活态 20px */
+  background: #fff;
+}
+
+/* 左右切换箭头 · 沐燊 7/7 21:40 规范 hover 显示 */
+.banner-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-.banner-left { display: flex; flex-direction: column; gap: var(--xi-gap-md); }
-.banner-title { font-size: var(--xi-text-3xl); font-weight: 800; }
-.banner-sub { font-size: var(--xi-text-base); opacity: 0.9; }
-.banner-right { font-size: var(--xi-text-5xl); opacity: 0.8; }
-.banner-eye {
-  position: absolute;
-  bottom: 0.75rem;
-  right: 1rem;
+  justify-content: center;
   cursor: pointer;
-  z-index: 10;
+  z-index: 5;
+  transition: all 0.2s ease;
+  opacity: 0.8;
+}
+.banner-arrow:active { background: rgba(0,0,0,0.45); opacity: 1; }
+.banner-arrow--left { left: 12px; }
+.banner-arrow--right { right: 12px; }
+/* hover 显示 · desktop 体验 */
+@media (hover: hover) {
+  .banner-section:hover .banner-arrow { opacity: 0.8; }
+  .banner-arrow { opacity: 0; }
 }
 
 /* 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 */
