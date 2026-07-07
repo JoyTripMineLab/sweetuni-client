@@ -244,6 +244,35 @@
           </van-swipe>
         </div>
       </div>
+    </div>
+
+    <div class="xi-divider"></div>
+
+    <!-- 7b. 喜阅大轮播图 · 沐燊 7/7 22:17 截图确认 · 从 30d845e 还原 · 喜盟上方 -->
+    <div class="xice-section">
+      <div class="section-header">
+        <div class="section-title">喜阅</div>
+        <div class="more-ellipsis" @click="$router.push('/works')">···</div>
+      </div>
+      <div class="xi-horizontal-cards">
+        <div class="xi-horizontal-cards__track">
+          <div
+            v-for="b in xiceCards"
+            :key="b.id"
+            class="xice-item"
+            @click="goWorkDetail(b)"
+          >
+            <div class="xice-item__img">
+              <img :src="b.cover" :alt="b.title" loading="lazy" />
+              <span class="xice-item__tag">{{ b.tag }}</span>
+            </div>
+            <div class="xice-item__title">{{ b.title }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bliss-section">
       <div class="section-header">
         <div class="section-title">喜盟</div>
         <div class="more-ellipsis">···</div>
@@ -593,6 +622,16 @@ const videos = ref([
     cover: 'https://images.unsplash.com/photo-1604017011826-d48b4a5ec185?w=640&q=80',
     tag: '乐见'
   }
+])
+
+// 沐燊 7/7 · 喜阅大轮播图数据 (复刻设计稿 section 9「喜册 Horizontal」 · 22:17 截图确认)
+const xiceCards = ref([
+  { id: 1, title: '结发为夫妻', tag: '喜册', cover: '/assets/card-hanwedding.jpg' },
+  { id: 2, title: '百年好合', tag: '喜册', cover: '/assets/card-couple.jpg' },
+  { id: 3, title: '花轿迎亲', tag: '喜册', cover: '/assets/card-market.jpg' },
+  { id: 4, title: '合卺交杯', tag: '喜册', cover: '/assets/card-baby.jpg' },
+  { id: 5, title: '明制大婚', tag: '乐见', cover: '/assets/card-hanwedding.jpg' },
+  { id: 6, title: '凤冠霞帧', tag: '乐见', cover: '/assets/card-couple.jpg' }
 ])
 
 const eventList = ref([
@@ -1149,6 +1188,53 @@ onMounted(async () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+/* 7b. 喜阅大轮播图 · 沐燊 7/7 22:17 截图还原 · 复用设计稿 section 9 */
+.xice-section {
+  background: #fff;
+  margin-top: 0;
+  padding: var(--xi-gap-md, 8px) 0;
+}
+.xice-item {
+  flex: 0 0 180px;            /* 沐燊 22:17 截图: 卡片加宽至 180px */
+  background: #fff;
+  border-radius: var(--xi-radius-lg, 12px);
+  overflow: hidden;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 0.2s ease;
+}
+.xice-item:active { transform: scale(0.97); }
+.xice-item__img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;        /* 沐燊 22:17 截图: 3:4 大图 */
+  border-radius: var(--xi-radius-lg, 12px);
+  overflow: hidden;
+  background: var(--bg, #F7F5F3);
+}
+.xice-item__img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.xice-item__tag {
+  position: absolute; top: var(--xi-gap-xs, 4px); left: var(--xi-gap-xs, 4px);
+  padding: 2px 6px;
+  background: rgba(255,255,255,0.92);
+  color: var(--primary, #E8567F);
+  font-size: var(--xi-text-xxs, 10px);
+  font-weight: 600;
+  border-radius: var(--xi-radius-xs, 4px);
+  backdrop-filter: blur(4px);
+}
+.xice-item__title {
+  margin-top: var(--xi-gap-xs, 4px);
+  font-size: var(--xi-text-sm, 12px);
+  color: var(--ink, #2D2926);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 8. 喜庆日历板块 · 横向卡片轨道（沐燊 7/7 设计 · 未央 7/7 落地） */
