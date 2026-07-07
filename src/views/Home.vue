@@ -123,6 +123,7 @@
     </div>
 
     <!-- 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 -->
+    <div class="xi-divider"></div>
 
     <!-- 7. 喜阅板块（左视频16:9 / 右双照片框） -->
     <div class="content-section">
@@ -168,6 +169,8 @@
         </div>
       </div>
     </div>
+
+    <div class="xi-divider"></div>
 
     <!-- 8. 喜庆日历板块 · 横向卡片轨道（沐燊 7/7 设计 · 未央 落地） -->
     <div class="calendar-section">
@@ -219,6 +222,8 @@
       </div>
     </div>
 
+    <div class="xi-divider"></div>
+
     <!-- 9. 喜册横滚卡片 · 沐燊 7/7 复刻设计稿 section 9 -->
     <div class="xice-section">
       <div class="section-header">
@@ -242,6 +247,8 @@
         </div>
       </div>
     </div>
+
+    <div class="xi-divider"></div>
 
     <!-- 10. 甜蜜喜事轮播区 · 沐燊 7/7 整合原 section 6 6 大入口 + 设计稿 section 6 service-card 横滚 -->
     <div class="bliss-section">
@@ -859,12 +866,11 @@ onMounted(async () => {
 .action-btn--red:active .action-icon    { background: #D63066; color: #fff; }
 .action-btn--gold:active .action-icon   { background: #E69500; color: #fff; }
 
-/* 5. 活动轮播Banner区 · 沐燊 7/7 对齐设计稿 16:9 比例 */
+/* 5. 活动轮播Banner区 · 沐燊 7/7 规范: 固定高度 200px */
 .banner-section { padding: 0.75rem 0 0; }
 .banner-swipe {
   width: 100%;
-  aspect-ratio: 16 / 9;       /* 按宽度自动算高度,375 → 211px / 414 → 233px */
-  max-height: 233px;          /* 与设计稿 phone-frame 宽度对齐 */
+  height: 200px;              /* 规范: 固定高度 200px */
 }
 .banner-item {
   height: 100%;

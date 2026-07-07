@@ -118,6 +118,53 @@ html, body, #app {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ─── 沐燊 7/7 规范 · max-width 414px 居中 ─── */
+#app {
+  max-width: 414px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  background: var(--xi-bg);
+}
+
+/* ─── 沐燊 7/7 规范 · 8px 分隔块 ─── */
+.xi-divider {
+  height: 8px;
+  background: #f0f0f0;
+  flex-shrink: 0;
+}
+
+/* ─── 沐燊 7/7 规范 · section-header 公共标题组件 ─── */
+.xi-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 16px 10px;
+}
+.xi-section-header__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.xi-section-header__bar {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--xi-gradient-primary);
+}
+.xi-section-header__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink, #2D2926);
+}
+.xi-section-header__more {
+  font-size: 12px;
+  color: var(--muted, #9B9490);
+  cursor: pointer;
+}
+.xi-section-header__more:active { color: var(--primary, #E8567F); }
+
 /* ─── 全局按钮基底样式（覆盖 Vant 默认） ─── */
 .van-button--primary {
   background: var(--xi-gradient-primary) !important;
