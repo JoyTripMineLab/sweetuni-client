@@ -118,29 +118,49 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.market-index { background: #faf7f5; min-height: 100vh; padding-bottom: 40px; }
+/* 沐燊 7/7 · 整体 token 化对齐设计稿 */
+.market-index {
+  background: var(--bg, #F7F5F3);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
 .city-bar {
-  display: flex; align-items: center; gap: 4px;
-  padding: 12px 16px; background: #fff; font-size: 14px; color: #666;
+  display: flex;
+  align-items: center;
+  gap: var(--xi-gap-xs, 4px);
+  padding: var(--xi-gap-md, 8px) var(--xi-gap-xl, 16px);
+  background: var(--surface, #FFFFFF);
+  font-size: var(--xi-text-md, 14px);
+  color: var(--muted, #9B9490);
 }
 .tab-bar {
-  display: flex; background: #fff;
-  padding: 14px 20px; gap: 28px;
-  overflow-x: auto; scrollbar-width: none;
-  font-size: 16px; justify-content: flex-start;
-  border-bottom: 1px solid #f0ece9;
+  display: flex;
+  background: var(--surface, #FFFFFF);
+  padding: var(--xi-gap-md, 8px) var(--xi-gap-xl, 16px);
+  gap: var(--xi-gap-3xl, 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: var(--xi-text-xl, 16px);
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--rule, #EDE9E6);
 }
 .tab-bar::-webkit-scrollbar { display: none; }
 .tab-bar .tab {
-  color: #666; cursor: pointer; white-space: nowrap;
-  padding-bottom: 4px; border-bottom: 2px solid transparent;
+  color: var(--muted, #9B9490);
+  cursor: pointer;
+  white-space: nowrap;
+  padding-bottom: var(--xi-gap-xs, 4px);
+  border-bottom: 2px solid transparent;
   transition: color 0.2s, border-color 0.2s;
 }
 .tab-bar .tab.active {
-  color: #c8344a; font-weight: bold; border-bottom-color: #c8344a;
+  color: var(--primary, #E8567F);
+  font-weight: bold;
+  border-bottom-color: var(--primary, #E8567F);
 }
 .merchant-blocks {
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 .empty { padding: 60px 16px; }
 </style>
