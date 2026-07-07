@@ -369,7 +369,10 @@
       </div>
     </div>
 
-    <!-- 9. 底部导航栏 -->
+    <!-- 9. 底部导航栏 · 沐燊 7/8 00:00 重做完整规范 -->
+    <!--    Tab顺序: 喜盟 / 喜铺 / (中央囍六边形悬浮按钮) / 喜阅 / 我的 -->
+    <!--    中央 56×56 六边形·下半嵌导航栏·上半悬浮·底部预留 28px -->
+    <!--    字:Tab 10px / 囍 32px / SVG 22×22px / 选中 3px 小圆点 -->
     <div class="bottom-nav">
       <div class="nav-item" @click="$router.push('/')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -377,6 +380,7 @@
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
         <span class="nav-label">喜盟</span>
+        <span v-if="route.path === '/'" class="nav-dot"></span>
       </div>
       <div class="nav-item" @click="$router.push('/market')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -385,13 +389,14 @@
           <path d="M16 10a4 4 0 0 1-8 0"/>
         </svg>
         <span class="nav-label">喜铺</span>
+        <span v-if="route.path === '/market'" class="nav-dot"></span>
       </div>
-      <div class="nav-item-center" @click="showFortuneDialog = true">
-        <div class="tab-bar-center">
-          <div class="center-frame">
-            <AppLogo :size="52" />
-          </div>
-        </div>
+      <!-- 中央 5 个 tab 均分插槽 (以 anchor 位置为准·占位仅用于布局) -->
+      <div class="nav-item nav-center-slot">
+        <!-- 中央六边形悬浮按钮 · 下半嵌导航栏·上半悬浮·clipped polygon -->
+        <button class="nav-center-btn" @click="showFortuneDialog = true" aria-label="喜签抽签">
+          <span class="nav-center-btn__char">囍</span>
+        </button>
       </div>
       <div class="nav-item" @click="$router.push('/couple')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -401,6 +406,7 @@
           <rect x="3" y="14" width="7" height="7"/>
         </svg>
         <span class="nav-label">喜阅</span>
+        <span v-if="route.path === '/couple'" class="nav-dot"></span>
       </div>
       <div class="nav-item" @click="$router.push('/personal')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -408,6 +414,7 @@
           <circle cx="12" cy="7" r="4"/>
         </svg>
         <span class="nav-label">我的</span>
+        <span v-if="route.path === '/personal'" class="nav-dot"></span>
       </div>
     </div>
 
@@ -465,14 +472,14 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { getCities } from '../api/merchants'
 import { showToast, showConfirmDialog } from 'vant'
-import AppLogo from '../components/AppLogo.vue'
 import FortuneDialog from '../components/FortuneDialog.vue'
 import LoginDialog from '../components/LoginDialog.vue'
 
 const router = useRouter()
+const route = useRoute() // 沐燊 7/8 00:00 · nav-dot 选中判断
 
 const currentCity = ref({ name: '南阳', code: 'ny' })
 const cities = ref([])
@@ -1521,11 +1528,11 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  height: 3.75rem;             /* 60px · 沐燊 7/7 加高，与设计稿对齐 */
+  height: 88px;             /* 沐燊 7/8 00:00：底预留 28px 主按钮悬浮高 · 总高 = 60 nav + 28 reserve */
   background: var(--surface, #FFFFFF);
   border-top: 1px solid var(--rule, #EDE9E6);
   z-index: 200;
-  padding: 6px 0 calc(12px + env(safe-area-inset-bottom, 0));  /* 设计稿标准 · 安全区适配 */
+  padding: 6px 0 calc(28px + env(safe-area-inset-bottom, 0)); /* 沐燊 7/8 00:00：底预留 28px = 按钮一半悬空 */
   box-shadow: 0 -2px 8px rgba(232, 86, 127, 0.04);
 }
 .bottom-nav .nav-item {
@@ -1545,8 +1552,8 @@ onMounted(async () => {
 }
 .bottom-nav .nav-item:active { opacity: 0.6; }
 .nav-svg {
-  width: 24px;                /* 设计稿底部 nav SVG 标准 24px · 沐燊 7/7 调大 */
-  height: 24px;
+  width: 22px;                /* 沐燊 7/8 00:00 规范：SVG 22×22px */
+  height: 22px;
   color: currentColor;
   display: block;
   transition: color 0.2s;
@@ -1565,66 +1572,64 @@ onMounted(async () => {
 .bottom-nav .nav-item.router-link-active .nav-label {
   color: var(--nav-active, #E8567F);
 }
-.nav-item-center {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
+/* 沐燊 7/8 00:00 · 中央六边形悬浮主按钮 */
+.nav-center-slot {
   flex: 1;
-  height: 100%;
-  cursor: pointer;
-  padding-top: 0;
-}
-/* 中央 TabBar 复用 TabBarCenter 样式 */
-.tab-bar-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex: 1;
-  height: 100%;
+  padding: 0;
+  /* 占位 item 不响应点击，但中央按钮浮在上面 */
+  pointer-events: none;
   position: relative;
-  padding-top: 4px;
 }
-.center-frame {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.nav-center-btn {
+  /* 固定 56×56 六边形 · 下半嵌导航栏内 · 上半溢出悬浮 */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   width: 56px;
   height: 56px;
-  border-radius: 14px;          /* 沐燊 7/7 23:32 圆角方框·配创意囍字 */
-  background: transparent;       /* AppLogo SVG 自带渐变背景 */
-  box-shadow: 0 4px 14px rgba(194, 24, 91, 0.25);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  position: relative;
-  margin-top: -6px;
-}
-.center-frame::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border-radius: 17px;           /* 外层圆角方框边框 */
-  background: linear-gradient(135deg, #e8477c, #c2185b);
-  z-index: -1;
-  opacity: 0.9;
-}
-.center-frame:active {
-  transform: scale(0.92);
-  box-shadow: 0 2px 6px rgba(194, 24, 91, 0.3);
-}
-.center-hex {
-  width: 3rem;
-  height: 3rem;
-  background: linear-gradient(135deg, #e85d75, #c92a42);
-  color: #fff;
-  font-size: var(--xi-text-xl);
-  font-weight: 900;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: linear-gradient(135deg, #E8567E, #C2185B);
+  border: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  position: relative;
-  top: -1.5rem;
-  box-shadow: 0 4px 12px rgba(232,93,117,0.35);
+  /* 阴影升级：0 6px 20px rgba(232,86,127,0.4) · 沐燊 7/8 00:00 */
+  box-shadow: 0 6px 20px rgba(232, 86, 127, 0.4);
+  /* 按压：scale(0.96) 弹跳缩放 · 过渡 0.2s */
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  pointer-events: auto;
+  z-index: 10;
+  outline: none;
+  padding: 0;
+}
+.nav-center-btn:active {
+  transform: translate(-50%, -50%) scale(0.96);
+  box-shadow: 0 4px 14px rgba(232, 86, 127, 0.45);
+}
+.nav-center-btn__char {
+  /* 囍字 32px · 沐燊 7/8 00:00 */
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  color: #FFFFFF;
+  font-family: 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  user-select: none;
+  /* 六边形内部居中 · 略上偏补偿 (六边形顶点在中央位置) */
+  margin-top: 4%;
+}
+
+/* 选中 tab 小圆点 · 沐燊 7/8 00:00 */
+.nav-dot {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--nav-active, #E8567F);
+  margin-top: 2px;
+  transition: opacity 0.2s ease;
 }
 
 /* 底部公示区 */
