@@ -53,53 +53,7 @@
       <van-icon name="arrow" size="14px" color="#ccc" class="user-zone-arrow" />
     </div>
 
-    <!-- 4. 一级功能按钮区 · emoji → SVG（沐燊 7/7 设计稿 SVG 化） -->
-    <div class="primary-actions">
-      <div class="action-btn action-btn--pink" @click="$router.push('/wedding-dress')">
-        <div class="action-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10"/>
-            <path d="M22 2l-10 10"/>
-            <path d="M16 2h6v6"/>
-          </svg>
-        </div>
-        <span>挑喜服</span>
-      </div>
-      <div class="action-btn action-btn--orange" @click="$router.push('/lucky-day')">
-        <div class="action-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-            <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
-            <path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>
-          </svg>
-        </div>
-        <span>择吉日</span>
-      </div>
-      <div class="action-btn action-btn--red" @click="$router.push('/invitation')">
-        <div class="action-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-            <polyline points="22,6 12,13 2,6"/>
-          </svg>
-        </div>
-        <span>发喜帖</span>
-      </div>
-      <div class="action-btn action-btn--gold" @click="$router.push('/vow')">
-        <div class="action-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-            <polyline points="10 9 9 9 8 9"/>
-          </svg>
-        </div>
-        <span>订婚书</span>
-      </div>
-    </div>
+    <!-- 4. 一级功能按钮区 · 沐燊 7/7 规范删除「废弃4宫快捷入口」-->
 
     <!-- 5. 活动轮播Banner区 -->
     <div class="banner-section">
@@ -122,7 +76,53 @@
       </van-swipe>
     </div>
 
-    <!-- 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 -->
+    <!-- 6. 甜蜜服务3D堆叠轮播 · 沐燊 7/7 规范第八条 -->
+    <div class="stack3d-section">
+      <div class="xi-section-header">
+        <div class="xi-section-header__left">
+          <div class="xi-section-header__bar"></div>
+          <div class="xi-section-header__title">甜蜜服务</div>
+        </div>
+        <div class="xi-section-header__more">更多 ›</div>
+      </div>
+
+      <div class="stack3d-wrap" ref="stack3dWrap">
+        <div class="stack3d">
+          <div
+            v-for="(card, idx) in stack3dCards"
+            :key="idx"
+            class="stack3d-card"
+            :class="getStack3dClass(idx)"
+          >
+            <div class="stack3d-card-grid">
+              <div
+                v-for="service in card"
+                :key="service.id"
+                class="stack3d-item"
+                @click="onServiceClick(service)"
+              >
+                <img :src="service.cover" :alt="service.title" class="stack3d-item__img" />
+                <div class="stack3d-item__overlay">
+                  <div class="stack3d-item__tag">{{ service.tag }}</div>
+                  <div class="stack3d-item__title">{{ service.title }}</div>
+                  <div class="stack3d-item__sub">{{ service.sub }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stack3d-dots">
+          <div
+            v-for="(_, idx) in stack3dCards"
+            :key="idx"
+            class="dot"
+            :class="{ active: stack3dActive === idx }"
+            @click="setStack3dActive(idx)"
+          ></div>
+        </div>
+      </div>
+    </div>
+
     <div class="xi-divider"></div>
 
     <!-- 7. 喜阅板块（左视频16:9 / 右双照片框） -->
@@ -620,6 +620,75 @@ function onServiceClick(s) {
   router.push(s.route)
 }
 
+// 沐燊 7/7 · 3D堆叠轮播数据 (规范第八条 · 2张大卡片分组承载6项服务)
+const stack3dCards = ref([
+  // 卡片1: 甜蜜集市、宝贝计划、白首契约
+  [
+    { id: 1, title: '甜蜜集市', sub: '婚庆好物一站购齐', tag: '盛典', cover: '/assets/service-market.jpg', route: '/market' },
+    { id: 5, title: '宝贝计划', sub: '孕育新生记录点滴', tag: '孕育', cover: '/assets/service-baby.jpg', route: '/baby' },
+    { id: 6, title: '白首契约', sub: '订立婚书见证终身', tag: '仪式', cover: '/assets/service-promise.jpg', route: '/vow' }
+  ],
+  // 卡片2: 世界告白、头条情侣、匿名情书
+  [
+    { id: 2, title: '世界告白', sub: '与万人一起为爱发声', tag: '告白', cover: '/assets/service-confess.jpg', route: '/confession' },
+    { id: 3, title: '头条情侣', sub: '分享你们的甜蜜故事', tag: '头条', cover: '/assets/service-couple.jpg', route: '/couple' },
+    { id: 4, title: '匿名情书', sub: '写给心里的那个人', tag: '情书', cover: '/assets/service-letter.jpg', route: '/letter' }
+  ]
+])
+
+const stack3dActive = ref(0)
+let stack3dTimer = null
+
+function getStack3dClass(idx) {
+  const total = stack3dCards.value.length
+  const diff = ((idx - stack3dActive.value) % total + total) % total
+  return diff
+}
+
+function setStack3dActive(i) {
+  const total = stack3dCards.value.length
+  stack3dActive.value = ((i % total) + total) % total
+}
+
+function stack3dNext() {
+  setStack3dActive(stack3dActive.value + 1)
+}
+
+function stack3dPrev() {
+  setStack3dActive(stack3dActive.value - 1)
+}
+
+function startStack3dAuto() {
+  stack3dTimer = setInterval(stack3dNext, 4000)
+}
+
+function stopStack3dAuto() {
+  clearInterval(stack3dTimer)
+}
+
+// 3D轮播触摸/拖拽
+const stack3dWrap = ref(null)
+let stack3dStartX = 0
+
+onMounted(() => {
+  startStack3dAuto()
+  
+  if (stack3dWrap.value) {
+    stack3dWrap.value.addEventListener('pointerdown', (e) => {
+      stack3dStartX = e.clientX
+      stopStack3dAuto()
+      stack3dWrap.value.setPointerCapture(e.pointerId)
+    })
+    stack3dWrap.value.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - stack3dStartX
+      if (Math.abs(dx) > 40) {
+        dx > 0 ? stack3dPrev() : stack3dNext()
+      }
+      startStack3dAuto()
+    })
+  }
+})
+
 // 沐燊 7/7 · 甜蜜集市横滚卡片 (复刻设计稿 section 11 · 6+ 商品横滚)
 const marketProducts = ref([
   { id: 1, title: '定制喜帖 · 金箔手写', tag: '热门', tagType: 'hot', sold: 328, cover: '/assets/product-invitation.jpg' },
@@ -821,50 +890,7 @@ onMounted(async () => {
 .greeting { font-size: var(--xi-text-sm); color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-zone-arrow { flex-shrink: 0; opacity: 0.6; }
 
-/* 4. 一级功能按钮区 */
-.primary-actions {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--xi-gap-sm);
-  padding: 0.625rem 1rem;
-  background: #fff;
-  border-top: 1px solid #f0e8e5;
-}
-.action-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--xi-gap-xs);
-  padding: 0.625rem 0;
-  background: transparent;
-  border-radius: 0.75rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.action-btn:active { transform: scale(0.96); }
-.action-icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.625rem;
-  background: var(--primary-light);
-  color: var(--primary);
-  transition: all 0.2s ease;
-}
-.action-icon svg { width: 1.375rem; height: 1.375rem; display: block; }
-.action-btn span { font-size: var(--xi-text-sm); color: var(--ink, #333); font-weight: 500; }
-
-/* 四种色彩变体 · 设计稿 quick-grid 对齐 */
-.action-btn--pink .action-icon   { background: var(--primary-light); color: var(--primary); }
-.action-btn--orange .action-icon { background: var(--accent-light); color: #F5A623; }
-.action-btn--red .action-icon    { background: #FEE2E8; color: #D63066; }
-.action-btn--gold .action-icon   { background: #FFF4E0; color: #E69500; }
-.action-btn--pink:active .action-icon   { background: var(--primary); color: #fff; }
-.action-btn--orange:active .action-icon { background: #F5A623; color: #fff; }
-.action-btn--red:active .action-icon    { background: #D63066; color: #fff; }
-.action-btn--gold:active .action-icon   { background: #E69500; color: #fff; }
+/* 4. 一级功能按钮区 · 沐燊 7/7 规范删除「废弃4宫快捷入口」*/
 
 /* 5. 活动轮播Banner区 · 沐燊 7/7 规范: 固定高度 200px */
 .banner-section { padding: 0.75rem 0 0; }
@@ -1676,4 +1702,134 @@ html, body {
     width: 100% !important;
   }
 }
+/* 6. 甜蜜服务3D堆叠轮播 · 沐燊 7/7 规范第八条 */
+.stack3d-section {
+  background: #fff;
+  margin-top: 0;
+}
+.stack3d-wrap {
+  margin: 0 16px 34px;
+  height: 210px;
+  position: relative;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+  -webkit-perspective: 900px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.stack3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+.stack3d-card {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+  transition: all 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  cursor: pointer;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.stack3d-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 100%;
+  gap: 2px;
+}
+.stack3d-item {
+  position: relative;
+  overflow: hidden;
+}
+.stack3d-item__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.stack3d-item__overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 20px 8px 10px;
+  background: linear-gradient(transparent 0%, rgba(0,0,0,0.55) 100%);
+  color: white;
+}
+.stack3d-item__tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gradient-start, #F5A623), var(--gradient-end, #E8567F));
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.stack3d-item__title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 2px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+.stack3d-item__sub {
+  font-size: 10px;
+  opacity: 0.9;
+  line-height: 1.2;
+}
+
+/* 3D 位置变换 */
+.stack3d-card.s3d-0 {
+  transform: translateZ(50px) scale(1);
+  opacity: 1;
+  z-index: 4;
+  filter: brightness(1);
+}
+.stack3d-card.s3d-1 {
+  transform: translateX(24%) translateZ(-25px) rotateY(-14deg) scale(0.84);
+  opacity: 0.55;
+  z-index: 2;
+  filter: brightness(0.9);
+}
+.stack3d-card.s3d-2 {
+  transform: translateZ(-60px) scale(0.74);
+  opacity: 0.2;
+  z-index: 1;
+  filter: brightness(0.75);
+}
+.stack3d-card.s3d-3 {
+  transform: translateX(-24%) translateZ(-25px) rotateY(14deg) scale(0.84);
+  opacity: 0.55;
+  z-index: 2;
+  filter: brightness(0.9);
+}
+
+/* 3D 圆点指示器 */
+.stack3d-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  position: absolute;
+  bottom: -26px;
+  left: 0; right: 0;
+}
+.stack3d-dots .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: #ddd;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.stack3d-dots .dot.active {
+  width: 18px;
+  background: linear-gradient(90deg, var(--gradient-start, #F5A623), var(--gradient-end, #E8567F));
+  border-radius: 3px;
+}
+
 </style>
