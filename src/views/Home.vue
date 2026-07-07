@@ -341,10 +341,6 @@
             </div>
           </div>
         </div>
-
-        <div class="all-calendar-btn" @click="$router.push('/calendar')">
-          全部日历 →
-        </div>
       </div>
 
       <!-- 下半: 集市商品横滚 (原 section 11 + F 横滚升级) -->
@@ -1394,19 +1390,6 @@ onMounted(async () => {
   100% { background-position: -200% 0; }
 }
 
-.all-calendar-btn {
-  margin: 0.75rem 1rem 0;
-  text-align: center;
-  font-size: var(--xi-text-sm);
-  color: var(--xi-pink-500);
-  cursor: pointer;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--xi-ink-100);
-  font-weight: 500;
-  transition: color 0.2s;
-}
-.all-calendar-btn:active { color: var(--xi-pink-600); }
-
 /* 10. 甜蜜喜事轮播区 · 沐燊 7/7 整合原 section 6 + 设计稿 service-card 横滚 */
 .bliss-section {
   background: #fff;
@@ -1735,7 +1718,6 @@ onMounted(async () => {
   .event-date { font-size: var(--xi-text-xs); min-width: 2rem; }
   .event-name { font-size: var(--xi-text-sm); }
   .event-bell { padding: var(--xi-gap-xs); }
-  .all-calendar-btn { font-size: var(--xi-text-xs); }
 
   /* 底部公示 */
   .footer-zone { padding: 0.5rem 0.75rem 0.75rem; }
