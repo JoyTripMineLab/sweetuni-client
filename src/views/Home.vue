@@ -204,51 +204,6 @@
 
     <div class="xi-divider"></div>
 
-    <!-- 7. 喜阅板块（左视频16:9 / 右双照片框） -->
-    <div class="content-section">
-      <!-- 左侧：Vlog视频区 16:9 -->
-      <div class="content-video-side">
-        <div class="sub-section-header">
-          <span class="sub-section-title">喜闻</span>
-          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
-        </div>
-        <div class="video-wrapper">
-          <van-swipe class="video-swipe" :autoplay="3000" :loop="true" indicator-color="#e85d75">
-            <van-swipe-item v-for="v in videos" :key="v.id" @click="goWorkDetail(v)">
-              <div class="video-card">
-                <div class="video-cover">
-                  <img :src="v.cover" :alt="v.title" />
-                  <div class="play-icon">▶</div>
-                  <div class="video-tag">{{ v.tag }}</div>
-                </div>
-                <div class="video-title">{{ v.title }}</div>
-              </div>
-            </van-swipe-item>
-          </van-swipe>
-        </div>
-      </div>
-      <!-- 右侧：上下两个照片框（喜册） -->
-      <div class="content-photo-side">
-        <div class="sub-section-header">
-          <span class="sub-section-title">喜阅</span>
-          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
-        </div>
-        <div class="photo-stack">
-          <van-swipe class="photo-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
-            <van-swipe-item v-for="p in photos" :key="p.id" @click="goWorkDetail(p)">
-              <div class="photo-card">
-                <div class="photo-cover">
-                  <img :src="p.cover" :alt="p.title" />
-                  <div class="photo-tag">{{ p.tag }}</div>
-                </div>
-                <div class="photo-title">{{ p.title }}</div>
-              </div>
-            </van-swipe-item>
-          </van-swipe>
-        </div>
-      </div>
-    </div>
-
 
     <!-- 9. 喜册横滚卡片 · 沐燊 7/7 复刻设计稿 section 9 -->
     <div class="xice-section">
@@ -374,6 +329,53 @@
               <div class="market-item__meta">已售 {{ p.sold }} 件</div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="xi-divider"></div>
+
+    <!-- 7. 喜阅板块 · 沐燊 7/7 21:05 移到甜蜜喜事后 · 与喜册并排 · 容器高度对齐 -->
+    <div class="content-section">
+      <!-- 左侧：Vlog视频区 16:9 -->
+      <div class="content-video-side">
+        <div class="sub-section-header">
+          <span class="sub-section-title">喜闻</span>
+          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
+        </div>
+        <div class="video-wrapper">
+          <van-swipe class="video-swipe" :autoplay="3000" :loop="true" indicator-color="#e85d75">
+            <van-swipe-item v-for="v in videos" :key="v.id" @click="goWorkDetail(v)">
+              <div class="video-card">
+                <div class="video-cover">
+                  <img :src="v.cover" :alt="v.title" />
+                  <div class="play-icon">▶</div>
+                  <div class="video-tag">{{ v.tag }}</div>
+                </div>
+                <div class="video-title">{{ v.title }}</div>
+              </div>
+            </van-swipe-item>
+          </van-swipe>
+        </div>
+      </div>
+      <!-- 右侧：上下两个照片框（喜册） -->
+      <div class="content-photo-side">
+        <div class="sub-section-header">
+          <span class="sub-section-title">喜阅</span>
+          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
+        </div>
+        <div class="photo-stack">
+          <van-swipe class="photo-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
+            <van-swipe-item v-for="p in photos" :key="p.id" @click="goWorkDetail(p)">
+              <div class="photo-card">
+                <div class="photo-cover">
+                  <img :src="p.cover" :alt="p.title" />
+                  <div class="photo-tag">{{ p.tag }}</div>
+                </div>
+                <div class="photo-title">{{ p.title }}</div>
+              </div>
+            </van-swipe-item>
+          </van-swipe>
         </div>
       </div>
     </div>
@@ -1058,7 +1060,7 @@ onMounted(async () => {
 
 /* 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 */
 
-/* 7. 喜阅板块 · 沐燊 7/7 20:44 澄清：仅内部间距统一，不强制 210px 等高 */
+/* 7. 喜阅板块 · 沐燊 7/7 21:05 喜闻/喜阅容器高度对齐(左右两块等高) */
 .content-section {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -1068,6 +1070,7 @@ onMounted(async () => {
   margin-top: 0;
   width: 100%;
   box-sizing: border-box;
+  grid-auto-rows: 1fr;             /* 沐燊 21:05: 左右两块强制等高 */
 }
 .content-video-side {
   display: flex;
