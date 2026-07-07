@@ -176,7 +176,7 @@
       <div class="xi-section-header">
         <div class="xi-section-header__left">
           <div class="xi-section-header__bar"></div>
-          <div class="xi-section-header__title">甜蜜精选</div>
+          <div class="xi-section-header__title">520 全程告白盛典</div>
         </div>
         <div class="xi-section-header__more">更多 ›</div>
       </div>
@@ -1980,7 +1980,7 @@ html, body {
   border-radius: 3px;
 }
 
-/* 6b. 甜蜜精选轮播 · 沐燊 7/7 20:44 新增 · 与甜蜜服务 3D 堆叠高度一致 210px */
+/* 6b. 520 全程告白盛典轮播 · 沐燊 7/7 21:17 尺寸与甜蜜服务 3D 堆叠完全一致 */
 .sub-carousel-section {
   background: #fff;
 }
@@ -2037,9 +2037,9 @@ html, body {
   font-size: 12px;
   opacity: 0.9;
 }
-/* van-swipe 圆点位置 · 与 3D 堆叠 26px 一致 */
+/* van-swipe 圆点位置 · 沐燊 7/7 21:17 规范与 3D 堆叠一致 · 距离卡片底部 26px */
 .sub-carousel-swipe .van-swipe__indicators {
-  bottom: 12px;             /* van-swipe 默认圆点底部位置 */
+  bottom: 26px;
 }
 .sub-carousel-swipe .van-swipe__indicator {
   background: rgba(255,255,255,0.6);
