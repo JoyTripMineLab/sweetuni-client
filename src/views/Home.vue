@@ -1528,11 +1528,11 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  height: 88px;             /* 沐燊 7/8 00:00：底预留 28px 主按钮悬浮高 · 总高 = 60 nav + 28 reserve */
+  height: 56px;             /* 沐燊 7/8 00:23 规范：导航底色容器固定 56px · 贴屏幕底 */
   background: var(--surface, #FFFFFF);
   border-top: 1px solid var(--rule, #EDE9E6);
   z-index: 200;
-  padding: 6px 0 calc(28px + env(safe-area-inset-bottom, 0)); /* 沐燊 7/8 00:00：底预留 28px = 按钮一半悬空 */
+  padding: 6px 0 env(safe-area-inset-bottom, 0); /* 仅安全区适配 · 不再预留 28px */
   box-shadow: 0 -2px 8px rgba(232, 86, 127, 0.04);
 }
 .bottom-nav .nav-item {
@@ -1572,7 +1572,7 @@ onMounted(async () => {
 .bottom-nav .nav-item.router-link-active .nav-label {
   color: var(--nav-active, #E8567F);
 }
-/* 沐燊 7/8 00:00 · 中央六边形悬浮主按钮 */
+/* 沐燊 7/8 00:23 · 中央六边形悬浮主按钮（优化版本） */
 .nav-center-slot {
   flex: 1;
   padding: 0;
@@ -1581,11 +1581,12 @@ onMounted(async () => {
   position: relative;
 }
 .nav-center-btn {
-  /* 固定 56×56 六边形 · 下半嵌导航栏内 · 上半溢出悬浮 */
+  /* 固定 56×56 六边形 · 上下各 28px 双向偏移 */
   position: absolute;
   left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  bottom: 0;       /* 贴导航栏底边 */
+  /* 向上推 28px (按钮一半高度) → ·六边形上半翻探出导航栏 */
+  transform: translate(-50%, -28px);
   width: 56px;
   height: 56px;
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
@@ -1595,9 +1596,9 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* 阴影升级：0 6px 20px rgba(232,86,127,0.4) · 沐燊 7/8 00:00 */
+  /* 沐燊 7/8 00:23 规范：阴影 0 6px 20px rgba(232,86,127,0.4) */
   box-shadow: 0 6px 20px rgba(232, 86, 127, 0.4);
-  /* 按压：scale(0.96) 弹跳缩放 · 过渡 0.2s */
+  /* 按压：scale(0.96) 弹跳缩放 */
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
   pointer-events: auto;
   z-index: 10;
@@ -1605,20 +1606,18 @@ onMounted(async () => {
   padding: 0;
 }
 .nav-center-btn:active {
-  transform: translate(-50%, -50%) scale(0.96);
+  transform: translate(-50%, -28px) scale(0.96);
   box-shadow: 0 4px 14px rgba(232, 86, 127, 0.45);
 }
 .nav-center-btn__char {
-  /* 囍字 32px · 沐燊 7/8 00:00 */
-  font-size: 32px;
+  /* 沐燊 7/8 00:23 修正：囍字 38px · 不是 32px */
+  font-size: 38px;
   font-weight: 900;
   line-height: 1;
   color: #FFFFFF;
   font-family: 'Noto Serif SC', 'STSong', 'SimSun', serif;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
   user-select: none;
-  /* 六边形内部居中 · 略上偏补偿 (六边形顶点在中央位置) */
-  margin-top: 4%;
 }
 
 /* 选中 tab 小圆点 · 沐燊 7/8 00:00 */
