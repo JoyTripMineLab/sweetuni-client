@@ -369,10 +369,11 @@
       </div>
     </div>
 
-    <!-- 9. 底部导航栏 · 沐燊 7/8 00:00 重做完整规范 -->
+    <!-- 9. 底部导航栏 · 沐燊 7/8 00:23 定稿 -->
     <!--    Tab顺序: 喜盟 / 喜铺 / (中央囍六边形悬浮按钮) / 喜阅 / 我的 -->
-    <!--    中央 56×56 六边形·下半嵌导航栏·上半悬浮·底部预留 28px -->
-    <!--    字:Tab 10px / 囍 32px / SVG 22×22px / 选中 3px 小圆点 -->
+    <!--    导航高 56px 贴屏底 · 六边形 56px·bottom:0+translate(-28px) 上探 28px -->
+    <!--    Tab: 22×22 SVG + 10px 字 + 选中 3px 圆点 -->
+    <!--    中央: 仅 38px 囍字 + 0 6px 20px rgba(232,86,127,0.4) + scale(0.96) -->
     <div class="bottom-nav">
       <div class="nav-item" @click="$router.push('/')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
