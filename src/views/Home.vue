@@ -660,11 +660,15 @@ onMounted(async () => {
 .action-btn--red:active .action-icon    { background: #D63066; color: #fff; }
 .action-btn--gold:active .action-icon   { background: #E69500; color: #fff; }
 
-/* 5. 活动轮播Banner区 */
+/* 5. 活动轮播Banner区 · 沐燊 7/7 对齐设计稿 16:9 比例 */
 .banner-section { padding: 0.75rem 0 0; }
-.banner-swipe { height: 10rem; width: 100%; }
+.banner-swipe {
+  width: 100%;
+  aspect-ratio: 16 / 9;       /* 按宽度自动算高度,375 → 211px / 414 → 233px */
+  max-height: 233px;          /* 与设计稿 phone-frame 宽度对齐 */
+}
 .banner-item {
-  height: 10rem;
+  height: 100%;
   display: flex;
   align-items: center;
   padding: 0 1.5rem;
