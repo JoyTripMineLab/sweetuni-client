@@ -22,11 +22,12 @@ defineProps({
       points="32,2 60,18 60,46 32,62 4,46 4,18"
       fill="url(#xi-hex-bg)"
     />
-    <!-- 囍字 -->
+    <!-- 囍字居中 -->
     <text
-      x="32" y="43"
+      x="32" y="44"
       text-anchor="middle"
-      font-size="28"
+      dominant-baseline="middle"
+      font-size="30"
       font-weight="900"
       font-family="'Noto Serif SC','STSong','SimSun','Songti SC',serif"
       fill="white"
