@@ -266,35 +266,6 @@
       </div>
     </div>
 
-    <div class="xi-divider"></div>
-
-    <!-- 9. 喜册横滚卡片 · 沐燊 7/7 复刻设计稿 section 9 -->
-    <div class="xice-section">
-      <div class="section-header">
-        <div class="section-title">喜阅</div>
-        <div class="more-ellipsis" @click="$router.push('/works')">···</div>
-      </div>
-      <div class="xi-horizontal-cards">
-        <div class="xi-horizontal-cards__track">
-          <div
-            v-for="b in xiceCards"
-            :key="b.id"
-            class="xice-item"
-            @click="goWorkDetail(b)"
-          >
-            <div class="xice-item__img">
-              <img :src="b.cover" :alt="b.title" loading="lazy" />
-              <span class="xice-item__tag">{{ b.tag }}</span>
-            </div>
-            <div class="xice-item__title">{{ b.title }}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="xi-divider"></div>
-
-    <!-- 10. 甜蜜喜事轮播区 · 沐燊 7/7 整合原 section 6 6 大入口 + 设计稿 section 6 service-card 横滚 -->
     <div class="bliss-section">
       <div class="section-header">
         <div class="section-title">喜盟</div>
@@ -695,16 +666,6 @@ function daysLeftOf(dateStr) {
 eventList.value.forEach(e => { e.daysLeft = daysLeftOf(e.date) })
 // 按剩余天数升序排，让最近的节日排前面
 eventList.value.sort((a, b) => a.daysLeft - b.daysLeft)
-
-// 沐燊 7/7 · 喜阅横滚卡片数据 (复刻设计稿 section 9「喜册 Horizontal」)
-const xiceCards = ref([
-  { id: 1, title: '结发为夫妻', tag: '喜册', cover: '/assets/card-hanwedding.jpg' },
-  { id: 2, title: '百年好合', tag: '喜册', cover: '/assets/card-couple.jpg' },
-  { id: 3, title: '花轿迎亲', tag: '喜册', cover: '/assets/card-market.jpg' },
-  { id: 4, title: '合卺交杯', tag: '喜册', cover: '/assets/card-baby.jpg' },
-  { id: 5, title: '明制大婚', tag: '乐见', cover: '/assets/card-hanwedding.jpg' },
-  { id: 6, title: '凤冠霞帧', tag: '乐见', cover: '/assets/card-couple.jpg' }
-])
 
 // 沐燊 7/7 · 甜蜜喜事 · 6 大服务入口 (复刻设计稿 section 6 service-card · 整合原 section 6 6 个 emoji 入口)
 const blissServices = ref([
@@ -1462,53 +1423,6 @@ onMounted(async () => {
   transition: color 0.2s;
 }
 .all-calendar-btn:active { color: var(--xi-pink-600); }
-
-/* 9. 喜阅横滚 · 沐燊 7/7 复刻设计稿 section 9 */
-.xice-section {
-  background: #fff;
-  margin-top: var(--xi-gap-md, 8px);
-  padding: var(--xi-gap-md, 8px) 0;
-}
-.xice-item {
-  flex: 0 0 140px;
-  background: #fff;
-  border-radius: var(--xi-radius-lg, 12px);
-  overflow: hidden;
-  cursor: pointer;
-  scroll-snap-align: start;
-  transition: transform 0.2s ease;
-}
-.xice-item:active { transform: scale(0.97); }
-.xice-item__img {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  border-radius: var(--xi-radius-lg, 12px);
-  overflow: hidden;
-  background: var(--bg, #F7F5F3);
-}
-.xice-item__img img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-}
-.xice-item__tag {
-  position: absolute; top: var(--xi-gap-xs, 4px); left: var(--xi-gap-xs, 4px);
-  padding: 2px 6px;
-  background: rgba(255,255,255,0.92);
-  color: var(--primary, #E8567F);
-  font-size: var(--xi-text-xxs, 10px);
-  font-weight: 600;
-  border-radius: var(--xi-radius-xs, 4px);
-  backdrop-filter: blur(4px);
-}
-.xice-item__title {
-  margin-top: var(--xi-gap-xs, 4px);
-  font-size: var(--xi-text-sm, 12px);
-  color: var(--ink, #2D2926);
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* 10. 甜蜜喜事轮播区 · 沐燊 7/7 整合原 section 6 + 设计稿 service-card 横滚 */
 .bliss-section {
