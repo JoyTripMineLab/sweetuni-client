@@ -125,6 +125,39 @@
 
     <div class="xi-divider"></div>
 
+    <!-- 6b. 沐燊 7/7 20:44 新增轮播 · 填补原四宫快捷入口位置 · 3D 下方 · 210px 高度一致 -->
+    <div class="sub-carousel-section">
+      <div class="xi-section-header">
+        <div class="xi-section-header__left">
+          <div class="xi-section-header__bar"></div>
+          <div class="xi-section-header__title">甜蜜精选</div>
+        </div>
+        <div class="xi-section-header__more">更多 ›</div>
+      </div>
+
+      <div class="sub-carousel-wrap">
+        <van-swipe
+          :autoplay="4000"
+          indicator-color="#e8477c"
+          :show-indicators="true"
+          class="sub-carousel-swipe"
+        >
+          <van-swipe-item v-for="(slide, idx) in subCarouselSlides" :key="idx">
+            <div class="sub-carousel-card" @click="onSubCarouselClick(slide)">
+              <img :src="slide.cover" :alt="slide.title" class="sub-carousel-card__img" />
+              <div class="sub-carousel-card__overlay">
+                <div class="sub-carousel-card__tag">{{ slide.tag }}</div>
+                <div class="sub-carousel-card__title">{{ slide.title }}</div>
+                <div class="sub-carousel-card__sub">{{ slide.sub }}</div>
+              </div>
+            </div>
+          </van-swipe-item>
+        </van-swipe>
+      </div>
+    </div>
+
+    <div class="xi-divider"></div>
+
     <!-- 7. 喜阅板块（左视频16:9 / 右双照片框） -->
     <div class="content-section">
       <!-- 左侧：Vlog视频区 16:9 -->
@@ -667,6 +700,19 @@ function stopStack3dAuto() {
 const stack3dWrap = ref(null)
 let stack3dStartX = 0
 
+// 沐燊 7/7 20:44 新增轮播 · 3D 下方 210px · 原四宫位置
+const subCarouselSlides = ref([
+  { id: 1, tag: '精选', title: '520 全城告白盛典', sub: '南阳首届集体婚礼 · 万人为爱发声', cover: '/assets/banner-wedding.jpg', route: '/event/group-wedding' },
+  { id: 2, tag: '热门', title: '喜帖定制季', sub: '金箔手写送专属祝福', cover: '/assets/banner-invitation.jpg', route: '/invitation' },
+  { id: 3, tag: '推荐', title: '锦绣嫁衣专场', sub: '龙凤褂/秀禾服/明制大婚', cover: '/assets/banner-dress.jpg', route: '/wedding-dress' },
+  { id: 4, tag: '活动', title: '宝贝计划启航', sub: '记录孕育每一刻', cover: '/assets/banner-baby.jpg', route: '/baby' }
+])
+
+function onSubCarouselClick(slide) {
+  showToast(`进入 ${slide.title}`)
+  router.push(slide.route)
+}
+
 onMounted(() => {
   startStack3dAuto()
   
@@ -923,30 +969,26 @@ onMounted(async () => {
 
 /* 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 */
 
-/* 7. 喜阅板块 · 沐燊 7/7 20:36 与甜蜜服务(3D堆叠)高度一致 · 210px */
+/* 7. 喜阅板块 · 沐燊 7/7 20:44 澄清：仅内部间距统一，不强制 210px 等高 */
 .content-section {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: var(--xi-gap-md);
   padding: 0.75rem 1rem;
   background: #fff;
-  margin-top: 0.75rem;
+  margin-top: 0;
   width: 100%;
   box-sizing: border-box;
-  height: 210px;            /* 与 3D 堆叠高度一致 */
-  overflow: hidden;
 }
 .content-video-side {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100%;
 }
 .content-photo-side {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100%;
   gap: var(--xi-gap-md);
 }
 .sub-section-header {
@@ -978,15 +1020,14 @@ onMounted(async () => {
   height: 100% !important;
   min-height: 0;
 }
-.video-card { padding: 0 0.125rem; height: 100%; }
+.video-card { padding: 0 0.125rem; }
 .video-cover {
   position: relative;
   border-radius: 0.5rem;
   overflow: hidden;
   background: #f0e8e5;
   width: 100%;
-  height: 100%;
-  flex: 1;
+  aspect-ratio: 16 / 9;
 }
 .video-cover img {
   width: 100%;
@@ -1041,14 +1082,14 @@ onMounted(async () => {
   height: 100% !important;
   min-height: 0;
 }
-.photo-card { padding: 0 0.125rem; flex: 1; min-height: 0; }
+.photo-card { padding: 0 0.125rem; }
 .photo-cover {
   position: relative;
   border-radius: 0.5rem;
   overflow: hidden;
   background: #f0e8e5;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
 }
 .photo-cover img {
   width: 100%;
@@ -1091,6 +1132,19 @@ onMounted(async () => {
   align-items: center;
   padding: 0 1rem;
   margin-bottom: 0.625rem;
+}
+
+/* 沐燊 7/7 20:44 · 喜闻/日历/集市 三双列板块内部间距统一 */
+.xi-list-section {
+  background: #fff;
+  margin-top: 0;
+  padding: 0.75rem 0 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+.xi-list-section .section-header {
+  /* 复用原有 .section-header + 加 18px 10px 上下间距按规范 */
+  padding: 0 1rem 0.625rem;
 }
 .section-title {
   font-size: var(--xi-text-lg);
@@ -1832,6 +1886,74 @@ html, body {
   width: 18px;
   background: linear-gradient(90deg, var(--gradient-start, #F5A623), var(--gradient-end, #E8567F));
   border-radius: 3px;
+}
+
+/* 6b. 甜蜜精选轮播 · 沐燊 7/7 20:44 新增 · 与甜蜜服务 3D 堆叠高度一致 210px */
+.sub-carousel-section {
+  background: #fff;
+}
+.sub-carousel-wrap {
+  margin: 0 16px 34px;       /* 与 3D 堆叠同样: 左右 16px / 下 34px */
+  height: 210px;              /* 与 .stack3d-wrap 一致 */
+}
+.sub-carousel-swipe {
+  width: 100%;
+  height: 210px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.sub-carousel-card {
+  width: 100%;
+  height: 210px;
+  position: relative;
+  cursor: pointer;
+}
+.sub-carousel-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sub-carousel-card__overlay {
+  position: absolute;
+  inset: 0;
+  padding: 0 16px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(transparent 40%, rgba(0,0,0,0.55) 100%);
+  color: #fff;
+}
+.sub-carousel-card__tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gradient-start, #F5A623), var(--gradient-end, #E8567F));
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.sub-carousel-card__title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+.sub-carousel-card__sub {
+  font-size: 12px;
+  opacity: 0.9;
+}
+/* van-swipe 圆点位置 · 与 3D 堆叠 26px 一致 */
+.sub-carousel-swipe .van-swipe__indicators {
+  bottom: 12px;             /* van-swipe 默认圆点底部位置 */
+}
+.sub-carousel-swipe .van-swipe__indicator {
+  background: rgba(255,255,255,0.6);
+}
+.sub-carousel-swipe .van-swipe__indicator--active {
+  background: var(--xi-pink-500, #e8477c);
 }
 
 </style>
