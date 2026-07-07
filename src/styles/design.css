@@ -1,0 +1,342 @@
+/* ============================================================
+ * 喜盟 Design System v2.0
+ * 520.baby · 全局 design tokens
+ * 未央主理 · 2026-06-30
+ * ========================================================== */
+
+:root {
+  /* ─── 主色 ─── */
+  --xi-pink-500: #e8477c;       /* 主粉 · 主按钮 / 渐变起点 */
+  --xi-pink-600: #c2185b;       /* 深粉 · 渐变终点 / 强调色 */
+  --xi-pink-400: #f06292;       /* 浅粉 · 悬浮态 / 次按钮 */
+  --xi-pink-100: #fce4ec;       /* 极浅粉 · 标签背景 / 装饰 */
+  --xi-pink-50:  #fff5f7;       /* 最浅粉 · 渐变背景起点 */
+
+  /* ─── 高亮 / 点缀 ─── */
+  --xi-gold-500: #ffd54f;       /* 主金 · 卡片高光 / 节日 */
+  --xi-gold-400: #ffe082;       /* 浅金 · 点缀 */
+  --xi-gold-100: #fff8e1;       /* 极浅金 · 背景 */
+  --xi-jade-500: #4caf50;       /* 翠绿 · 成功 / 已支付 */
+
+  /* ─── 中性色梯度 (7 档) ─── */
+  --xi-ink-900:  #1a1a1a;       /* 主标题 */
+  --xi-ink-700:  #333333;       /* 正文 / 卡片标题 */
+  --xi-ink-500:  #666666;       /* 次要文字 */
+  --xi-ink-400:  #888888;       /* 辅助文字 */
+  --xi-ink-300:  #999999;       /* 弱文字 */
+  --xi-ink-200:  #cccccc;       /* 分隔线 */
+  --xi-ink-100:  #e5e5e5;       /* 描边 */
+  --xi-ink-50:   #f5f5f5;       /* 占位背景 */
+  --xi-bg:       #F7F5F3;       /* 页面底色 · 沐燊 7/7 定调对齐设计稿暖灰 */
+
+  /* ─── 字体阶梯 (10 档) ─── */
+  --xi-text-xs:   11px;         /* 弱辅助 */
+  --xi-text-sm:   12px;         /* 辅助 */
+  --xi-text-base: 13px;         /* 紧凑正文字 */
+  --xi-text-md:   14px;         /* 标准正文 */
+  --xi-text-lg:   15px;         /* 卡片副标题 */
+  --xi-text-xl:   16px;         /* 大正文 */
+  --xi-text-2xl:  18px;         /* 卡片标题 */
+  --xi-text-3xl:  20px;         /* 章节标题 */
+  --xi-text-4xl:  22px;         /* 页面大标题 */
+  --xi-text-5xl:  26px;         /* hero 标题 */
+
+  /* ─── 行高 ─── */
+  --xi-leading-tight: 1.3;
+  --xi-leading-normal: 1.5;
+  --xi-leading-loose: 1.8;
+
+  /* ─── 圆角阶梯 ─── */
+  --xi-radius-xs: 4px;
+  --xi-radius-sm: 6px;
+  --xi-radius-md: 8px;
+  --xi-radius-lg: 12px;
+  --xi-radius-xl: 16px;
+  --xi-radius-2xl: 20px;
+  --xi-radius-full: 999px;
+
+  /* ─── 阴影 ─── */
+  --xi-shadow-sm: 0 1px 2px rgba(232, 71, 124, 0.06);
+  --xi-shadow-md: 0 2px 8px rgba(232, 71, 124, 0.10);
+  --xi-shadow-lg: 0 4px 16px rgba(232, 71, 124, 0.16);
+  --xi-shadow-xl: 0 8px 24px rgba(232, 71, 124, 0.20);
+  --xi-shadow-press: 0 1px 4px rgba(232, 71, 124, 0.16);
+
+  /* ─── 间距 ─── */
+  --xi-gap-xs: 4px;
+  --xi-gap-sm: 6px;
+  --xi-gap-md: 8px;
+  --xi-gap-lg: 12px;
+  --xi-gap-xl: 16px;
+  --xi-gap-2xl: 20px;
+  --xi-gap-3xl: 24px;
+  --xi-gap-4xl: 32px;
+
+  /* ─── 渐变 ─── */
+  --xi-gradient-primary: linear-gradient(135deg, #e8477c 0%, #c2185b 100%);
+  --xi-gradient-soft: linear-gradient(135deg, #fce4ec 0%, #fff3e0 100%);
+  --xi-gradient-page: linear-gradient(180deg, #fff5f7 0%, #fafafa 100%);
+
+  /* ─── 全局字体 ─── */
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+
+  /* ─── 安全区 ─── */
+  --xi-safe-top: env(safe-area-inset-top, 0px);
+  --xi-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ─── 设计稿 alias · 未央 7/7 加 ─── */
+  /* 保留设计稿原变量名以方便直接落地,值映射到现有 --xi-* token */
+  --primary:        var(--xi-pink-500);       /* 设计稿主粉 */
+  --primary-light:  var(--xi-pink-100);       /* 主粉淡背景 */
+  --primary-dark:   var(--xi-pink-600);       /* 主粉深色 */
+  --accent:         var(--xi-gold-500);       /* 设计稿辅金 */
+  --accent-light:   var(--xi-gold-100);       /* 辅金淡背景 */
+  --gradient-start: var(--xi-gold-500);       /* 渐变起点 */
+  --gradient-end:   var(--xi-pink-500);       /* 渐变终点 */
+  --bg:             var(--xi-bg);             /* 页面底色 */
+  --surface:        #FFFFFF;                  /* 表面白色 */
+  --ink:            var(--xi-ink-900);        /* 主文字 */
+  --muted:          var(--xi-ink-400);        /* 次要文字 */
+  --rule:           var(--xi-ink-100);        /* 分隔线 */
+  --shadow:         rgba(232, 86, 127, 0.08); /* 基础阴影 */
+  --nav-active:     var(--xi-pink-500);       /* 底部 nav 选中色 */
+  --font:           -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+/* ─── 全局微调 ─── */
+html, body, #app {
+  background: var(--xi-bg);
+  color: var(--xi-ink-700);
+  font-size: var(--xi-text-md);
+  line-height: var(--xi-leading-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── 全局按钮基底样式（覆盖 Vant 默认） ─── */
+.van-button--primary {
+  background: var(--xi-gradient-primary) !important;
+  border: none !important;
+  box-shadow: var(--xi-shadow-md);
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+.van-button--primary:active {
+  box-shadow: var(--xi-shadow-press);
+  transform: scale(0.98);
+}
+
+.van-button--round {
+  border-radius: var(--xi-radius-full) !important;
+}
+
+/* Vant NavBar 主题色 */
+.van-nav-bar {
+  background: white !important;
+}
+.van-nav-bar__title {
+  font-weight: 600 !important;
+  color: var(--xi-ink-900) !important;
+  font-size: var(--xi-text-xl) !important;
+}
+
+/* Vant Tag 风格 */
+.van-tag--primary {
+  background: var(--xi-pink-100) !important;
+  color: var(--xi-pink-600) !important;
+  border: none !important;
+  border-radius: var(--xi-radius-sm) !important;
+  font-weight: 500;
+}
+
+/* ─── 可复用 utility classes ─── */
+
+/* 主按钮统一圆角 */
+.xi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--xi-radius-full);
+  background: var(--xi-gradient-primary);
+  color: white;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--xi-shadow-md);
+}
+.xi-btn:active {
+  transform: scale(0.98);
+  box-shadow: var(--xi-shadow-press);
+}
+.xi-btn--ghost {
+  background: white;
+  color: var(--xi-pink-600);
+  border: 1px solid var(--xi-pink-100);
+  box-shadow: none;
+}
+.xi-btn--ghost:active {
+  background: var(--xi-pink-50);
+}
+
+/* icon 容器：emoji + 渐变背景 */
+.xi-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--xi-radius-lg);
+  font-size: 24px;
+  background: linear-gradient(135deg, #fff5f7, #ffeef3);
+  box-shadow: var(--xi-shadow-sm);
+  transition: transform 0.2s ease;
+}
+.xi-icon-badge--lg { width: 56px; height: 56px; font-size: 28px; }
+.xi-icon-badge--sm { width: 36px; height: 36px; font-size: 18px; }
+.xi-icon-badge:active { transform: scale(0.95); }
+.xi-icon-badge--gold {
+  background: linear-gradient(135deg, #fff8e1, #ffe082);
+}
+
+/* 卡片 */
+.xi-card {
+  background: white;
+  border-radius: var(--xi-radius-xl);
+  box-shadow: var(--xi-shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.xi-card:hover {
+  box-shadow: var(--xi-shadow-md);
+  transform: translateY(-1px);
+}
+
+/* 章节标题 */
+.xi-section-title {
+  font-size: var(--xi-text-xl);
+  font-weight: 600;
+  color: var(--xi-ink-900);
+  padding: 20px 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 文本截断 */
+.xi-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xi-line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.xi-line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ─── 暗色 / 高亮文字 ─── */
+.xi-text-primary { color: var(--xi-pink-500) !important; }
+.xi-text-strong { color: var(--xi-pink-600) !important; }
+.xi-text-gold { color: var(--xi-gold-500) !important; }
+.xi-text-success { color: var(--xi-jade-500) !important; }
+.xi-text-secondary { color: var(--xi-ink-500) !important; }
+.xi-text-muted { color: var(--xi-ink-400) !important; }
+.xi-text-faint { color: var(--xi-ink-300) !important; }
+
+/* ─── 背景渐变 ─── */
+.xi-bg-soft { background: var(--xi-gradient-soft); }
+.xi-bg-page { background: var(--xi-gradient-page); }
+
+/* ─── 动画 ─── */
+@keyframes xi-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.xi-fade-in {
+  animation: xi-fade-in 0.4s ease;
+}
+
+@keyframes xi-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.xi-pulse { animation: xi-pulse 2s infinite; }
+
+/* ─── 横滚卡片轨道 · 公共类 ───
+ * 沐燊 7/7 设计稿标准 · 未央主理
+ * 适用场景: 喜庆版块 / 喜册 / 集市 / 择吉日 等所有横滚卡片轨道
+ * 使用方法:
+ *   <div class="xi-horizontal-cards">
+ *     <div class="xi-horizontal-cards__track">
+ *       <div class="xi-horizontal-cards__item">...</div>
+ *       <div class="xi-horizontal-cards__item xi-horizontal-cards__item--today">...</div>
+ *     </div>
+ *   </div>
+ */
+.xi-horizontal-cards {
+  padding: 0 1rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.xi-horizontal-cards::-webkit-scrollbar { display: none; }
+.xi-horizontal-cards__track {
+  display: flex;
+  gap: 0.625rem;
+  padding-bottom: 0.25rem;
+}
+.xi-horizontal-cards__item {
+  flex: 0 0 140px;
+  background: var(--primary-light);
+  border-radius: var(--xi-radius-lg);
+  padding: 0.875rem;
+  box-shadow: var(--xi-shadow-sm);
+  cursor: pointer;
+  border-left: 3px solid var(--primary);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-height: 96px;
+}
+.xi-horizontal-cards__item:active {
+  transform: scale(0.97);
+  box-shadow: var(--xi-shadow-press);
+}
+.xi-horizontal-cards__item--today {
+  background: linear-gradient(135deg, #fff5f7 0%, #fff0f5 100%);
+  border-left-color: var(--primary-dark);
+  box-shadow: var(--xi-shadow-md);
+}
+
+/* 横滚 skeleton · eventList 为空时 */
+.xi-horizontal-cards__skeleton {
+  display: flex;
+  gap: 0.625rem;
+  padding: 0 1rem;
+}
+.xi-horizontal-cards__skeleton-card {
+  flex: 0 0 140px;
+  height: 96px;
+  border-radius: var(--xi-radius-lg);
+  background: linear-gradient(90deg, #f5f5f5 25%, #ececec 50%, #f5f5f5 75%);
+  background-size: 200% 100%;
+  animation: xi-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes xi-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

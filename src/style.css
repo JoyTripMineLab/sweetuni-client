@@ -27,7 +27,7 @@ body {
    核心：限制页面最大宽度，强制移动端体验
    ================================================ */
 #app {
-  max-width: 480px !important;
+  max-width: 100% !important;
   margin: 0 auto !important;
   min-height: 100vh !important;
   background: #faf7f5 !important;

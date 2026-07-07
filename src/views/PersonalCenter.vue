@@ -9,13 +9,16 @@
           round
           width="64px"
           height="64px"
-          :src="isLoggedIn ? userInfo.avatar : defaultAvatar"
+          :src="isLoggedIn && userInfo.avatar_url ? userInfo.avatar_url : defaultAvatar"
         />
       </div>
       <div class="user-detail">
-        <div class="username">{{ isLoggedIn ? userInfo.nickname : '未登录用户' }}</div>
-        <div class="user-phone" v-if="isLoggedIn">{{ userInfo.phone }}</div>
+        <div class="username">{{ isLoggedIn ? (userInfo.nickname || '喜事用户') : '未登录用户' }}</div>
+        <div class="user-phone" v-if="isLoggedIn">{{ userInfo.phone || '' }}</div>
         <div class="login-tip" v-else>点击登录/注册账号</div>
+        <div class="user-balance" v-if="isLoggedIn">
+          🍬 {{ userInfo.joycoin_balance || 0 }} · 🌹 {{ userInfo.rose_balance || 0 }}
+        </div>
       </div>
     </div>
 
@@ -64,7 +67,11 @@
     <van-popup v-model:show="showLogin" position="bottom" round>
       <div class="login-panel">
         <div class="login-title">登录 / 注册</div>
-        <van-form @submit="onLogin">
+        <van-tabs v-model:active="loginTab" sticky>
+          <van-tab title="登录" name="login" />
+          <van-tab title="注册" name="register" />
+        </van-tabs>
+        <van-form @submit="onLogin" v-if="loginTab === 'login'">
           <van-cell-group>
             <van-field
               v-model="loginForm.phone"
@@ -73,22 +80,40 @@
               :rules="[{ required: true, message: '请输入手机号' }]"
             />
             <van-field
-              v-model="loginForm.code"
-              center
-              clearable
-              label="验证码"
-              placeholder="请输入验证码"
-              :rules="[{ required: true, message: '请输入验证码' }]"
-            >
-              <template #button>
-                <van-button size="small" color="#e85d75" @click="sendCode" :disabled="codeCooldown > 0">
-                  {{ codeCooldown > 0 ? codeCooldown + 's' : '发送验证码' }}
-                </van-button>
-              </template>
-            </van-field>
+              v-model="loginForm.password"
+              type="password"
+              label="密码"
+              placeholder="请输入密码（至少 6 位）"
+              :rules="[{ required: true, message: '请输入密码' }]"
+            />
           </van-cell-group>
           <div class="login-submit">
-            <van-button round block color="#e85d75" native-type="submit">登录</van-button>
+            <van-button round block color="#e85d75" native-type="submit" :loading="loginLoading">登录</van-button>
+          </div>
+        </van-form>
+        <van-form @submit="onRegister" v-else>
+          <van-cell-group>
+            <van-field
+              v-model="registerForm.phone"
+              label="手机号"
+              placeholder="11 位手机号"
+              :rules="[{ required: true, message: '请输入手机号' }]"
+            />
+            <van-field
+              v-model="registerForm.password"
+              type="password"
+              label="密码"
+              placeholder="至少 6 位"
+              :rules="[{ required: true, message: '请输入密码' }]"
+            />
+            <van-field
+              v-model="registerForm.nickname"
+              label="昵称"
+              placeholder="选填，默认“喜事用户”"
+            />
+          </van-cell-group>
+          <div class="login-submit">
+            <van-button round block color="#e85d75" native-type="submit" :loading="registerLoading">注册并登录</van-button>
           </div>
         </van-form>
       </div>
@@ -97,43 +122,103 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { showToast, showConfirmDialog } from 'vant'
+import { ref, computed, onMounted } from 'vue'
+import { showToast, showSuccessToast, showConfirmDialog } from 'vant'
+import { userLogin, userRegister, getUserMe } from '../api/joy.js'
 
 const showLogin = ref(false)
-const loginForm = ref({ phone: '', code: '' })
-const codeCooldown = ref(0)
+const loginTab = ref('login')
+const loginForm = ref({ phone: '', password: '' })
+const registerForm = ref({ phone: '', password: '', nickname: '' })
+const loginLoading = ref(false)
+const registerLoading = ref(false)
 const isLoggedIn = ref(false)
-const userInfo = ref({ nickname: '落子天地间', phone: '138****8888', avatar: '' })
+const userInfo = ref({ nickname: '游客', phone: '', avatar: '', joycoin_balance: 0, rose_balance: 0 })
 const defaultAvatar = 'https://via.placeholder.com/64/cccccc/999999?text=U'
+
+const loadMe = async () => {
+  const token = localStorage.getItem('user_token')
+  if (!token) {
+    isLoggedIn.value = false
+    return
+  }
+  try {
+    const res = await getUserMe()
+    if (res.code === 0 && res.data) {
+      userInfo.value = res.data
+      isLoggedIn.value = true
+    } else {
+      localStorage.removeItem('user_token')
+      isLoggedIn.value = false
+    }
+  } catch (err) {
+    localStorage.removeItem('user_token')
+    isLoggedIn.value = false
+  }
+}
+
+onMounted(() => {
+  loadMe()
+})
 
 const goPage = (path) => {
   showToast('页面开发中：' + path)
 }
 
-const sendCode = () => {
-  if (!loginForm.value.phone) {
-    showToast('请先输入手机号')
-    return
+const onLogin = async () => {
+  loginLoading.value = true
+  try {
+    const res = await userLogin({ phone: loginForm.value.phone, password: loginForm.value.password })
+    if (res.code === 0) {
+      localStorage.setItem('user_token', res.data.token)
+      await loadMe()
+      showLogin.value = false
+      showSuccessToast('登录成功')
+      loginForm.value = { phone: '', password: '' }
+    } else {
+      showToast(res.message || '登录失败')
+    }
+  } catch (err) {
+    showToast(err.response?.data?.message || '登录失败')
+  } finally {
+    loginLoading.value = false
   }
-  codeCooldown.value = 60
-  const timer = setInterval(() => {
-    codeCooldown.value--
-    if (codeCooldown.value <= 0) clearInterval(timer)
-  }, 1000)
-  showToast('验证码已发送')
 }
 
-const onLogin = () => {
-  isLoggedIn.value = true
-  showLogin.value = false
-  showToast('登录成功')
+const onRegister = async () => {
+  registerLoading.value = true
+  try {
+    const res = await userRegister({
+      phone: registerForm.value.phone,
+      password: registerForm.value.password,
+      nickname: registerForm.value.nickname
+    })
+    if (res.code === 0) {
+      // 注册成功后自动登录
+      const loginRes = await userLogin({ phone: registerForm.value.phone, password: registerForm.value.password })
+      if (loginRes.code === 0) {
+        localStorage.setItem('user_token', loginRes.data.token)
+        await loadMe()
+        showLogin.value = false
+        showSuccessToast('注册并登录成功')
+        registerForm.value = { phone: '', password: '', nickname: '' }
+      }
+    } else {
+      showToast(res.message || '注册失败')
+    }
+  } catch (err) {
+    showToast(err.response?.data?.message || '注册失败')
+  } finally {
+    registerLoading.value = false
+  }
 }
 
 const logout = async () => {
   try {
     await showConfirmDialog({ message: '确定要退出登录吗？' })
+    localStorage.removeItem('user_token')
     isLoggedIn.value = false
+    userInfo.value = { nickname: '游客', phone: '', avatar: '', joycoin_balance: 0, rose_balance: 0 }
     showToast('已退出登录')
   } catch (e) {
     // 用户取消
@@ -153,6 +238,7 @@ const logout = async () => {
 .user-detail { display: flex; flex-direction: column; gap: 4px; }
 .username { font-size: 18px; font-weight: 700; }
 .user-phone { font-size: 13px; opacity: 0.8; }
+.user-balance { font-size: 12px; opacity: 0.9; margin-top: 2px; }
 .login-tip { font-size: 13px; opacity: 0.8; }
 
 .menu-list { padding: 16px; }

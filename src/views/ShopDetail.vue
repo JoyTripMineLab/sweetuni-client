@@ -1,7 +1,15 @@
 <template>
   <div class="shop-detail" v-if="merchant">
+    <!-- 顶部 nav-bar（沐燊 19:12 反馈：商品详情页退回上页即可） -->
+    <van-nav-bar
+      :title="merchant.brand_name || '商家详情'"
+      left-arrow
+      fixed
+      @click-left="$router.back()"
+    />
+
     <!-- 顶部城市栏 -->
-    <div class="city-bar" @click="$router.push('/market')">
+    <div class="city-bar" @click="$router.push('/market')" style="margin-top: 46px">
       <van-icon name="location-o" />
       <span>{{ currentCity.name }}</span>
       <van-icon name="arrow-down" />

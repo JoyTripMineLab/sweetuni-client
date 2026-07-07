@@ -1,0 +1,1056 @@
+<template>
+  <div class="home">
+    <!-- 1. 顶部导航区 -->
+    <div class="top-nav">
+      <div class="city-select" @click="showCityPicker = true">
+        <van-icon name="location-o" />
+        <span>{{ currentCity.name }}</span>
+        <van-icon name="arrow-down" />
+      </div>
+      <div class="platform-title">{{ currentCity.name }}甜蜜经济喜事产业联盟</div>
+      <div class="news-entry" @click="$router.push('/news')">
+        <span class="news-label">喜讯</span>
+        <span class="news-icon">🕊️</span>
+        <span v-if="newsUnread" class="unread-dot"></span>
+      </div>
+    </div>
+
+    <!-- 2. 滚动公告区 -->
+    <div class="notice-bar" @click="goNoticeDetail">
+      <div class="notice-left">
+        <van-icon name="volume-o" />
+      </div>
+      <div class="notice-scroll-wrapper">
+        <div class="notice-text" :style="{ animationPlayState: noticePaused ? 'paused' : 'running' }"
+             @mouseenter="noticePaused = true" @mouseleave="noticePaused = false">
+          {{ currentNotice }}
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 用户登录区 -->
+    <div class="user-zone" @click="$router.push('/personal')">
+      <div class="user-avatar">
+        <van-image
+          v-if="isLoggedIn"
+          round
+          width="32px"
+          height="32px"
+          :src="userInfo.avatar || defaultAvatar"
+        />
+        <div v-else class="avatar-placeholder">
+          <van-icon name="user-o" size="16px" color="#999" />
+        </div>
+      </div>
+      <div class="user-info-row">
+        <span class="username">{{ isLoggedIn ? userInfo.nickname : '未登录用户' }}</span>
+        <span class="greeting">{{ greeting }}，{{ isLoggedIn ? userInfo.nickname : '游客' }}</span>
+      </div>
+    </div>
+
+    <!-- 4. 一级功能按钮区 -->
+    <div class="primary-actions">
+      <div class="action-btn" @click="$router.push('/wedding-dress')">
+        <div class="action-icon">👗</div>
+        <span>挑喜服</span>
+      </div>
+      <div class="action-btn" @click="$router.push('/lucky-day')">
+        <div class="action-icon">📅</div>
+        <span>择吉日</span>
+      </div>
+      <div class="action-btn" @click="$router.push('/invitation')">
+        <div class="action-icon">🧧</div>
+        <span>发喜帖</span>
+      </div>
+      <div class="action-btn" @click="$router.push('/vow')">
+        <div class="action-icon">📜</div>
+        <span>订婚书</span>
+      </div>
+    </div>
+
+    <!-- 5. 活动轮播Banner区 -->
+    <div class="banner-section">
+      <van-swipe class="banner-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
+        <van-swipe-item v-for="banner in banners" :key="banner.id" @click="goBannerDetail(banner)">
+          <div class="banner-item" :style="{ background: banner.bg }">
+            <div class="banner-content">
+              <div class="banner-left">
+                <div class="banner-title">{{ banner.title }}</div>
+                <div class="banner-sub">{{ banner.sub }}</div>
+              </div>
+              <div class="banner-right">{{ banner.emoji }}</div>
+            </div>
+            <!-- 右下角眼睛图标 -->
+            <div class="banner-eye" @click.stop="goBannerDetail(banner)">
+              <van-icon name="eye-o" size="18px" color="rgba(255,255,255,0.85)" />
+            </div>
+          </div>
+        </van-swipe-item>
+      </van-swipe>
+    </div>
+
+    <!-- 6. 六大核心业务导航区 -->
+    <div class="nav-grid">
+      <div class="nav-item" @click="$router.push('/market')">
+        <div class="nav-icon">🏪</div>
+        <span>甜蜜集市</span>
+      </div>
+      <div class="nav-item" @click="$router.push('/confession')">
+        <div class="nav-icon">💝</div>
+        <span>世界告白</span>
+      </div>
+      <div class="nav-item" @click="$router.push('/couple')">
+        <div class="nav-icon">👫</div>
+        <span>头条情侣</span>
+      </div>
+      <div class="nav-item" @click="$router.push('/letter')">
+        <div class="nav-icon">💌</div>
+        <span>匿名情书</span>
+      </div>
+      <div class="nav-item" @click="$router.push('/baby')">
+        <div class="nav-icon">👶</div>
+        <span>宝贝计划</span>
+      </div>
+      <div class="nav-item" @click="$router.push('/vow')">
+        <div class="nav-icon">💍</div>
+        <span>白首契约</span>
+      </div>
+    </div>
+
+    <!-- 7. 喜阅板块（左视频16:9 / 右双照片框） -->
+    <div class="content-section">
+      <!-- 左侧：Vlog视频区 16:9 -->
+      <div class="content-video-side">
+        <div class="sub-section-header">
+          <span class="sub-section-title">喜闻</span>
+          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
+        </div>
+        <div class="video-wrapper">
+          <van-swipe class="video-swipe" :autoplay="3000" :loop="true" indicator-color="#e85d75">
+            <van-swipe-item v-for="v in videos" :key="v.id" @click="goWorkDetail(v)">
+              <div class="video-card">
+                <div class="video-cover">
+                  <img :src="v.cover" :alt="v.title" />
+                  <div class="play-icon">▶</div>
+                  <div class="video-tag">{{ v.tag }}</div>
+                </div>
+                <div class="video-title">{{ v.title }}</div>
+              </div>
+            </van-swipe-item>
+          </van-swipe>
+        </div>
+      </div>
+      <!-- 右侧：上下两个照片框（喜册） -->
+      <div class="content-photo-side">
+        <div class="sub-section-header">
+          <span class="sub-section-title">喜阅</span>
+          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
+        </div>
+        <div class="photo-stack">
+          <van-swipe class="photo-swipe" :autoplay="4000" :loop="true" indicator-color="#e85d75">
+            <van-swipe-item v-for="p in photos" :key="p.id" @click="goWorkDetail(p)">
+              <div class="photo-card">
+                <div class="photo-cover">
+                  <img :src="p.cover" :alt="p.title" />
+                  <div class="photo-tag">{{ p.tag }}</div>
+                </div>
+                <div class="photo-title">{{ p.title }}</div>
+              </div>
+            </van-swipe-item>
+          </van-swipe>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. 喜庆日历板块 -->
+    <div class="calendar-section">
+      <div class="section-header">
+        <div class="section-title">喜庆</div>
+        <div class="more-ellipsis" @click="$router.push('/calendar')">···</div>
+      </div>
+      <div class="event-list">
+        <div
+          class="event-item"
+          v-for="evt in eventList"
+          :key="evt.id"
+          @click="goEventDetail(evt)"
+        >
+          <div class="event-date">{{ evt.date }}</div>
+          <div class="event-name">{{ evt.name }}</div>
+          <div class="event-bell" @click.stop="toggleBell(evt)">
+            <van-icon
+              :name="evt.reminded ? 'bell' : 'bell'"
+              :color="evt.reminded ? '#f5a623' : '#ccc'"
+              size="16px"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="all-calendar-btn" @click="$router.push('/calendar')">
+        全部日历
+      </div>
+    </div>
+
+    <!-- 9. 底部导航栏 -->
+    <div class="bottom-nav">
+      <div class="nav-item" @click="$router.push('/')">
+        <span class="nav-label">喜面</span>
+      </div>
+      <div class="nav-item" @click="$router.push('/market')">
+        <span class="nav-label">喜铺</span>
+      </div>
+      <div class="nav-item-center" @click="$router.push('/personal')">
+        <div class="center-hex">囍</div>
+      </div>
+      <div class="nav-item" @click="$router.push('/couple')">
+        <span class="nav-label">喜事</span>
+      </div>
+      <div class="nav-item" @click="$router.push('/fortune')">
+        <span class="nav-label">喜签</span>
+      </div>
+    </div>
+
+    <!-- 城市选择弹窗 -->
+    <van-popup v-model:show="showCityPicker" position="bottom">
+      <van-picker
+        :columns="cityColumns"
+        @confirm="onCityConfirm"
+        @cancel="showCityPicker = false"
+      />
+    </van-popup>
+
+    <!-- 底部公示区 -->
+    <div class="footer-zone">
+      <div class="footer-line">
+        <span>运营主体：佯装秀设数字文创工作室</span>
+        <span class="sep">|</span>
+        <a href="https://520.baby" target="_blank">官网：520.baby</a>
+        <span class="sep">|</span>
+        <span>豫ICP备2026024371号-1</span>
+      </div>
+      <div class="footer-line">
+        <a href="/#/guidance" target="_blank">指导单位：@南阳市委宣传部</a>
+        <span class="sep">@南阳市民政局</span>
+        <span class="sep">|</span>
+        <a href="/privacy">隐私政策</a>
+        <span class="sep">|</span>
+        <a href="/terms">用户协议</a>
+        <span class="sep">|</span>
+        <a href="/disclaimer">免责声明</a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { getCities } from '../api/merchants'
+import { showToast, showConfirmDialog } from 'vant'
+
+const currentCity = ref({ name: '南阳', code: 'ny' })
+const cities = ref([])
+const showCityPicker = ref(false)
+const noticePaused = ref(false)
+const newsUnread = ref(true)
+
+const isLoggedIn = ref(false)
+const userInfo = ref({ nickname: '落子天地间', avatar: '' })
+const defaultAvatar = 'https://via.placeholder.com/44/cccccc/999999?text=U'
+
+const notices = ref([
+  '🎉 南阳首届集体婚礼招募中，名额有限，先到先得！',
+  '💝 520.baby 告白气球活动上线，表白神器限时领取！',
+  '🏪 甜蜜集市新入驻品牌：锦绣嫁衣全场8折优惠！',
+  '📅 520世界告白日系列活动：全城联动，为爱发声！'
+])
+const currentNoticeIndex = ref(0)
+const currentNotice = computed(() => notices.value[currentNoticeIndex.value] || '')
+
+const greeting = computed(() => {
+  const h = new Date().getHours()
+  if (h < 6) return '夜深了'
+  if (h < 9) return '早上好'
+  if (h < 12) return '上午好'
+  if (h < 14) return '中午好'
+  if (h < 18) return '下午好'
+  if (h < 22) return '晚上好'
+  return '夜深了'
+})
+
+const banners = ref([
+  {
+    id: 1,
+    title: '520 全城告白盛典',
+    sub: '与万人一起，为爱发声',
+    emoji: '🎈',
+    bg: 'linear-gradient(135deg, #e85d75, #c92a42)',
+    link: '/confession/520'
+  },
+  {
+    id: 2,
+    title: '南阳首届集体婚礼',
+    sub: '集体见证，甜蜜加倍',
+    emoji: '💒',
+    bg: 'linear-gradient(135deg, #f5a623, #e85d75)',
+    link: '/event/group-wedding'
+  },
+  {
+    id: 3,
+    title: '情人节专属定制',
+    sub: '为TA准备一份特别的惊喜',
+    emoji: '🎁',
+    bg: 'linear-gradient(135deg, #c92a42, #8b1a2d)',
+    link: '/confession/valentine'
+  },
+  {
+    id: 4,
+    title: '端午甜蜜告白夜',
+    sub: '共度传统佳节，传递甜蜜心意',
+    emoji: '🐉',
+    bg: 'linear-gradient(135deg, #e85d75, #f5a623)',
+    link: '/confession/dragon-boat'
+  },
+  {
+    id: 5,
+    title: '城市联动甜蜜计划',
+    sub: '全城甜蜜联动，为爱加油',
+    emoji: '💕',
+    bg: 'linear-gradient(135deg, #c92a42, #e85d75)',
+    link: '/confession/city-link'
+  }
+])
+
+const videos = ref([
+  {
+    id: 1,
+    title: '三书六礼 · 凤冠霞帔',
+    cover: 'https://images.unsplash.com/photo-1520854221256-17451cc331d4?w=640&q=80',
+    tag: '乐见'
+  },
+  {
+    id: 2,
+    title: '明制汉婚 · 红妆入梦',
+    cover: 'https://images.unsplash.com/photo-1604017011826-d48b4a5ec185?w=640&q=80',
+    tag: '乐见'
+  }
+])
+
+const photos = ref([
+  {
+    id: 3,
+    title: '结发为夫妻',
+    cover: 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=320&q=80',
+    tag: '喜册'
+  },
+  {
+    id: 4,
+    title: '百年好合',
+    cover: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=320&q=80',
+    tag: '喜册'
+  },
+  {
+    id: 5,
+    title: '花轿迎亲',
+    cover: 'https://images.unsplash.com/photo-1583939002979-37eb5c64281e?w=320&q=80',
+    tag: '喜册'
+  },
+  {
+    id: 6,
+    title: '合卺交杯',
+    cover: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce0d7?w=320&q=80',
+    tag: '喜册'
+  }
+])
+
+const eventList = ref([
+  { id: 1, date: '02-14', name: '情人节 · 浪漫告白专场', reminded: false },
+  { id: 2, date: '05-20', name: '世界告白日 · 南阳集体婚礼仪式', reminded: false },
+  { id: 3, date: '05-30', name: '「想见你」主题 · 专属约会企划', reminded: false },
+  { id: 4, date: '07-07', name: '七夕节 · 中式浪漫盛典', reminded: false }
+])
+
+const cityColumns = computed(() =>
+  cities.value.map(c => ({ text: c.name, value: c.code }))
+)
+
+const onCityConfirm = ({ selectedOptions }) => {
+  currentCity.value = { name: selectedOptions[0].text, code: selectedOptions[0].value }
+  showCityPicker.value = false
+  localStorage.setItem('city', JSON.stringify(currentCity.value))
+}
+
+const goNoticeDetail = () => showToast('公告详情页开发中')
+const goBannerDetail = (banner) => showToast(banner.title)
+const goWorkDetail = (work) => showToast('作品详情页开发中')
+const goEventDetail = (evt) => showToast(evt.name + ' 详情页开发中')
+
+const toggleBell = (evt) => {
+  evt.reminded = !evt.reminded
+  if (evt.reminded) {
+    // 尝试调用系统日历（Web Calendar API / intent URL）
+    try {
+      const dateStr = '2026-' + evt.date.replace('-', '') // 格式化为 YYYY-MM-DD
+      // Android: intent to calendar
+      const androidUrl = `content://com.android.calendar/time/${dateStr}`
+      // iOS: webcal / calendar URL
+      const iosUrl = `webcal://520.baby/api/calendar/add?title=${encodeURIComponent(evt.name)}&date=${dateStr}&notes=${encodeURIComponent('520甜蜜联盟活动提醒')}`
+      // 通用方案：尝试通过浏览器日历API
+      if (navigator.calendar && navigator.calendar.createEvent) {
+        navigator.calendar.createEvent({
+          title: evt.name,
+          startDate: new Date(dateStr),
+          endDate: new Date(dateStr),
+          notes: '520甜蜜联盟活动提醒'
+        })
+      } else {
+        // 降级：使用 Google Calendar URL
+        const gcUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(evt.name)}&dates=${dateStr.replace('-', '')}/${dateStr.replace('-', '')}&details=${encodeURIComponent('520甜蜜联盟活动提醒')}`
+        window.open(gcUrl, '_blank')
+      }
+    } catch (e) {
+      // fallback
+      const gcUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(evt.name)}&dates=${new Date().getFullYear()}${evt.date.replace('-', '')}/${new Date().getFullYear()}${evt.date.replace('-', '')}&details=${encodeURIComponent('520甜蜜联盟活动提醒')}`
+      window.open(gcUrl, '_blank')
+    }
+    showToast('已设置活动提醒')
+  } else {
+    showToast('已取消提醒')
+  }
+}
+
+onMounted(async () => {
+  const cached = localStorage.getItem('city')
+  if (cached) currentCity.value = JSON.parse(cached)
+  try {
+    const res = await getCities()
+    cities.value = res.data
+  } catch (e) {}
+
+  setInterval(() => {
+    currentNoticeIndex.value = (currentNoticeIndex.value + 1) % notices.value.length
+  }, 4000)
+})
+</script>
+
+<style scoped>
+.home {
+  background: #faf7f5;
+  min-height: 100vh;
+  padding-bottom: 5.625rem;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* 1. 顶部导航区 */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #f0e8e5;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.city-select {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: #666;
+  cursor: pointer;
+  min-width: 4.375rem;
+}
+.platform-title {
+  font-size: 0.8125rem;
+  color: #e85d75;
+  font-weight: 700;
+  text-align: center;
+  flex: 1;
+}
+.news-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  position: relative;
+}
+.news-label { font-size: 0.8125rem; color: #e85d75; }
+.news-icon { font-size: 1rem; }
+.unread-dot {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: #e85d75;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+
+/* 2. 滚动公告区 */
+.notice-bar {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  background: transparent;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.notice-left { color: #e85d75; display: flex; align-items: center; }
+.notice-scroll-wrapper { flex: 1; overflow: hidden; max-height: 1.5rem; }
+.notice-text {
+  font-size: 0.8125rem;
+  color: #666;
+  white-space: nowrap;
+  display: inline-block;
+  width: max-content;
+  animation: noticeScroll 20s linear infinite;
+}
+@keyframes noticeScroll {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+/* 3. 用户登录区 */
+.user-zone {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  cursor: pointer;
+}
+.user-avatar .avatar-placeholder {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.user-info-row { display: flex; align-items: center; gap: 0.375rem; }
+.username { font-size: 0.875rem; font-weight: 600; color: #333; }
+.greeting { font-size: 0.75rem; color: #999; }
+
+/* 4. 一级功能按钮区 */
+.primary-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-top: 1px solid #f0e8e5;
+}
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1875rem;
+  padding: 0.5rem 0;
+  background: #faf7f5;
+  border-radius: 0.625rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.action-btn:hover { background: #f0e8e5; }
+.action-icon { font-size: 1.375rem; }
+.action-btn span { font-size: 0.6875rem; color: #333; font-weight: 500; }
+
+/* 5. 活动轮播Banner区 */
+.banner-section { padding: 0.75rem 0 0; }
+.banner-swipe { height: 10rem; width: 100%; }
+.banner-item {
+  height: 10rem;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  color: #fff;
+  position: relative;
+}
+.banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.banner-left { display: flex; flex-direction: column; gap: 0.5rem; }
+.banner-title { font-size: 1.25rem; font-weight: 800; }
+.banner-sub { font-size: 0.8125rem; opacity: 0.9; }
+.banner-right { font-size: 4rem; opacity: 0.8; }
+.banner-eye {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 1rem;
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* 6. 六大核心业务导航区 */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #fff;
+  padding: 1rem 0 0.75rem;
+  margin-top: 0.75rem;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 0;
+  cursor: pointer;
+}
+.nav-icon { font-size: 1.75rem; }
+.nav-item span { font-size: 0.75rem; color: #333; }
+
+/* 7. 喜阅板块 */
+.content-section {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  margin-top: 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+.content-video-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.content-photo-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sub-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+.sub-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #333;
+}
+.more-ellipsis {
+  font-size: 0.5rem;
+  color: #ccc;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.video-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.video-swipe {
+  flex: 1;
+  height: 100% !important;
+  min-height: 0;
+}
+.video-card { padding: 0 0.125rem; }
+.video-cover {
+  position: relative;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #f0e8e5;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+.video-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.play-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: rgba(232,93,117,0.85);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+}
+.video-tag {
+  position: absolute;
+  bottom: 0.375rem;
+  left: auto;
+  right: 0.5rem;
+  background: rgba(232,93,117,0.85);
+  color: #fff;
+  font-size: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.5rem;
+}
+.video-title {
+  font-size: 0.75rem;
+  color: #333;
+  margin-top: 0.5rem;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.photo-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.photo-swipe {
+  flex: 1;
+  height: 100% !important;
+  min-height: 0;
+}
+.photo-card { padding: 0 0.125rem; }
+.photo-cover {
+  position: relative;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #f0e8e5;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+}
+.photo-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-tag {
+  position: absolute;
+  bottom: 0.25rem;
+  left: auto;
+  right: 0.375rem;
+  background: rgba(232,93,117,0.85);
+  color: #fff;
+  font-size: 0.625rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.5rem;
+}
+.photo-title {
+  font-size: 0.6875rem;
+  color: #333;
+  margin-top: 0.375rem;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 8. 喜庆日历板块 */
+.calendar-section {
+  padding: 0.75rem 1rem;
+  background: #fff;
+  margin-top: 0.75rem;
+  padding-bottom: 5.625rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.625rem;
+}
+.section-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #333;
+}
+.event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  border-bottom: 1px solid #f5f0ee;
+}
+.event-item:last-child { border-bottom: none; }
+.event-date {
+  font-size: 0.75rem;
+  color: #e85d75;
+  white-space: nowrap;
+  min-width: 2.5rem;
+}
+.event-name {
+  flex: 1;
+  font-size: 0.8125rem;
+  color: #333;
+}
+.event-bell {
+  cursor: pointer;
+  padding: 0.25rem;
+}
+.all-calendar-btn {
+  margin-top: 0.625rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #e85d75;
+  cursor: pointer;
+  padding: 0.5rem 0;
+  border-top: 1px solid #f0e8e5;
+}
+
+/* 9. 底部导航栏 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  height: 3rem;
+  background: #fff;
+  border-top: 1px solid #f0e8e5;
+  z-index: 200;
+  padding: 0;
+}
+.bottom-nav .nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+  cursor: pointer;
+}
+.nav-label {
+  font-size: 0.6875rem;
+  color: #999;
+  white-space: nowrap;
+}
+.nav-item-center {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+}
+.center-hex {
+  width: 3rem;
+  height: 3rem;
+  background: linear-gradient(135deg, #e85d75, #c92a42);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  position: relative;
+  top: -1.5rem;
+  box-shadow: 0 4px 12px rgba(232,93,117,0.35);
+}
+
+/* 底部公示区 */
+.footer-zone {
+  padding: 0.75rem 1rem 1rem;
+  background: #faf7f5;
+  text-align: center;
+}
+.footer-line {
+  font-size: 0.625rem;
+  color: #bbb;
+  line-height: 1.8;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+}
+.footer-line a { color: #bbb; text-decoration: none; }
+.footer-line a:hover { color: #e85d75; }
+.sep { color: #ddd; }
+
+/* 旧兼容 */
+.sub-swipe, .sub-card, .card-cover, .card-tag, .card-title { display: none; }
+
+/* ============================================================
+   手机端全模块自适应 (<= 480px)
+   ============================================================ */
+@media (max-width: 480px) {
+  .home { padding-bottom: 5.625rem; }
+
+  /* 顶部导航 */
+  .top-nav { padding: 0.625rem 0.75rem; }
+  .platform-title { font-size: 0.6875rem; }
+  .city-select { font-size: 0.75rem; min-width: 0; gap: 0.125rem; }
+  .news-label { font-size: 0.75rem; }
+
+  /* 滚动公告 */
+  .notice-bar { padding: 0.25rem 0.75rem; }
+  .notice-text { font-size: 0.75rem; }
+
+  /* 用户区 */
+  .user-zone { padding: 0.5rem 0.75rem; gap: 0.375rem; }
+  .username { font-size: 0.8125rem; }
+  .greeting { font-size: 0.6875rem; }
+
+  /* 一级功能按钮 */
+  .primary-actions { gap: 0.25rem; padding: 0.5rem 0.75rem; }
+  .action-btn { padding: 0.375rem 0; }
+  .action-icon { font-size: 1.25rem; }
+  .action-btn span { font-size: 0.625rem; }
+
+  /* Banner */
+  .banner-section { padding: 0.5rem 0 0; }
+  .banner-swipe { height: 8rem; }
+  .banner-item { height: 8rem; padding: 0 1rem; }
+  .banner-content { padding: 0; }
+  .banner-left { gap: 0.25rem; }
+  .banner-title { font-size: 1rem; }
+  .banner-sub { font-size: 0.6875rem; }
+  .banner-right { font-size: 2.5rem; }
+  .banner-eye { display: none; }
+
+  /* 六大核心业务 */
+  .nav-grid { padding: 0.75rem 0 0.5rem; margin-top: 0.5rem; }
+  .nav-icon { font-size: 1.5rem; }
+  .nav-item span { font-size: 0.6875rem; }
+  .nav-item { padding: 0.5rem 0; gap: 0.25rem; }
+
+  /* 喜阅：双栏 -> 单栏 */
+  .content-section {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem;
+  }
+  .sub-section-header { margin-bottom: 0.375rem; }
+  .sub-section-title { font-size: 0.6875rem; }
+  .video-cover { aspect-ratio: 16 / 9; }
+  .play-icon { width: 1.75rem; height: 1.75rem; font-size: 0.75rem; }
+  .video-tag { font-size: 0.5625rem; }
+  .video-title { font-size: 0.6875rem; }
+  .photo-cover { aspect-ratio: 4 / 3; }
+  .photo-tag { font-size: 0.5625rem; }
+  .photo-title { font-size: 0.625rem; }
+
+  /* 喜庆日历 */
+  .calendar-section { padding: 0.75rem 0.75rem 5rem; }
+  .section-title { font-size: 0.8125rem; }
+  .event-list { gap: 0.25rem; }
+  .event-item { padding: 0.375rem 0; }
+  .event-date { font-size: 0.6875rem; min-width: 2rem; }
+  .event-name { font-size: 0.75rem; }
+  .event-bell { padding: 0.125rem; }
+  .all-calendar-btn { font-size: 0.6875rem; }
+
+  /* 底部公示 */
+  .footer-zone { padding: 0.5rem 0.75rem 0.75rem; }
+  .footer-line { font-size: 0.5625rem; line-height: 1.6; }
+
+  /* 底部导航 */
+  .bottom-nav { height: 2.75rem; }
+  .nav-label { font-size: 0.625rem; }
+  .center-hex { width: 2.75rem; height: 2.75rem; top: -1.375rem; font-size: 0.875rem; }
+}
+
+/* ============================================================
+   🔒 手机端内容消失修复补丁
+   ============================================================ */
+
+/* 1. 强制 .van-overlay 全屏覆盖，禁止滚动穿透 */
+.van-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  overflow: hidden !important;
+  z-index: 999 !important;
+}
+
+/* 2. van-popup--center 手机端安全边界，禁止溢出 */
+.van-popup--center {
+  max-width: min(calc(100vw - 32px), 448px) !important;
+  left: 16px !important;
+  right: 16px !important;
+  width: auto !important;
+  margin: 0 auto !important;
+  transform: translateY(-50%) !important;
+}
+
+/* 3. body/html 强制全宽，消除所有偏移根因 */
+html, body {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: scroll !important;
+}
+
+/* 4. #app 强制全宽，撑满屏幕 */
+#app {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+}
+
+/* 5. .home 主容器强制安全边界 */
+.home {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  overflow-x: hidden !important;
+}
+
+/* 6. 手机端 (<=480px) 绝对安全边界 */
+@media (max-width: 480px) {
+  html, body, #app, .home {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  /* 禁止任何元素产生横向溢出 */
+  *, *::before, *::after {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 确保底部导航不被内容撑开 */
+  .bottom-nav {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+  }
+}
+</style>

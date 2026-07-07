@@ -43,12 +43,13 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { getMerchantDetail } from '../api/merchants'
 import { createOrder } from '../api/orders'
 import { showToast, showSuccessToast } from 'vant'
 
 const route = useRoute()
+const router = useRouter()
 const merchantId = route.params.merchantId
 const merchant = ref(null)
 const submitting = ref(false)
@@ -65,6 +66,12 @@ onMounted(async () => {
   try {
     const res = await getMerchantDetail(merchantId)
     merchant.value = res.data
+    // 若已登录,自动填上自己手机号(如有)
+    if (localStorage.getItem('user_token') && merchant.value && !form.value.customer_phone) {
+      const userInfo = JSON.parse(localStorage.getItem('user_info') || '{}')
+      if (userInfo.phone) form.value.customer_phone = userInfo.phone
+      if (userInfo.nickname) form.value.customer_name = userInfo.nickname
+    }
   } catch (e) {
     showToast('加载商家信息失败')
   }
@@ -83,7 +90,11 @@ const onSubmit = async () => {
       ...form.value
     })
     showSuccessToast('预约成功')
-    setTimeout(() => history.back(), 1500)
+    // 跳订单页:登录态→ 我的订单详情/列表;未登录态→ 订单详情
+    setTimeout(() => {
+      const isLoggedIn = !!localStorage.getItem('user_token')
+      router.replace({ path: '/order', query: isLoggedIn ? { from: 'booking' } : { phone: form.value.customer_phone } })
+    }, 1200)
   } catch (e) {
     showToast('提交失败，请重试')
   } finally {

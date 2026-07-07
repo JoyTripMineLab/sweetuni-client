@@ -1,0 +1,29 @@
+import { createRouter, createWebHashHistory } from 'vue-router'
+import Home from '../views/Home.vue'
+
+const routes = [
+  { path: '/', component: Home, meta: { title: '520.baby' } },
+  { path: '/personal', component: () => import('../views/PersonalCenter.vue') },
+  { path: '/market', component: () => import('../views/MarketIndex.vue') },
+  { path: '/market/:code', component: () => import('../views/IndustryList.vue') },
+  { path: '/market/:code/:id', component: () => import('../views/ShopDetail.vue') },
+  { path: '/booking/:id', component: () => import('../views/Booking.vue') },
+  { path: '/city', component: () => import('../views/CityList.vue') },
+  { path: '/order', component: () => import('../views/OrderQuery.vue') },
+  { path: '/confession', component: () => import('../views/Confession.vue') },
+  { path: '/couple', component: () => import('../views/Couple.vue') },
+  { path: '/letter', component: () => import('../views/Letter.vue') },
+  { path: '/baby', component: () => import('../views/Baby.vue') },
+  { path: '/lucky-day', component: () => import('../views/LuckyDay.vue'), meta: { title: '择吉日' } },
+  { path: '/vow', component: () => import('../views/Vow.vue') },
+  { path: '/wedding-dress', component: () => import('../views/WeddingDress.vue'), meta: { title: '挑喜服' } },
+  { path: '/dress/:tag', component: () => import('../views/WeddingDress.vue'), meta: { title: '挑喜服' } },
+  { path: '/invitation', component: () => import('../views/Invitation.vue'), meta: { title: '电子喜帖' } }
+]
+
+const router = createRouter({
+  history: createWebHashHistory('/client/'),
+  routes
+})
+
+export default router

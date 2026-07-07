@@ -100,6 +100,15 @@
       </van-form>
     </div>
 
+    <!-- 写喜帖小贴士 - 未央 2026-07-06 加 (所有 step 都能看到) -->
+    <div v-if="inviteTips.length" class="invite-tips">
+      <div class="invite-tips-title">📮 写喜帖小贴士</div>
+      <div v-for="t in inviteTips" :key="t.id" class="invite-tip-item">
+        <span class="invite-tip-tag">{{ t.item_type === 'tip' ? '贴士' : '须知' }}</span>
+        <span class="invite-tip-text">{{ t.content }}</span>
+      </div>
+    </div>
+
     <!-- Step3: 预览 + 分享 -->
     <div v-if="step === 3" class="step-panel">
       <div class="step-title">喜帖预览</div>
@@ -130,7 +139,7 @@
           <!-- 底部平台露出 -->
           <div class="card-brand">
             <img :src="logoImg" class="brand-logo" alt="520.baby" />
-            <div class="brand-name">南阳甜蜜经济喜事产业联盟</div>
+            <div class="brand-name">南阳喜事文化甜蜜经济产业联盟</div>
             <div class="brand-guidance">南阳汉文化研究中心 文化指导</div>
             <div class="brand-id">NY520{{ invitationSerial }}</div>
           </div>
@@ -148,10 +157,23 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { showToast, showLoadingToast, closeToast } from 'vant'
+import api, { unwrapData } from '../api'
 
 import logoImg from '@/assets/520_logo.jpg'
+
+// 2026-07-06 未央 · “写喜帖小贴士”接 /api/knowledge?category=invitation
+const inviteTips = ref([])
+async function fetchInviteTips() {
+  try {
+    const data = await unwrapData(api.get('/knowledge', { params: { category: 'invitation' } }))
+    const all = data?.items || []
+    inviteTips.value = all.filter(it => it.item_type === 'tip' || it.item_type === 'spec').slice(0, 3)
+  } catch (e) {
+    console.log('invitation tips fetch failed:', e.message)
+  }
+}
 
 const step = ref(1)
 const invitationSerial = ref('')
@@ -249,6 +271,10 @@ const shareToWechat = () => {
 const generatePoster = () => {
   showToast('海报生成功能开发中，可先截图分享')
 }
+
+onMounted(() => {
+  fetchInviteTips()
+})
 </script>
 
 <style scoped>
@@ -357,4 +383,39 @@ const generatePoster = () => {
 
 /* 操作按钮 */
 .action-btns { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+
+/* 写喜帖小贴士 - 未央 2026-07-06 加 */
+.invite-tips {
+  margin: 16px;
+  padding: 16px;
+  background: #fff8f5;
+  border-radius: 12px;
+  border: 1px solid #f0e8e5;
+}
+.invite-tips-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #c92a42;
+  margin-bottom: 12px;
+}
+.invite-tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px dashed #f0e8e5;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #555;
+}
+.invite-tip-item:last-child { border-bottom: none; }
+.invite-tip-tag {
+  background: #fce4ec;
+  color: #c2185b;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.invite-tip-text { flex: 1; }
 </style>
