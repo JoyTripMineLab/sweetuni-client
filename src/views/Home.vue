@@ -1677,10 +1677,9 @@ onMounted(async () => {
   .action-icon { font-size: var(--xi-text-3xl); }
   .action-btn span { font-size: var(--xi-text-xxs); }
 
-  /* Banner */
+  /* Banner · 沐燊 22:34 修复: 响应式断点不应覆盖 220px */
   .banner-section { padding: 0.5rem 0 0; }
-  .banner-swipe { height: 8rem; }
-  .banner-item { height: 8rem; padding: 0 1rem; }
+  /* 不覆盖高度 · 与 220px 一致 */
   .banner-content { padding: 0; }
   .banner-left { gap: var(--xi-gap-xs); }
   .banner-title { font-size: var(--xi-text-xl); }
