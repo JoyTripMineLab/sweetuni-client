@@ -170,59 +170,6 @@
       </div>
     </div>
 
-    <div class="xi-divider"></div>
-
-    <!-- 8. 喜庆日历板块 · 横向卡片轨道（沐燊 7/7 设计 · 未央 落地） -->
-    <div class="calendar-section">
-      <div class="section-header">
-        <div class="section-title">喜庆</div>
-        <div class="more-ellipsis" @click="$router.push('/calendar')">···</div>
-      </div>
-
-      <div v-if="eventList.length === 0" class="calendar-skeleton-row">
-        <div v-for="i in 3" :key="i" class="calendar-skeleton-card"></div>
-      </div>
-
-      <div v-else class="calendar-scroll">
-        <div class="calendar-track">
-          <div
-            v-for="(evt, idx) in eventList"
-            :key="evt.id"
-            class="cal-item"
-            :class="{ 'cal-item--today': idx === 0 }"
-            @click="goEventDetail(evt)"
-          >
-            <div class="cal-item__head">
-              <div class="cal-item__date">{{ evt.date }}</div>
-              <div
-                class="cal-item__bell"
-                :class="{ 'cal-item__bell--on': evt.reminded }"
-                @click.stop="toggleBell(evt)"
-                :aria-label="evt.reminded ? '已提醒' : '设置提醒'"
-              >
-                <van-icon
-                  name="bell"
-                  :color="evt.reminded ? '#f5a623' : '#ccc'"
-                  size="14px"
-                />
-              </div>
-            </div>
-            <div class="cal-item__name">{{ evt.name }}</div>
-            <div class="cal-item__days" v-if="evt.daysLeft !== undefined">
-              <span v-if="evt.daysLeft > 0">还有 <b>{{ evt.daysLeft }}</b> 天</span>
-              <span v-else-if="evt.daysLeft === 0" class="cal-item__days--today">今天</span>
-              <span v-else>已过 {{ -evt.daysLeft }} 天</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="all-calendar-btn" @click="$router.push('/calendar')">
-        全部日历 →
-      </div>
-    </div>
-
-    <div class="xi-divider"></div>
 
     <!-- 9. 喜册横滚卡片 · 沐燊 7/7 复刻设计稿 section 9 -->
     <div class="xice-section">
@@ -273,6 +220,56 @@
               <span class="service-tag">{{ s.tag }}</span>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- 中间: 喜庆横滚日历 · 沐燊 7/7 20:36 移到甜蜜喜事 / 热销商品之间 -->
+      <div class="bliss-calendar-section">
+        <div class="market-section-header">
+          <div class="section-title-sm">喜庆</div>
+          <div class="more-ellipsis" @click="$router.push('/calendar')">更多 ›</div>
+        </div>
+
+        <div v-if="eventList.length === 0" class="calendar-skeleton-row">
+          <div v-for="i in 3" :key="i" class="calendar-skeleton-card"></div>
+        </div>
+
+        <div v-else class="calendar-scroll">
+          <div class="calendar-track">
+            <div
+              v-for="(evt, idx) in eventList"
+              :key="evt.id"
+              class="cal-item"
+              :class="{ 'cal-item--today': idx === 0 }"
+              @click="goEventDetail(evt)"
+            >
+              <div class="cal-item__head">
+                <div class="cal-item__date">{{ evt.date }}</div>
+                <div
+                  class="cal-item__bell"
+                  :class="{ 'cal-item__bell--on': evt.reminded }"
+                  @click.stop="toggleBell(evt)"
+                  :aria-label="evt.reminded ? '已提醒' : '设置提醒'"
+                >
+                  <van-icon
+                    name="bell"
+                    :color="evt.reminded ? '#f5a623' : '#ccc'"
+                    size="14px"
+                  />
+                </div>
+              </div>
+              <div class="cal-item__name">{{ evt.name }}</div>
+              <div class="cal-item__days" v-if="evt.daysLeft !== undefined">
+                <span v-if="evt.daysLeft > 0">还有 <b>{{ evt.daysLeft }}</b> 天</span>
+                <span v-else-if="evt.daysLeft === 0" class="cal-item__days--today">今天</span>
+                <span v-else>已过 {{ -evt.daysLeft }} 天</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="all-calendar-btn" @click="$router.push('/calendar')">
+          全部日历 →
         </div>
       </div>
 
@@ -926,7 +923,7 @@ onMounted(async () => {
 
 /* 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 */
 
-/* 7. 喜阅板块 */
+/* 7. 喜阅板块 · 沐燊 7/7 20:36 与甜蜜服务(3D堆叠)高度一致 · 210px */
 .content-section {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -936,16 +933,21 @@ onMounted(async () => {
   margin-top: 0.75rem;
   width: 100%;
   box-sizing: border-box;
+  height: 210px;            /* 与 3D 堆叠高度一致 */
+  overflow: hidden;
 }
 .content-video-side {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  height: 100%;
 }
 .content-photo-side {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  height: 100%;
+  gap: var(--xi-gap-md);
 }
 .sub-section-header {
   display: flex;
@@ -976,14 +978,15 @@ onMounted(async () => {
   height: 100% !important;
   min-height: 0;
 }
-.video-card { padding: 0 0.125rem; }
+.video-card { padding: 0 0.125rem; height: 100%; }
 .video-cover {
   position: relative;
   border-radius: 0.5rem;
   overflow: hidden;
   background: #f0e8e5;
-  aspect-ratio: 16 / 9;
   width: 100%;
+  height: 100%;
+  flex: 1;
 }
 .video-cover img {
   width: 100%;
@@ -1038,15 +1041,14 @@ onMounted(async () => {
   height: 100% !important;
   min-height: 0;
 }
-.photo-card { padding: 0 0.125rem; }
+.photo-card { padding: 0 0.125rem; flex: 1; min-height: 0; }
 .photo-cover {
   position: relative;
   border-radius: 0.5rem;
   overflow: hidden;
   background: #f0e8e5;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  height: auto;
+  height: 100%;
 }
 .photo-cover img {
   width: 100%;
