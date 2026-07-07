@@ -13,6 +13,10 @@
         <span class="news-icon">🕊️</span>
         <span v-if="newsUnread" class="unread-dot"></span>
       </div>
+      <!-- 沐燊 7/7 · 自动定位按钮 (除可选手动) -->
+      <div class="locate-btn" @click="autoLocate" title="自动定位">
+        <van-icon name="aim" size="16px" />
+      </div>
     </div>
 
     <!-- 2. 滚动公告区 -->
@@ -28,8 +32,8 @@
       </div>
     </div>
 
-    <!-- 3. 用户登录区 -->
-    <div class="user-zone" @click="$router.push('/personal')">
+    <!-- 3. 用户登录区 · 沐燊 7/7 改造 -->
+    <div class="user-zone" @click="onUserZoneClick">
       <div class="user-avatar">
         <van-image
           v-if="isLoggedIn"
@@ -39,13 +43,14 @@
           :src="userInfo.avatar || defaultAvatar"
         />
         <div v-else class="avatar-placeholder">
-          <van-icon name="user-o" size="16px" color="#999" />
+          <van-icon name="user-o" size="18px" color="#999" />
         </div>
       </div>
       <div class="user-info-row">
-        <span class="username">{{ isLoggedIn ? userInfo.nickname : '未登录用户' }}</span>
-        <span class="greeting">{{ greeting }}，{{ isLoggedIn ? userInfo.nickname : '游客' }}</span>
+        <span class="username">{{ isLoggedIn ? userInfo.nickname : '点击登录' }}</span>
+        <span class="greeting">{{ isLoggedIn ? greeting : '亲 游客身份' }}</span>
       </div>
+      <van-icon name="arrow" size="14px" color="#ccc" class="user-zone-arrow" />
     </div>
 
     <!-- 4. 一级功能按钮区 · emoji → SVG（沐燊 7/7 设计稿 SVG 化） -->
@@ -285,6 +290,9 @@
     <!-- 喜签抽签弹窗 · 沐燊 7/7 中央按钮点击触发 -->
     <FortuneDialog v-model:show="showFortuneDialog" />
 
+    <!-- 登录弹窗 · 沐燊 7/7 加 · 头像点击 / 路由拦截统一入口 -->
+    <LoginDialog v-model:show="showLoginDialog" @success="onLoginSuccess" />
+
     <!-- 城市选择弹窗 -->
     <van-popup v-model:show="showCityPicker" position="bottom">
       <van-picker
@@ -333,20 +341,74 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { getCities } from '../api/merchants'
 import { showToast, showConfirmDialog } from 'vant'
 import AppLogo from '../components/AppLogo.vue'
 import FortuneDialog from '../components/FortuneDialog.vue'
+import LoginDialog from '../components/LoginDialog.vue'
+
+const router = useRouter()
 
 const currentCity = ref({ name: '南阳', code: 'ny' })
 const cities = ref([])
 const showCityPicker = ref(false)
 const showFortuneDialog = ref(false) // 沐燊 7/7 加 · 中央 TabBar 点击触发
+const showLoginDialog = ref(false) // 沐燊 7/7 加 · 登录弹窗控制
 const noticePaused = ref(false)
 const newsUnread = ref(true)
 
 const isLoggedIn = ref(false)
 const userInfo = ref({ nickname: '落子天地间', avatar: '' })
+
+// 沐燊 7/7 · user-zone 点击处理
+// 已登录跳个人中心 / 未登录弹登录弹窗
+function onUserZoneClick() {
+  if (isLoggedIn.value) {
+    router.push('/personal')
+  } else {
+    showLoginDialog.value = true
+  }
+}
+
+// 沐燊 7/7 · 登录成功回调
+function onLoginSuccess(user) {
+  if (user) {
+    isLoggedIn.value = true
+    userInfo.value = {
+      nickname: user.nickname || user.phone || '喜事用户',
+      avatar: user.avatar_url || ''
+    }
+  }
+}
+
+// 沐燊 7/7 · 自动定位（浏览器 Geolocation）
+function autoLocate() {
+  if (!navigator.geolocation) {
+    showToast('当前环境不支持定位,请手动选择')
+    showCityPicker.value = true
+    return
+  }
+  showToast({ message: '定位中...', duration: 0, forbidClick: true })
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      showToast.clear()
+      const lat = pos.coords.latitude.toFixed(2)
+      const lng = pos.coords.longitude.toFixed(2)
+      showToast(`已定位到 ${lat}, ${lng} 请选择最近城市`)
+      showCityPicker.value = true
+    },
+    (err) => {
+      showToast.clear()
+      const msg = err.code === 1 ? '定位权限被拒绝' :
+                  err.code === 2 ? '位置不可用' :
+                  err.code === 3 ? '定位超时' : '定位失败'
+      showToast(`${msg}, 请手动选择`)
+      showCityPicker.value = true
+    },
+    { timeout: 5000, maximumAge: 60000 }
+  )
+}
 const defaultAvatar = 'https://via.placeholder.com/44/cccccc/999999?text=U'
 
 const notices = ref([
@@ -570,6 +632,21 @@ onMounted(async () => {
   cursor: pointer;
   min-width: 4.375rem;
 }
+.locate-btn {   /* 沐燊 7/7 加 · 自动定位入口 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-light, #FDE8EF);
+  color: var(--primary, #E8567F);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  margin-left: var(--xi-gap-sm, 6px);
+}
+.locate-btn:active { transform: scale(0.9); background: var(--primary, #E8567F); color: #fff; }
 .platform-title {
   font-size: var(--xi-text-base);
   color: #e85d75;
@@ -639,9 +716,10 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
 }
-.user-info-row { display: flex; align-items: center; gap: var(--xi-gap-sm); }
-.username { font-size: var(--xi-text-md); font-weight: 600; color: #333; }
-.greeting { font-size: var(--xi-text-sm); color: #999; }
+.user-info-row { display: flex; align-items: center; gap: var(--xi-gap-sm); flex: 1; min-width: 0; }
+.username { font-size: var(--xi-text-md); font-weight: 600; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 7rem; }
+.greeting { font-size: var(--xi-text-sm); color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-zone-arrow { flex-shrink: 0; opacity: 0.6; }
 
 /* 4. 一级功能按钮区 */
 .primary-actions {
