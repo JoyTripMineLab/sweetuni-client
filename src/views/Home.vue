@@ -251,7 +251,7 @@
     <!-- 10. 甜蜜喜事轮播区 · 沐燊 7/7 整合原 section 6 6 大入口 + 设计稿 section 6 service-card 横滚 -->
     <div class="bliss-section">
       <div class="section-header">
-        <div class="section-title">甜蜜喜事</div>
+        <div class="section-title">喜盟</div>
         <div class="more-ellipsis">···</div>
       </div>
 
