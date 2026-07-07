@@ -245,6 +245,55 @@
       </div>
     </div>
 
+    <!-- 9. 喜册横滚卡片 · 沐燊 7/7 复刻设计稿 section 9 -->
+    <div class="xice-section">
+      <div class="section-header">
+        <div class="section-title">喜阅</div>
+        <div class="more-ellipsis" @click="$router.push('/works')">···</div>
+      </div>
+      <div class="xi-horizontal-cards">
+        <div class="xi-horizontal-cards__track">
+          <div
+            v-for="b in xiceCards"
+            :key="b.id"
+            class="xice-item"
+            @click="goWorkDetail(b)"
+          >
+            <div class="xice-item__img">
+              <img :src="b.cover" :alt="b.title" loading="lazy" />
+              <span class="xice-item__tag">{{ b.tag }}</span>
+            </div>
+            <div class="xice-item__title">{{ b.title }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. 甜蜜集市横滚卡片 · 沐燊 7/7 复刻设计稿 section 11 + F 升级横滚 -->
+    <div class="market-cards-section">
+      <div class="section-header">
+        <div class="section-title">甜蜜集市</div>
+        <div class="more-ellipsis" @click="$router.push('/market')">···</div>
+      </div>
+      <div class="xi-horizontal-cards">
+        <div class="xi-horizontal-cards__track">
+          <div
+            v-for="p in marketProducts"
+            :key="p.id"
+            class="market-item"
+            @click="onMarketItemClick(p)"
+          >
+            <div class="market-item__img">
+              <img :src="p.cover" :alt="p.title" loading="lazy" />
+              <span class="market-item__tag" :class="'market-item__tag--' + p.tagType">{{ p.tag }}</span>
+            </div>
+            <div class="market-item__title">{{ p.title }}</div>
+            <div class="market-item__meta">已售 {{ p.sold }} 件</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 9. 底部导航栏 -->
     <div class="bottom-nav">
       <div class="nav-item" @click="$router.push('/')">
@@ -537,6 +586,34 @@ function daysLeftOf(dateStr) {
 eventList.value.forEach(e => { e.daysLeft = daysLeftOf(e.date) })
 // 按剩余天数升序排，让最近的节日排前面
 eventList.value.sort((a, b) => a.daysLeft - b.daysLeft)
+
+// 沐燊 7/7 · 喜阅横滚卡片数据 (复刻设计稿 section 9「喜册 Horizontal」)
+const xiceCards = ref([
+  { id: 1, title: '结发为夫妻', tag: '喜册', cover: '/assets/card-hanwedding.jpg' },
+  { id: 2, title: '百年好合', tag: '喜册', cover: '/assets/card-couple.jpg' },
+  { id: 3, title: '花轿迎亲', tag: '喜册', cover: '/assets/card-market.jpg' },
+  { id: 4, title: '合卺交杯', tag: '喜册', cover: '/assets/card-baby.jpg' },
+  { id: 5, title: '明制大婚', tag: '乐见', cover: '/assets/card-hanwedding.jpg' },
+  { id: 6, title: '凤冠霞帧', tag: '乐见', cover: '/assets/card-couple.jpg' }
+])
+
+// 沐燊 7/7 · 甜蜜集市横滚卡片 (复刻设计稿 section 11 · 6+ 商品横滚)
+const marketProducts = ref([
+  { id: 1, title: '定制喜帖 · 金箔手写', tag: '热门', tagType: 'hot', sold: 328, cover: '/assets/product-invitation.jpg' },
+  { id: 2, title: '520 告白气球套装', tag: '新品', tagType: 'new', sold: 562, cover: '/assets/product-home.jpg' },
+  { id: 3, title: '锦绣嫁衣 · 龙凤褂', tag: '推荐', tagType: 'rec', sold: 215, cover: '/assets/product-dress1.jpg' },
+  { id: 4, title: '福满喜宴 · 十大碗', tag: '套餐', tagType: 'set', sold: 184, cover: '/assets/product-banquet.jpg' },
+  { id: 5, title: '金玉满堂 · 三金套装', tag: '热卖', tagType: 'hot', sold: 421, cover: '/assets/product-jewelry.jpg' },
+  { id: 6, title: '十里红妆 · 婚品箱', tag: '套装', tagType: 'set', sold: 156, cover: '/assets/product-dowry.jpg' },
+  { id: 7, title: '时光顾影 · 跟拍套餐', tag: '服务', tagType: 'rec', sold: 289, cover: '/assets/product-photo.jpg' },
+  { id: 8, title: '爱溢满屋 · 喜糖礼盒', tag: '新品', tagType: 'new', sold: 198, cover: '/assets/product-home.jpg' }
+])
+
+function onMarketItemClick(p) {
+  showToast(`${p.title} · 查看详情`)
+  // Phase 2.5: 跳商品详情页
+  // router.push(`/product/${p.id}`)
+}
 
 const cityColumns = computed(() =>
   cities.value.map(c => ({ text: c.name, value: c.code }))
@@ -1123,6 +1200,108 @@ onMounted(async () => {
   transition: color 0.2s;
 }
 .all-calendar-btn:active { color: var(--xi-pink-600); }
+
+/* 9. 喜阅横滚 · 沐燊 7/7 复刻设计稿 section 9 */
+.xice-section {
+  background: #fff;
+  margin-top: var(--xi-gap-md, 8px);
+  padding: var(--xi-gap-md, 8px) 0;
+}
+.xice-item {
+  flex: 0 0 140px;
+  background: #fff;
+  border-radius: var(--xi-radius-lg, 12px);
+  overflow: hidden;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 0.2s ease;
+}
+.xice-item:active { transform: scale(0.97); }
+.xice-item__img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--xi-radius-lg, 12px);
+  overflow: hidden;
+  background: var(--bg, #F7F5F3);
+}
+.xice-item__img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.xice-item__tag {
+  position: absolute; top: var(--xi-gap-xs, 4px); left: var(--xi-gap-xs, 4px);
+  padding: 2px 6px;
+  background: rgba(255,255,255,0.92);
+  color: var(--primary, #E8567F);
+  font-size: var(--xi-text-xxs, 10px);
+  font-weight: 600;
+  border-radius: var(--xi-radius-xs, 4px);
+  backdrop-filter: blur(4px);
+}
+.xice-item__title {
+  margin-top: var(--xi-gap-xs, 4px);
+  font-size: var(--xi-text-sm, 12px);
+  color: var(--ink, #2D2926);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 10. 甜蜜集市横滚 · 沐燊 7/7 复刻设计稿 section 11 + F 横滚升级 */
+.market-cards-section {
+  background: #fff;
+  margin-top: var(--xi-gap-md, 8px);
+  padding: var(--xi-gap-md, 8px) 0;
+}
+.market-item {
+  flex: 0 0 150px;
+  background: #fff;
+  border-radius: var(--xi-radius-lg, 12px);
+  overflow: hidden;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 0.2s ease;
+  border: 1px solid var(--rule, #EDE9E6);
+}
+.market-item:active { transform: scale(0.97); }
+.market-item__img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--bg, #F7F5F3);
+  overflow: hidden;
+}
+.market-item__img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.market-item__tag {
+  position: absolute; top: var(--xi-gap-xs, 4px); left: var(--xi-gap-xs, 4px);
+  padding: 2px 6px;
+  font-size: var(--xi-text-xxs, 10px);
+  font-weight: 600;
+  border-radius: var(--xi-radius-xs, 4px);
+  backdrop-filter: blur(4px);
+}
+.market-item__tag--hot { background: rgba(232, 86, 127, 0.92); color: #fff; }
+.market-item__tag--new { background: rgba(76, 175, 80, 0.92); color: #fff; }
+.market-item__tag--rec { background: rgba(245, 166, 35, 0.92); color: #fff; }
+.market-item__tag--set { background: rgba(156, 39, 176, 0.92); color: #fff; }
+.market-item__title {
+  margin-top: var(--xi-gap-sm, 6px);
+  padding: 0 var(--xi-gap-sm, 6px);
+  font-size: var(--xi-text-sm, 12px);
+  color: var(--ink, #2D2926);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.market-item__meta {
+  padding: 2px var(--xi-gap-sm, 6px) var(--xi-gap-sm, 6px);
+  font-size: var(--xi-text-xxs, 10px);
+  color: var(--muted, #9B9490);
+}
 
 /* 9. 底部导航栏 */
 .bottom-nav {
