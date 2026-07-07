@@ -564,14 +564,14 @@ onMounted(async () => {
 .city-select {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  font-size: 0.8125rem;
+  gap: var(--xi-gap-xs);
+  font-size: var(--xi-text-base);
   color: #666;
   cursor: pointer;
   min-width: 4.375rem;
 }
 .platform-title {
-  font-size: 0.8125rem;
+  font-size: var(--xi-text-base);
   color: #e85d75;
   font-weight: 700;
   text-align: center;
@@ -580,12 +580,12 @@ onMounted(async () => {
 .news-entry {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--xi-gap-xs);
   cursor: pointer;
   position: relative;
 }
-.news-label { font-size: 0.8125rem; color: #e85d75; }
-.news-icon { font-size: 1rem; }
+.news-label { font-size: var(--xi-text-base); color: #e85d75; }
+.news-icon { font-size: var(--xi-text-xl); }
 .unread-dot {
   position: absolute;
   top: -0.25rem;
@@ -603,13 +603,13 @@ onMounted(async () => {
   align-items: center;
   padding: 0.25rem 0.75rem;
   background: transparent;
-  gap: 0.5rem;
+  gap: var(--xi-gap-md);
   cursor: pointer;
 }
 .notice-left { color: #e85d75; display: flex; align-items: center; }
 .notice-scroll-wrapper { flex: 1; overflow: hidden; max-height: 1.5rem; }
 .notice-text {
-  font-size: 0.8125rem;
+  font-size: var(--xi-text-base);
   color: #666;
   white-space: nowrap;
   display: inline-block;
@@ -625,7 +625,7 @@ onMounted(async () => {
 .user-zone {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--xi-gap-md);
   padding: 0.5rem 1rem;
   background: #fff;
   cursor: pointer;
@@ -639,15 +639,15 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
 }
-.user-info-row { display: flex; align-items: center; gap: 0.375rem; }
-.username { font-size: 0.875rem; font-weight: 600; color: #333; }
-.greeting { font-size: 0.75rem; color: #999; }
+.user-info-row { display: flex; align-items: center; gap: var(--xi-gap-sm); }
+.username { font-size: var(--xi-text-md); font-weight: 600; color: #333; }
+.greeting { font-size: var(--xi-text-sm); color: #999; }
 
 /* 4. 一级功能按钮区 */
 .primary-actions {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.375rem;
+  gap: var(--xi-gap-sm);
   padding: 0.625rem 1rem;
   background: #fff;
   border-top: 1px solid #f0e8e5;
@@ -656,7 +656,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--xi-gap-xs);
   padding: 0.625rem 0;
   background: transparent;
   border-radius: 0.75rem;
@@ -676,7 +676,7 @@ onMounted(async () => {
   transition: all 0.2s ease;
 }
 .action-icon svg { width: 1.375rem; height: 1.375rem; display: block; }
-.action-btn span { font-size: 0.75rem; color: var(--ink, #333); font-weight: 500; }
+.action-btn span { font-size: var(--xi-text-sm); color: var(--ink, #333); font-weight: 500; }
 
 /* 四种色彩变体 · 设计稿 quick-grid 对齐 */
 .action-btn--pink .action-icon   { background: var(--primary-light); color: var(--primary); }
@@ -709,10 +709,10 @@ onMounted(async () => {
   justify-content: space-between;
   width: 100%;
 }
-.banner-left { display: flex; flex-direction: column; gap: 0.5rem; }
-.banner-title { font-size: 1.25rem; font-weight: 800; }
-.banner-sub { font-size: 0.8125rem; opacity: 0.9; }
-.banner-right { font-size: 4rem; opacity: 0.8; }
+.banner-left { display: flex; flex-direction: column; gap: var(--xi-gap-md); }
+.banner-title { font-size: var(--xi-text-3xl); font-weight: 800; }
+.banner-sub { font-size: var(--xi-text-base); opacity: 0.9; }
+.banner-right { font-size: var(--xi-text-5xl); opacity: 0.8; }
 .banner-eye {
   position: absolute;
   bottom: 0.75rem;
@@ -733,18 +733,18 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--xi-gap-sm);
   padding: 0.625rem 0;
   cursor: pointer;
 }
-.nav-icon { font-size: 1.75rem; }
-.nav-item span { font-size: 0.75rem; color: #333; }
+.nav-icon { font-size: var(--xi-text-4xl); }
+.nav-item span { font-size: var(--xi-text-sm); color: #333; }
 
 /* 7. 喜阅板块 */
 .content-section {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
-  gap: 0.625rem;
+  gap: var(--xi-gap-md);
   padding: 0.75rem 1rem;
   background: #fff;
   margin-top: 0.75rem;
@@ -769,12 +769,12 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 .sub-section-title {
-  font-size: 0.75rem;
+  font-size: var(--xi-text-sm);
   font-weight: 700;
   color: #333;
 }
 .more-ellipsis {
-  font-size: 0.5rem;
+  font-size: var(--xi-text-xxs);
   color: #ccc;
   letter-spacing: 1px;
   cursor: pointer;
@@ -818,7 +818,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.875rem;
+  font-size: var(--xi-text-md);
 }
 .video-tag {
   position: absolute;
@@ -827,12 +827,12 @@ onMounted(async () => {
   right: 0.5rem;
   background: rgba(232,93,117,0.85);
   color: #fff;
-  font-size: 0.625rem;
+  font-size: var(--xi-text-xxs);
   padding: 0.125rem 0.5rem;
   border-radius: 0.5rem;
 }
 .video-title {
-  font-size: 0.75rem;
+  font-size: var(--xi-text-sm);
   color: #333;
   margin-top: 0.5rem;
   line-height: 1.3;
@@ -874,12 +874,12 @@ onMounted(async () => {
   right: 0.375rem;
   background: rgba(232,93,117,0.85);
   color: #fff;
-  font-size: 0.625rem;
+  font-size: var(--xi-text-xxs);
   padding: 0.125rem 0.375rem;
   border-radius: 0.5rem;
 }
 .photo-title {
-  font-size: 0.6875rem;
+  font-size: var(--xi-text-xs);
   color: #333;
   margin-top: 0.375rem;
   line-height: 1.3;
@@ -905,7 +905,7 @@ onMounted(async () => {
   margin-bottom: 0.625rem;
 }
 .section-title {
-  font-size: 0.9375rem;
+  font-size: var(--xi-text-lg);
   font-weight: 700;
   color: var(--xi-ink-900);
   letter-spacing: 0.5px;
@@ -924,7 +924,7 @@ onMounted(async () => {
 /* 卡片轨道 */
 .calendar-track {
   display: flex;
-  gap: 0.625rem;
+  gap: var(--xi-gap-md);
   padding-bottom: 0.25rem;
   /* 首卡加 padding-left 让用户知道「还能往左滑」— 沐燊原 CSS 缺这个 */
   padding-left: 0;
@@ -943,7 +943,7 @@ onMounted(async () => {
   scroll-snap-align: start;  /* 配合 scroll-snap-type */
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: var(--xi-gap-sm);
   min-height: 96px;          /* 统一高度，避免跳动 */
 }
 .cal-item:active {
@@ -970,7 +970,7 @@ onMounted(async () => {
 }
 .cal-item__bell {
   cursor: pointer;
-  padding: 0.25rem;
+  padding: var(--xi-gap-xs);
   border-radius: var(--xi-radius-sm);
   transition: background 0.2s;
 }
@@ -1002,7 +1002,7 @@ onMounted(async () => {
   color: var(--xi-ink-400);
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--xi-gap-xs);
 }
 .cal-item__days b {
   color: var(--xi-pink-500);
@@ -1017,7 +1017,7 @@ onMounted(async () => {
 /* Skeleton loading (事件还没加载时) */
 .calendar-skeleton-row {
   display: flex;
-  gap: 0.625rem;
+  gap: var(--xi-gap-md);
   padding: 0 1rem;
 }
 .calendar-skeleton-card {
@@ -1053,13 +1053,13 @@ onMounted(async () => {
   left: 0;
   right: 0;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-around;
-  height: 3.5rem;
-  background: #fff;
+  height: 3.75rem;             /* 60px · 沐燊 7/7 加高，与设计稿对齐 */
+  background: var(--surface, #FFFFFF);
   border-top: 1px solid var(--rule, #EDE9E6);
   z-index: 200;
-  padding: 0;
+  padding: 6px 0 calc(12px + env(safe-area-inset-bottom, 0));  /* 设计稿标准 · 安全区适配 */
   box-shadow: 0 -2px 8px rgba(232, 86, 127, 0.04);
 }
 .bottom-nav .nav-item {
@@ -1067,33 +1067,37 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.125rem;
+  gap: 3px;                   /* 设计稿标准 gap */
   flex: 1;
   height: 100%;
   cursor: pointer;
-  padding-top: 0.375rem;
+  padding: 4px 10px;
+  color: var(--muted, #9B9490);
+  font-size: var(--xi-text-xxs, 10px);   /* 设计稿底部 nav label 标准 10px */
+  text-decoration: none;
   transition: color 0.2s;
 }
 .bottom-nav .nav-item:active { opacity: 0.6; }
 .nav-svg {
-  width: 1.375rem;
-  height: 1.375rem;
-  color: var(--muted, #9B9490);
+  width: 24px;                /* 设计稿底部 nav SVG 标准 24px · 沐燊 7/7 调大 */
+  height: 24px;
+  color: currentColor;
+  display: block;
   transition: color 0.2s;
 }
 .bottom-nav .nav-item:hover .nav-svg,
 .bottom-nav .nav-item.router-link-active .nav-svg {
-  color: var(--primary, #E8567F);
+  color: var(--nav-active, #E8567F);
 }
 .nav-label {
-  font-size: 0.6875rem;
-  color: var(--muted, #9B9490);
+  font-size: var(--xi-text-xxs, 10px);
+  color: currentColor;
   white-space: nowrap;
   transition: color 0.2s;
 }
 .bottom-nav .nav-item:hover .nav-label,
 .bottom-nav .nav-item.router-link-active .nav-label {
-  color: var(--primary, #E8567F);
+  color: var(--nav-active, #E8567F);
 }
 .nav-item-center {
   display: flex;
@@ -1146,7 +1150,7 @@ onMounted(async () => {
   height: 3rem;
   background: linear-gradient(135deg, #e85d75, #c92a42);
   color: #fff;
-  font-size: 1rem;
+  font-size: var(--xi-text-xl);
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -1164,14 +1168,14 @@ onMounted(async () => {
   text-align: center;
 }
 .footer-line {
-  font-size: 0.625rem;
+  font-size: var(--xi-text-xxs);
   color: #bbb;
   line-height: 1.8;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--xi-gap-xs);
 }
 .footer-line a { color: #bbb; text-decoration: none; }
 .footer-line a:hover { color: #e85d75; }
@@ -1188,76 +1192,76 @@ onMounted(async () => {
 
   /* 顶部导航 */
   .top-nav { padding: 0.625rem 0.75rem; }
-  .platform-title { font-size: 0.6875rem; }
-  .city-select { font-size: 0.75rem; min-width: 0; gap: 0.125rem; }
-  .news-label { font-size: 0.75rem; }
+  .platform-title { font-size: var(--xi-text-xs); }
+  .city-select { font-size: var(--xi-text-sm); min-width: 0; gap: var(--xi-gap-xs); }
+  .news-label { font-size: var(--xi-text-sm); }
 
   /* 滚动公告 */
   .notice-bar { padding: 0.25rem 0.75rem; }
-  .notice-text { font-size: 0.75rem; }
+  .notice-text { font-size: var(--xi-text-sm); }
 
   /* 用户区 */
-  .user-zone { padding: 0.5rem 0.75rem; gap: 0.375rem; }
-  .username { font-size: 0.8125rem; }
-  .greeting { font-size: 0.6875rem; }
+  .user-zone { padding: 0.5rem 0.75rem; gap: var(--xi-gap-sm); }
+  .username { font-size: var(--xi-text-base); }
+  .greeting { font-size: var(--xi-text-xs); }
 
   /* 一级功能按钮 */
-  .primary-actions { gap: 0.25rem; padding: 0.5rem 0.75rem; }
+  .primary-actions { gap: var(--xi-gap-xs); padding: 0.5rem 0.75rem; }
   .action-btn { padding: 0.375rem 0; }
-  .action-icon { font-size: 1.25rem; }
-  .action-btn span { font-size: 0.625rem; }
+  .action-icon { font-size: var(--xi-text-3xl); }
+  .action-btn span { font-size: var(--xi-text-xxs); }
 
   /* Banner */
   .banner-section { padding: 0.5rem 0 0; }
   .banner-swipe { height: 8rem; }
   .banner-item { height: 8rem; padding: 0 1rem; }
   .banner-content { padding: 0; }
-  .banner-left { gap: 0.25rem; }
-  .banner-title { font-size: 1rem; }
-  .banner-sub { font-size: 0.6875rem; }
-  .banner-right { font-size: 2.5rem; }
+  .banner-left { gap: var(--xi-gap-xs); }
+  .banner-title { font-size: var(--xi-text-xl); }
+  .banner-sub { font-size: var(--xi-text-xs); }
+  .banner-right { font-size: var(--xi-text-5xl); }
   .banner-eye { display: none; }
 
   /* 六大核心业务 */
   .nav-grid { padding: 0.75rem 0 0.5rem; margin-top: 0.5rem; }
-  .nav-icon { font-size: 1.5rem; }
-  .nav-item span { font-size: 0.6875rem; }
-  .nav-item { padding: 0.5rem 0; gap: 0.25rem; }
+  .nav-icon { font-size: var(--xi-text-4xl); }
+  .nav-item span { font-size: var(--xi-text-xs); }
+  .nav-item { padding: 0.5rem 0; gap: var(--xi-gap-xs); }
 
   /* 喜阅：双栏 -> 单栏 */
   .content-section {
     grid-template-columns: 1fr;
-    gap: 0.75rem;
+    gap: var(--xi-gap-lg);
     padding: 0.75rem 0.75rem;
   }
   .sub-section-header { margin-bottom: 0.375rem; }
-  .sub-section-title { font-size: 0.6875rem; }
+  .sub-section-title { font-size: var(--xi-text-xs); }
   .video-cover { aspect-ratio: 16 / 9; }
-  .play-icon { width: 1.75rem; height: 1.75rem; font-size: 0.75rem; }
-  .video-tag { font-size: 0.5625rem; }
-  .video-title { font-size: 0.6875rem; }
+  .play-icon { width: 1.75rem; height: 1.75rem; font-size: var(--xi-text-sm); }
+  .video-tag { font-size: var(--xi-text-xxs); }
+  .video-title { font-size: var(--xi-text-xs); }
   .photo-cover { aspect-ratio: 4 / 3; }
-  .photo-tag { font-size: 0.5625rem; }
-  .photo-title { font-size: 0.625rem; }
+  .photo-tag { font-size: var(--xi-text-xxs); }
+  .photo-title { font-size: var(--xi-text-xxs); }
 
   /* 喜庆日历 */
   .calendar-section { padding: 0.75rem 0.75rem 5rem; }
-  .section-title { font-size: 0.8125rem; }
-  .event-list { gap: 0.25rem; }
+  .section-title { font-size: var(--xi-text-base); }
+  .event-list { gap: var(--xi-gap-xs); }
   .event-item { padding: 0.375rem 0; }
-  .event-date { font-size: 0.6875rem; min-width: 2rem; }
-  .event-name { font-size: 0.75rem; }
-  .event-bell { padding: 0.125rem; }
-  .all-calendar-btn { font-size: 0.6875rem; }
+  .event-date { font-size: var(--xi-text-xs); min-width: 2rem; }
+  .event-name { font-size: var(--xi-text-sm); }
+  .event-bell { padding: var(--xi-gap-xs); }
+  .all-calendar-btn { font-size: var(--xi-text-xs); }
 
   /* 底部公示 */
   .footer-zone { padding: 0.5rem 0.75rem 0.75rem; }
-  .footer-line { font-size: 0.5625rem; line-height: 1.6; }
+  .footer-line { font-size: var(--xi-text-xxs); line-height: 1.6; }
 
   /* 底部导航 */
   .bottom-nav { height: 2.75rem; }
-  .nav-label { font-size: 0.625rem; }
-  .center-hex { width: 2.75rem; height: 2.75rem; top: -1.375rem; font-size: 0.875rem; }
+  .nav-label { font-size: var(--xi-text-xxs); }
+  .center-hex { width: 2.75rem; height: 2.75rem; top: -1.375rem; font-size: var(--xi-text-md); }
 }
 
 /* ============================================================
