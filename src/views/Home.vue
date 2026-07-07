@@ -53,7 +53,53 @@
       <van-icon name="arrow" size="14px" color="#ccc" class="user-zone-arrow" />
     </div>
 
-    <!-- 4. 一级功能按钮区 · 沐燊 7/7 规范删除「废弃4宫快捷入口」-->
+    <!-- 4. 一级功能按钮区 · 沐燊 7/7 20:55 还原 4 个入口(挑喜服/择吉日/发喜帖/订婚书) -->
+    <div class="primary-actions">
+      <div class="action-btn action-btn--pink" @click="$router.push('/wedding-dress')">
+        <div class="action-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10"/>
+            <path d="M22 2l-10 10"/>
+            <path d="M16 2h6v6"/>
+          </svg>
+        </div>
+        <span>挑喜服</span>
+      </div>
+      <div class="action-btn action-btn--orange" @click="$router.push('/lucky-day')">
+        <div class="action-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
+            <path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>
+          </svg>
+        </div>
+        <span>择吉日</span>
+      </div>
+      <div class="action-btn action-btn--red" @click="$router.push('/invitation')">
+        <div class="action-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+        </div>
+        <span>发喜帖</span>
+      </div>
+      <div class="action-btn action-btn--gold" @click="$router.push('/vow')">
+        <div class="action-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+        <span>订婚书</span>
+      </div>
+    </div>
 
     <!-- 5. 活动轮播Banner区 -->
     <div class="banner-section">
@@ -933,7 +979,50 @@ onMounted(async () => {
 .greeting { font-size: var(--xi-text-sm); color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-zone-arrow { flex-shrink: 0; opacity: 0.6; }
 
-/* 4. 一级功能按钮区 · 沐燊 7/7 规范删除「废弃4宫快捷入口」*/
+/* 4. 一级功能按钮区 · 沐燊 7/7 20:55 还原 (挑喜服/择吉日/发喜帖/订婚书) */
+.primary-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--xi-gap-sm);
+  padding: 0.625rem 1rem;
+  background: #fff;
+  border-top: 1px solid #f0e8e5;
+}
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--xi-gap-xs);
+  padding: 0.625rem 0;
+  background: transparent;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.action-btn:active { transform: scale(0.96); }
+.action-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  background: var(--primary-light);
+  color: var(--primary);
+  transition: all 0.2s ease;
+}
+.action-icon svg { width: 1.375rem; height: 1.375rem; display: block; }
+.action-btn span { font-size: var(--xi-text-sm); color: var(--ink, #333); font-weight: 500; }
+
+/* 四种色彩变体 */
+.action-btn--pink .action-icon   { background: var(--primary-light); color: var(--primary); }
+.action-btn--orange .action-icon { background: var(--accent-light); color: #F5A623; }
+.action-btn--red .action-icon    { background: #FEE2E8; color: #D63066; }
+.action-btn--gold .action-icon   { background: #FFF4E0; color: #E69500; }
+.action-btn--pink:active .action-icon   { background: var(--primary); color: #fff; }
+.action-btn--orange:active .action-icon { background: #F5A623; color: #fff; }
+.action-btn--red:active .action-icon    { background: #D63066; color: #fff; }
+.action-btn--gold:active .action-icon   { background: #E69500; color: #fff; }
 
 /* 5. 活动轮播Banner区 · 沐燊 7/7 规范: 固定高度 200px */
 .banner-section { padding: 0.75rem 0 0; }
