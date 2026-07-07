@@ -1190,10 +1190,10 @@ onMounted(async () => {
 .xice-section {
   background: #fff;
   margin-top: 0;
-  padding: var(--xi-gap-md, 8px) 0;
+  padding: var(--xi-gap-sm, 6px) 0 var(--xi-gap-md, 8px);  /* 沐燊 22:30 上下 padding 紧凑 */
 }
 .xice-item {
-  flex: 0 0 180px;            /* 沐燊 22:17 截图: 卡片加宽至 180px */
+  flex: 0 0 140px;            /* 沐燊 22:30 减小: 180→140px */
   background: #fff;
   border-radius: var(--xi-radius-lg, 12px);
   overflow: hidden;
@@ -1205,7 +1205,7 @@ onMounted(async () => {
 .xice-item__img {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;        /* 沐燊 22:17 截图: 3:4 大图 */
+  aspect-ratio: 2 / 3;        /* 沐燊 22:30 减小: 3:4 → 2:3 · 高度更紧凑 */
   border-radius: var(--xi-radius-lg, 12px);
   overflow: hidden;
   background: var(--bg, #F7F5F3);
