@@ -24,9 +24,8 @@ defineProps({
     />
     <!-- 囍字居中 -->
     <text
-      x="32" y="44"
+      x="32" y="43"
       text-anchor="middle"
-      dominant-baseline="middle"
       font-size="30"
       font-weight="900"
       font-family="'Noto Serif SC','STSong','SimSun','Songti SC',serif"
