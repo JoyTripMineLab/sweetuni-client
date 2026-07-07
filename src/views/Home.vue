@@ -1591,8 +1591,9 @@ onMounted(async () => {
   justify-content: center;
   width: 56px;
   height: 56px;
-  border-radius: 14px;
   background: white;
+  /* 沐燊 7/7 22:46 去圆角·六边形裁切让 AppLogo SVG 完全穿透 */
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   box-shadow: 0 4px 14px rgba(194, 24, 91, 0.25);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   position: relative;
@@ -1601,8 +1602,9 @@ onMounted(async () => {
 .center-frame::after {
   content: '';
   position: absolute;
-  inset: -2px;
-  border-radius: 16px;
+  inset: -3px;
+  /* 外层渐变边框也用六边形 */
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   background: linear-gradient(135deg, #e8477c, #c2185b);
   z-index: -1;
   opacity: 0.9;
