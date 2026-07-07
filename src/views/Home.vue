@@ -243,21 +243,47 @@
     <!-- 9. 底部导航栏 -->
     <div class="bottom-nav">
       <div class="nav-item" @click="$router.push('/')">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
         <span class="nav-label">喜盟</span>
       </div>
       <div class="nav-item" @click="$router.push('/market')">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
         <span class="nav-label">喜铺</span>
       </div>
-      <div class="nav-item-center">
-        <TabBarCenter to="/personal" />
+      <div class="nav-item-center" @click="showFortuneDialog = true">
+        <div class="tab-bar-center">
+          <div class="center-frame">
+            <AppLogo :size="52" />
+          </div>
+        </div>
       </div>
       <div class="nav-item" @click="$router.push('/couple')">
-        <span class="nav-label">喜事</span>
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span class="nav-label">喜阅</span>
       </div>
-      <div class="nav-item" @click="$router.push('/fortune')">
-        <span class="nav-label">喜签</span>
+      <div class="nav-item" @click="$router.push('/personal')">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span class="nav-label">我的</span>
       </div>
     </div>
+
+    <!-- 喜签抽签弹窗 · 沐燊 7/7 中央按钮点击触发 -->
+    <FortuneDialog v-model:show="showFortuneDialog" />
 
     <!-- 城市选择弹窗 -->
     <van-popup v-model:show="showCityPicker" position="bottom">
@@ -309,11 +335,13 @@
 import { ref, computed, onMounted } from 'vue'
 import { getCities } from '../api/merchants'
 import { showToast, showConfirmDialog } from 'vant'
-import TabBarCenter from '../components/TabBarCenter.vue'
+import AppLogo from '../components/AppLogo.vue'
+import FortuneDialog from '../components/FortuneDialog.vue'
 
 const currentCity = ref({ name: '南阳', code: 'ny' })
 const cities = ref([])
 const showCityPicker = ref(false)
+const showFortuneDialog = ref(false) // 沐燊 7/7 加 · 中央 TabBar 点击触发
 const noticePaused = ref(false)
 const newsUnread = ref(true)
 
@@ -1027,24 +1055,45 @@ onMounted(async () => {
   display: flex;
   align-items: flex-start;
   justify-content: space-around;
-  height: 3rem;
+  height: 3.5rem;
   background: #fff;
-  border-top: 1px solid #f0e8e5;
+  border-top: 1px solid var(--rule, #EDE9E6);
   z-index: 200;
   padding: 0;
+  box-shadow: 0 -2px 8px rgba(232, 86, 127, 0.04);
 }
 .bottom-nav .nav-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.125rem;
   flex: 1;
   height: 100%;
   cursor: pointer;
+  padding-top: 0.375rem;
+  transition: color 0.2s;
+}
+.bottom-nav .nav-item:active { opacity: 0.6; }
+.nav-svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--muted, #9B9490);
+  transition: color 0.2s;
+}
+.bottom-nav .nav-item:hover .nav-svg,
+.bottom-nav .nav-item.router-link-active .nav-svg {
+  color: var(--primary, #E8567F);
 }
 .nav-label {
   font-size: 0.6875rem;
-  color: #999;
+  color: var(--muted, #9B9490);
   white-space: nowrap;
+  transition: color 0.2s;
+}
+.bottom-nav .nav-item:hover .nav-label,
+.bottom-nav .nav-item.router-link-active .nav-label {
+  color: var(--primary, #E8567F);
 }
 .nav-item-center {
   display: flex;
@@ -1052,6 +1101,45 @@ onMounted(async () => {
   justify-content: center;
   flex: 1;
   height: 100%;
+  cursor: pointer;
+  padding-top: 0;
+}
+/* 中央 TabBar 复用 TabBarCenter 样式 */
+.tab-bar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 1;
+  height: 100%;
+  position: relative;
+  padding-top: 4px;
+}
+.center-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 4px 14px rgba(194, 24, 91, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  margin-top: -6px;
+}
+.center-frame::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #e8477c, #c2185b);
+  z-index: -1;
+  opacity: 0.9;
+}
+.center-frame:active {
+  transform: scale(0.92);
+  box-shadow: 0 2px 6px rgba(194, 24, 91, 0.3);
 }
 .center-hex {
   width: 3rem;
