@@ -13,10 +13,6 @@
         <span class="news-icon">🕊️</span>
         <span v-if="newsUnread" class="unread-dot"></span>
       </div>
-      <!-- 沐燊 7/7 · 自动定位按钮 (除可选手动) -->
-      <div class="locate-btn" @click="autoLocate" title="自动定位">
-        <van-icon name="aim" size="16px" />
-      </div>
     </div>
 
     <!-- 2. 滚动公告区 -->
@@ -920,21 +916,6 @@ onMounted(async () => {
   cursor: pointer;
   min-width: 4.375rem;
 }
-.locate-btn {   /* 沐燊 7/7 加 · 自动定位入口 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--primary-light, #FDE8EF);
-  color: var(--primary, #E8567F);
-  cursor: pointer;
-  transition: all 0.2s;
-  flex-shrink: 0;
-  margin-left: var(--xi-gap-sm, 6px);
-}
-.locate-btn:active { transform: scale(0.9); background: var(--primary, #E8567F); color: #fff; }
 .platform-title {
   font-size: var(--xi-text-base);
   color: #e85d75;
