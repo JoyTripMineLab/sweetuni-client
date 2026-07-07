@@ -122,33 +122,7 @@
       </van-swipe>
     </div>
 
-    <!-- 6. 六大核心业务导航区 -->
-    <div class="nav-grid">
-      <div class="nav-item" @click="$router.push('/market')">
-        <div class="nav-icon">🏪</div>
-        <span>甜蜜集市</span>
-      </div>
-      <div class="nav-item" @click="$router.push('/confession')">
-        <div class="nav-icon">💝</div>
-        <span>世界告白</span>
-      </div>
-      <div class="nav-item" @click="$router.push('/couple')">
-        <div class="nav-icon">👫</div>
-        <span>头条情侣</span>
-      </div>
-      <div class="nav-item" @click="$router.push('/letter')">
-        <div class="nav-icon">💌</div>
-        <span>匿名情书</span>
-      </div>
-      <div class="nav-item" @click="$router.push('/baby')">
-        <div class="nav-icon">👶</div>
-        <span>宝贝计划</span>
-      </div>
-      <div class="nav-item" @click="$router.push('/vow')">
-        <div class="nav-icon">💍</div>
-        <span>白首契约</span>
-      </div>
-    </div>
+    <!-- 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 -->
 
     <!-- 7. 喜阅板块（左视频16:9 / 右双照片框） -->
     <div class="content-section">
@@ -269,26 +243,53 @@
       </div>
     </div>
 
-    <!-- 10. 甜蜜集市横滚卡片 · 沐燊 7/7 复刻设计稿 section 11 + F 升级横滚 -->
-    <div class="market-cards-section">
+    <!-- 10. 甜蜜喜事轮播区 · 沐燊 7/7 整合原 section 6 6 大入口 + 设计稿 section 6 service-card 横滚 -->
+    <div class="bliss-section">
       <div class="section-header">
-        <div class="section-title">甜蜜集市</div>
-        <div class="more-ellipsis" @click="$router.push('/market')">···</div>
+        <div class="section-title">甜蜜喜事</div>
+        <div class="more-ellipsis">···</div>
       </div>
+
+      <!-- 上半: 6 大服务入口 (原 section 6 整合 · 设计稿 service-card 横滚) -->
       <div class="xi-horizontal-cards">
         <div class="xi-horizontal-cards__track">
           <div
-            v-for="p in marketProducts"
-            :key="p.id"
-            class="market-item"
-            @click="onMarketItemClick(p)"
+            v-for="s in blissServices"
+            :key="s.id"
+            class="service-card"
+            @click="onServiceClick(s)"
           >
-            <div class="market-item__img">
-              <img :src="p.cover" :alt="p.title" loading="lazy" />
-              <span class="market-item__tag" :class="'market-item__tag--' + p.tagType">{{ p.tag }}</span>
+            <img :src="s.cover" :alt="s.title" loading="lazy" class="service-card__img" />
+            <div class="service-overlay">
+              <h4 class="service-overlay__title">{{ s.title }}</h4>
+              <p class="service-overlay__sub">{{ s.sub }}</p>
+              <span class="service-tag">{{ s.tag }}</span>
             </div>
-            <div class="market-item__title">{{ p.title }}</div>
-            <div class="market-item__meta">已售 {{ p.sold }} 件</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下半: 集市商品横滚 (原 section 11 + F 横滚升级) -->
+      <div class="market-cards-section">
+        <div class="market-section-header">
+          <div class="section-title-sm">热销商品</div>
+          <div class="more-ellipsis" @click="$router.push('/market')">更多 ›</div>
+        </div>
+        <div class="xi-horizontal-cards">
+          <div class="xi-horizontal-cards__track">
+            <div
+              v-for="p in marketProducts"
+              :key="p.id"
+              class="market-item"
+              @click="onMarketItemClick(p)"
+            >
+              <div class="market-item__img">
+                <img :src="p.cover" :alt="p.title" loading="lazy" />
+                <span class="market-item__tag" :class="'market-item__tag--' + p.tagType">{{ p.tag }}</span>
+              </div>
+              <div class="market-item__title">{{ p.title }}</div>
+              <div class="market-item__meta">已售 {{ p.sold }} 件</div>
+            </div>
           </div>
         </div>
       </div>
@@ -597,6 +598,21 @@ const xiceCards = ref([
   { id: 6, title: '凤冠霞帧', tag: '乐见', cover: '/assets/card-couple.jpg' }
 ])
 
+// 沐燊 7/7 · 甜蜜喜事 · 6 大服务入口 (复刻设计稿 section 6 service-card · 整合原 section 6 6 个 emoji 入口)
+const blissServices = ref([
+  { id: 1, title: '甜蜜集市', sub: '婚庆好物一站购齐', tag: '热门', cover: '/assets/service-market.jpg', route: '/market' },
+  { id: 2, title: '世界告白', sub: '与万人一起为爱发声', tag: '浪漫', cover: '/assets/service-confess.jpg', route: '/confession' },
+  { id: 3, title: '头条情侣', sub: '分享你们的甜蜜故事', tag: '社区', cover: '/assets/service-couple.jpg', route: '/couple' },
+  { id: 4, title: '匿名情书', sub: '写给心里的那个人', tag: '私密', cover: '/assets/service-letter.jpg', route: '/letter' },
+  { id: 5, title: '宝贝计划', sub: '孕育新生记录点滴', tag: '孕育', cover: '/assets/service-baby.jpg', route: '/baby' },
+  { id: 6, title: '白首契约', sub: '订立婚书见证终身', tag: '仪式', cover: '/assets/service-promise.jpg', route: '/vow' }
+])
+
+function onServiceClick(s) {
+  showToast(`进入 ${s.title}`)
+  router.push(s.route)
+}
+
 // 沐燊 7/7 · 甜蜜集市横滚卡片 (复刻设计稿 section 11 · 6+ 商品横滚)
 const marketProducts = ref([
   { id: 1, title: '定制喜帖 · 金箔手写', tag: '热门', tagType: 'hot', sold: 328, cover: '/assets/product-invitation.jpg' },
@@ -876,24 +892,7 @@ onMounted(async () => {
   z-index: 10;
 }
 
-/* 6. 六大核心业务导航区 */
-.nav-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  background: #fff;
-  padding: 1rem 0 0.75rem;
-  margin-top: 0.75rem;
-}
-.nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--xi-gap-sm);
-  padding: 0.625rem 0;
-  cursor: pointer;
-}
-.nav-icon { font-size: var(--xi-text-4xl); }
-.nav-item span { font-size: var(--xi-text-sm); color: #333; }
+/* 6. 六大核心业务导航区 · 沐燊 7/7 拆除 · 整合进 section 10「甜蜜喜事」轮播区 */
 
 /* 7. 喜阅板块 */
 .content-section {
@@ -1248,11 +1247,78 @@ onMounted(async () => {
   white-space: nowrap;
 }
 
-/* 10. 甜蜜集市横滚 · 沐燊 7/7 复刻设计稿 section 11 + F 横滚升级 */
-.market-cards-section {
+/* 10. 甜蜜喜事轮播区 · 沐燊 7/7 整合原 section 6 + 设计稿 service-card 横滚 */
+.bliss-section {
   background: #fff;
   margin-top: var(--xi-gap-md, 8px);
-  padding: var(--xi-gap-md, 8px) 0;
+}
+.market-section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: var(--xi-gap-md, 8px) 1rem var(--xi-gap-sm, 6px);
+}
+.section-title-sm {
+  font-size: var(--xi-text-md, 14px);
+  font-weight: 700;
+  color: var(--ink, #2D2926);
+}
+
+/* service-card · 6 大服务入口 · 设计稿 service-card 复刻 */
+.service-card {
+  flex: 0 0 200px;
+  height: 110px;
+  position: relative;
+  border-radius: var(--xi-radius-lg, 12px);
+  overflow: hidden;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 0.2s ease;
+  box-shadow: var(--xi-shadow-sm, 0 1px 2px rgba(232,71,124,0.06));
+}
+.service-card:active { transform: scale(0.97); }
+.service-card__img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.service-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.65) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--xi-gap-sm, 6px) var(--xi-gap-md, 8px);
+  color: #fff;
+}
+.service-overlay__title {
+  font-size: var(--xi-text-base, 13px);
+  font-weight: 700;
+  margin: 0 0 2px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.service-overlay__sub {
+  font-size: var(--xi-text-xxs, 10px);
+  opacity: 0.92;
+  margin: 0 0 var(--xi-gap-xs, 4px);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.service-tag {
+  position: absolute;
+  top: var(--xi-gap-xs, 4px);
+  left: var(--xi-gap-xs, 4px);
+  padding: 2px 6px;
+  background: rgba(255,255,255,0.92);
+  color: var(--primary, #E8567F);
+  font-size: var(--xi-text-xxs, 10px);
+  font-weight: 600;
+  border-radius: var(--xi-radius-xs, 4px);
+  backdrop-filter: blur(4px);
+}
+
+/* 10b. 甜蜜集市商品横滚 · 设计稿 section 11 + F 横滚升级 */
+.market-cards-section {
+  background: #fff;
+  padding-bottom: var(--xi-gap-md, 8px);
 }
 .market-item {
   flex: 0 0 150px;
