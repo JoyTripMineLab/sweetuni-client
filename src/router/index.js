@@ -1,7 +1,7 @@
 // 喜事宇宙路由（沐燊 5:24-5:37 + 6/18 07:39 落地）
 // 大小喜事皆可记录 · 0 防控 · 统一激励 +1 喜糖
 
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { showToast } from 'vant'
 import Home from '../views/Home.vue'
 
@@ -11,7 +11,11 @@ const routes = [
   { path: '/personal', component: () => import('../views/PersonalCenter.vue') },
   { path: '/market', component: () => import('../views/MarketIndex.vue') },
   { path: '/market/:code', component: () => import('../views/IndustryList.vue') },
-  { path: '/market/:code/:id', component: () => import('../views/ShopDetail.vue') },
+  // 沐燊 7/11 19:34 · 商家详情 / 商品详情 共用同一模板 ProductDetail.vue
+  // 由 path 决定 mode: /market/:code/:id = merchant, /product/:id = product
+  { path: '/market/:code/:id', component: () => import('../views/ProductDetail.vue'), meta: { title: '商家详情' } },
+  { path: '/product/:id', component: () => import('../views/ProductDetail.vue'), meta: { title: '商品详情' } },
+  { path: '/joyful-journey', component: () => import('../views/JoyfulJourney.vue'), meta: { title: '喜途掘金' } },
   { path: '/booking/:id', component: () => import('../views/Booking.vue') },
   { path: '/city', component: () => import('../views/CityList.vue') },
   { path: '/order', component: () => import('../views/OrderQuery.vue') },
@@ -23,7 +27,11 @@ const routes = [
   { path: '/vow', component: () => import('../views/Vow.vue') },
   { path: '/wedding-dress', component: () => import('../views/WeddingDress.vue'), meta: { title: '挑喜服' } },
   { path: '/dress/:tag', component: () => import('../views/WeddingDress.vue'), meta: { title: '挑喜服' } },
-  { path: '/invitation', component: () => import('../views/Invitation.vue'), meta: { title: '电子喜帖' } },
+  { path: '/invitation', component: () => import('../views/Invitation.vue'), meta: { title: '发喜帖' } },
+  // 原婚嫁喜帖编辑器(沐燊 7/9 场景升级后保留)· 从 /invitation/wedding 进入
+  { path: '/invitation/wedding', component: () => import('../views/WeddingInvitation.vue'), meta: { title: '电子喜帖 · 婚嫁' } },
+  // 5 大非婚嫁场景 + 邀请函详情(沐燊 7/9 14:28 PRD 第一阶段)
+  { path: '/party/:id', component: () => import('../views/PartyEditor.vue'), meta: { title: '聚会邀请函' } },
 
   // ============================================================
   // 🎉 喜事宇宙新路由（沐燊 5:24-5:37 + 6/18 07:39 落地）
@@ -46,7 +54,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHashHistory('/client/'),
+  history: createWebHistory('/'),
   routes
 })
 

@@ -1,166 +1,523 @@
-<!-- 甜蜜集市首页 · 板块 + 商家 block 瀑布流（沐燊 2026-07-02 18:16 设计 · 未央实施） -->
-<!-- 架构：顶部 tab 分类 → 每个板块 MarketBanner → 板块下商家独立 block 瀑布流 -->
-<!-- 每家 block = 商家 Banner（自动取色）+ 10 商品横向卡片 -->
 <template>
-  <div class="market-index">
-    <!-- 顶部 nav-bar（沐燊 7/3 03:07 反馈：加返回首页按钮） -->
-    <van-nav-bar title="甜蜜集市" left-arrow fixed @click-left="$router.push('/')" />
-
-    <!-- 顶部城市栏 -->
-    <div class="city-bar" @click="$router.push('/city')" style="margin-top: 46px">
-      <van-icon name="location-o" />
-      <span>{{ currentCity.name }}</span>
-      <van-icon name="arrow-down" />
-    </div>
-
-    <!-- 顶部 tab 分类（全部 + 7 大业态） -->
-    <div class="tab-bar">
-      <div
-        v-for="t in TAB_LABELS"
-        :key="t"
-        :class="['tab', { active: activeTab === t }]"
-        @click="activeTab = t"
-      >{{ t }}</div>
-    </div>
-
-    <!-- 板块循环：板块 Banner + 商家 block 瀑布流 -->
-    <template v-for="ind in displayedIndustries" :key="ind.code">
-      <!-- 板块大 Banner（点击跳板块详情） -->
-      <MarketBanner
-        :image-url="getMeta(ind.code).banner_image_url"
-        :title="ind.name"
-        :subtitle="getMeta(ind.code).subtitle || ind.desc"
-        :bg-color="getMeta(ind.code).default_bg_color || ind.bgColor"
-        :count-text="getIndustryCount(ind.code)"
-        @select="onBannerSelect(ind.code)"
-      />
-
-      <!-- 该板块下商家 block 瀑布流 -->
-      <div class="merchant-blocks">
-        <MerchantBlock
-          v-for="block in getBlocksByIndustry(ind.code)"
-          :key="block.merchant.id"
-          :merchant="block.merchant"
-          :products="block.products"
-          @open="onMerchantOpen"
-          @product="onProductSelect"
-        />
+  <div class="market-index" :style="{ perspective: '1500px' }">
+    <!-- ========== 顶部 banner 区（fixed · 3D 透视） ========== -->
+    <div id="banner-container">
+      <div id="banner-bg" :style="{ opacity: bannerOpacity }">
+        <div class="banner-glow"></div>
       </div>
-    </template>
-
-    <div v-if="!displayedIndustries.length" class="empty">
-      <van-empty description="该分类暂无内容" />
+      <div class="banner-deco">
+        <div class="deco-title">甜蜜集市</div>
+        <div class="deco-sub">一站式备婚好物市集</div>
+        <div class="deco-badge">新上线</div>
+      </div>
+      <div class="banner-nav">
+        <button class="nav-btn back-btn" @click="$router.back()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <div class="search-bar" @click="onSearch">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>搜索影楼、酒店、花店、司仪等备婚商家</span>
+        </div>
+      </div>
+      <div class="banner-cards">
+        <button class="banner-card card-hot" @click="onCardHot">
+          <div class="card-title">爆款店铺</div>
+          <div class="card-desc">人气优选商家</div>
+          <span class="card-arrow">›</span>
+        </button>
+        <button class="banner-card card-style" @click="onCardStyle">
+          <div class="card-title">主流风格</div>
+          <div class="card-desc">按婚礼风格筛选</div>
+          <span class="card-arrow">›</span>
+        </button>
+      </div>
     </div>
+
+    <!-- ========== Toolbar 区（fixed · 5 个功能按钮） ========== -->
+    <div id="toolbar-container">
+      <button class="toolbar-btn" @click="openStyleModal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" opacity="0.3"/><path d="M12 2c2.76 0 5 3.58 5 8s-2.24 8-5 8"/><path d="M2 12h20"/></svg>
+        <span>风格</span>
+      </button>
+      <button class="toolbar-btn" @click="openSortModal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h12M3 18h6"/></svg>
+        <span>排序</span>
+      </button>
+      <button class="toolbar-btn" :class="{ active: collectMode }" @click="toggleCollectMode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>收藏</span>
+      </button>
+      <button class="toolbar-btn" @click="onCompare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="8" height="12" rx="1"/><rect x="14" y="6" width="8" height="12" rx="1"/><path d="M10 12h4"/></svg>
+        <span>对比</span>
+      </button>
+      <button class="toolbar-btn" @click="onPublish">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>发布</span>
+      </button>
+    </div>
+
+    <!-- ========== 滚动层（3D 透视 · 包含 tabs + 商家 block） ========== -->
+    <div id="scroll-container" ref="scrollRef" @scroll="onScroll" :style="scrollTransform">
+      <div id="scroll-spacer"></div>
+
+      <!-- 分类 tabs · sticky -->
+      <div id="tabs-container" :class="{ sticky: tabsSticky }">
+        <button
+          v-for="tab in TAB_LABELS"
+          :key="tab"
+          class="tab-item"
+          :class="{ active: currentTab === tab }"
+          @click="switchTab(tab)"
+        >{{ tab }}</button>
+      </div>
+
+      <!-- 商家 block 瀑布流 -->
+      <div id="waterfall-content">
+        <MerchantBlock
+          v-for="block in currentBlocks"
+          :key="block.merchant.id"
+          :block="block"
+          @merchant-click="onMerchantOpen"
+          @product-click="onProductClick"
+        />
+        <div v-if="!currentBlocks.length" class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <div class="empty-state-text">该分类暂无商家</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 底部 sheet（风格 / 排序） ========== -->
+    <MarketStyleModal
+      :show="showStyleModal"
+      type="style"
+      title="选择风格"
+      :options="STYLE_OPTIONS"
+      :selected="selectedStyle"
+      @select="selectStyle"
+      @close="showStyleModal = false"
+    />
+    <MarketStyleModal
+      :show="showSortModal"
+      type="sort"
+      title="排序方式"
+      :options="SORT_OPTIONS"
+      :selected="selectedSort"
+      @select="selectSort"
+      @close="showSortModal = false"
+    />
+
+    <!-- Toast -->
+    <div class="toast" :class="{ show: toastShow }">{{ toastMsg }}</div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, reactive, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import api from '../api'
-import { showToast } from 'vant'
-import MarketBanner from '../components/MarketBanner.vue'
+import { TAB_LABELS, MARKET_BLOCKS, INDUSTRIES } from '../mock/industries'
 import MerchantBlock from '../components/MerchantBlock.vue'
-import { INDUSTRIES, MERCHANT_BLOCKS, TAB_LABELS, getBlocksByIndustry } from '../mock/industries'
+import MarketStyleModal from '../components/MarketStyleModal.vue'
 
 const router = useRouter()
-const currentCity = ref({ name: '南阳', code: 'ny' })
-const activeTab = ref('全部')
 
-// Phase 2 API 加载的 meta（板块 banner_image_url / default_bg_color / subtitle）
-const metaMap = reactive({})
+// ========== 布局常量 ==========
+const BANNER_H = 420
+const TOOLBAR_H = 56
+const SPACER_H = BANNER_H + TOOLBAR_H
 
-const displayedIndustries = computed(() => {
-  if (activeTab.value === '全部') return INDUSTRIES
-  return INDUSTRIES.filter(i => i.name === activeTab.value)
+// ========== 状态 ==========
+const currentTab = ref(TAB_LABELS[0])
+const scrollTop = ref(0)
+const bannerOpacity = ref(1)
+const tabsSticky = ref(false)
+const collectMode = ref(false)
+const showStyleModal = ref(false)
+const showSortModal = ref(false)
+const selectedStyle = ref('全部')
+const selectedSort = ref('综合推荐')
+const toastMsg = ref('')
+const toastShow = ref(false)
+let toastTimer = null
+
+const STYLE_OPTIONS = ['全部', '中式婚礼', '西式婚礼', '户外草坪', '海岛婚礼', '复古民国', '森系清新', '韩系简约', '星空主题', '童话梦幻', '欧式宫廷', '新中式']
+const SORT_OPTIONS = ['综合推荐', '最新发布', '最多收藏', '最多点赞', '价格从低到高', '价格从高到低']
+
+// 当前 tab 对应的 industry code
+const currentIndustryCode = computed(() => {
+  const ind = INDUSTRIES.find(i => i.tabName === currentTab.value)
+  return ind ? ind.code : ''
 })
 
-const getMeta = (code) => metaMap[code] || {}
+// 当前 tab 的商家 block 列表
+const currentBlocks = computed(() => {
+  const code = currentIndustryCode.value
+  return MARKET_BLOCKS[code] || []
+})
 
-const getIndustryCount = (code) => {
-  const n = getBlocksByIndustry(code).length
-  return n ? `共${n}家` : ''
+// 滚动层 transform（视差效果）
+const scrollTransform = computed(() => {
+  const progress = Math.min(scrollTop.value / SPACER_H, 1)
+  if (scrollTop.value >= SPACER_H) {
+    return { transform: 'translateZ(20px) scale(0.987)' }
+  }
+  const zBase = 20
+  const zRange = 25
+  const zVal = zBase + progress * zRange
+  const scaleVal = 1 - (zVal / 1500)
+  return { transform: `translateZ(${zVal}px) scale(${scaleVal})` }
+})
+
+// ========== 滚动处理 ==========
+const scrollRef = ref(null)
+
+const onScroll = () => {
+  if (!scrollRef.value) return
+  const st = scrollRef.value.scrollTop
+  scrollTop.value = st
+  tabsSticky.value = st >= SPACER_H
+  const progress = Math.min(st / SPACER_H, 1)
+  bannerOpacity.value = 1 - progress * 0.5
 }
 
-const onBannerSelect = (industryCode) => {
-  router.push(`/market/${industryCode}`)
+// ========== 交互 ==========
+const switchTab = (tab) => {
+  currentTab.value = tab
+  // 重置滚动位置到分类 tabs 区线,避免被前一个分类的滚动位置干扰
+  nextTick(() => {
+    if (scrollRef.value) scrollRef.value.scrollTop = SPACER_H
+  })
+  showToast(`切换到: ${tab}`)
 }
+
+const openStyleModal = () => { showStyleModal.value = true }
+const openSortModal = () => { showSortModal.value = true }
+
+const selectStyle = (style) => {
+  selectedStyle.value = style
+  showStyleModal.value = false
+  showToast(`风格: ${style}`)
+}
+
+const selectSort = (sort) => {
+  selectedSort.value = sort
+  showSortModal.value = false
+  showToast(`排序: ${sort}`)
+}
+
+const toggleCollectMode = () => {
+  collectMode.value = !collectMode.value
+  showToast(collectMode.value ? '收藏模式开启' : '收藏模式关闭')
+}
+
+const onSearch = () => showToast('搜索功能筹备中')
+const onCardHot = () => showToast('爆款店铺筛选')
+const onCardStyle = () => openStyleModal()
+const onCompare = () => showToast('对比功能筹备中')
+const onPublish = () => showToast('发布功能筹备中')
 
 const onMerchantOpen = (merchant) => {
-  showToast(`进入 ${merchant.name} 主页`)
-  // Phase 2.5: 跳商家主页（沿用 WeddingDress 布局）
-  // router.push(`/shop/${merchant.id}`)
+  // 跳商家详情（沿用现有 /market/:code/:id 路由）
+  router.push(`/market/${merchant.code}/${merchant.id}`)
 }
 
-const onProductSelect = (product) => {
-  showToast(`查看商品：${product.name}`)
+const onProductClick = (data) => {
+  // 沐燊 7/11 19:34 接起商品详情页 · 路由 /product/:id
+  const productId = `${data.merchantName}_${data.productName}`.replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g, '_')
+  router.push(`/product/${productId}`)
 }
 
-// Phase 2 后端接口（失败用硬编码默认）
-const loadMeta = async () => {
-  try {
-    const res = await api.get('/industries/meta/all')
-    if (res.code === 0 && Array.isArray(res.data)) {
-      res.data.forEach(m => {
-        if (m.industry_code) metaMap[m.industry_code] = m
-      })
-    }
-  } catch (e) {
-    // 静默失败 — 用硬编码默认
-  }
+const showToast = (msg) => {
+  toastMsg.value = msg
+  toastShow.value = true
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toastShow.value = false }, 1500)
 }
 
-onMounted(async () => {
-  const cached = localStorage.getItem('city')
-  if (cached) currentCity.value = JSON.parse(cached)
-  await loadMeta()
-})
+onUnmounted(() => clearTimeout(toastTimer))
 </script>
 
 <style scoped>
-/* 沐燊 7/7 · 整体 token 化对齐设计稿 */
 .market-index {
-  background: var(--bg, #F7F5F3);
-  min-height: 100vh;
-  padding-bottom: 40px;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  background: #f5f5f5;
+  color: #333;
+  position: relative;
 }
-.city-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--xi-gap-xs, 4px);
-  padding: var(--xi-gap-md, 8px) var(--xi-gap-xl, 16px);
-  background: var(--surface, #FFFFFF);
-  font-size: var(--xi-text-md, 14px);
-  color: var(--muted, #9B9490);
+
+/* ========== Banner Container ========== */
+#banner-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 420px;
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: auto;
+  transform: translateZ(-30px) scale(1.02);
+  transform-origin: 50% 0%;
 }
-.tab-bar {
-  display: flex;
-  background: var(--surface, #FFFFFF);
-  padding: var(--xi-gap-md, 8px) var(--xi-gap-xl, 16px);
-  gap: var(--xi-gap-3xl, 24px);
+
+#banner-bg {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(255,182,193,0.35) 0%, transparent 60%),
+    linear-gradient(180deg, #8B1E3F 0%, #C41E3A 25%, #E85D75 50%, #F5C6CB 70%, #FFF0F3 85%, #fff 100%);
+  transition: opacity 0.4s ease;
+}
+.banner-glow {
+  position: absolute;
+  top: 10%; left: 50%;
+  transform: translateX(-50%);
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,215,180,0.7) 0%, rgba(255,182,193,0.3) 60%, transparent 100%);
+  box-shadow: 0 0 80px rgba(255,182,193,0.35), 0 0 140px rgba(255,150,150,0.15);
+}
+#banner-bg::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0;
+  width: 100%; height: 100px;
+  background: linear-gradient(0deg, rgba(255,255,255,0.95) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.banner-deco {
+  position: absolute;
+  top: 60px; left: 20px;
+  z-index: 4;
+  pointer-events: none;
+}
+.banner-deco .deco-title {
+  font-size: 30px; font-weight: 800; color: #fff;
+  line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  letter-spacing: 2px;
+}
+.banner-deco .deco-sub {
+  font-size: 14px; color: rgba(255,255,255,0.9);
+  margin-top: 6px; font-weight: 400; letter-spacing: 1px;
+}
+.banner-deco .deco-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 14px;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 20px;
+  font-size: 11px; color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+.banner-nav {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 56px;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 5;
+}
+.nav-btn {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border: none;
+  background: rgba(0,0,0,0.2);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+.nav-btn:active { background: rgba(0,0,0,0.4); }
+
+.search-bar {
+  flex: 0 0 auto;
+  width: 240px; height: 36px;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 18px;
+  padding: 0 14px;
+  color: rgba(255,255,255,0.7);
+  font-size: 13px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s;
+}
+.search-bar:active { background: rgba(255,255,255,0.25); }
+
+.banner-cards {
+  position: absolute;
+  bottom: 20px; left: 16px; right: 16px;
+  display: flex; gap: 12px;
+  z-index: 6;
+}
+.banner-card {
+  flex: 1; height: 60px;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative; overflow: hidden;
+  border: 1px solid #f0ece8;
+  text-align: left;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  font-family: inherit;
+}
+.banner-card:active { transform: scale(0.96); }
+.card-hot { color: #C41E3A; }
+.card-hot .card-title { font-size: 14px; font-weight: 700; }
+.card-hot .card-desc { font-size: 11px; color: #999; margin-top: 2px; }
+.card-style { color: #8B4513; }
+.card-style .card-title { font-size: 14px; font-weight: 700; }
+.card-style .card-desc { font-size: 11px; color: #999; margin-top: 2px; }
+.card-arrow {
+  position: absolute;
+  right: 14px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px; color: #ccc;
+}
+
+/* ========== Toolbar Container ========== */
+#toolbar-container {
+  position: fixed;
+  top: 420px; left: 0;
+  width: 100%; height: 56px;
+  display: flex; align-items: center;
+  justify-content: space-around;
+  background: #fff;
+  border-bottom: 1px solid #f0ece8;
+  z-index: 1;
+  pointer-events: auto;
+  transform: translateZ(-15px) scale(1.01);
+  transform-origin: 50% 0%;
+  padding: 0 8px;
+}
+.toolbar-btn {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  background: none; border: none;
+  cursor: pointer;
+  padding: 6px 14px;
+  font-family: inherit;
+  color: #666; font-size: 11px;
+  transition: color 0.2s, transform 0.15s;
+  position: relative;
+  border-radius: 8px;
+}
+.toolbar-btn:active { transform: scale(0.92); color: #C41E3A; }
+.toolbar-btn.active { color: #C41E3A; }
+.toolbar-btn svg { width: 20px; height: 20px; }
+
+/* ========== Scroll Container ========== */
+#scroll-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; bottom: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  z-index: 2;
+  pointer-events: none;
+  scrollbar-width: none;
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+#scroll-container::-webkit-scrollbar { width: 0; }
+#scroll-spacer {
+  height: 476px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+/* ========== Tabs ========== */
+#tabs-container {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 48px;
+  display: flex; align-items: center; gap: 8px;
+  background: #fff;
+  pointer-events: auto;
+  transition: box-shadow 0.3s ease;
+  padding: 0 12px;
   overflow-x: auto;
   scrollbar-width: none;
-  font-size: var(--xi-text-xl, 16px);
-  justify-content: flex-start;
-  border-bottom: 1px solid var(--rule, #EDE9E6);
+  -webkit-overflow-scrolling: touch;
 }
-.tab-bar::-webkit-scrollbar { display: none; }
-.tab-bar .tab {
-  color: var(--muted, #9B9490);
+#tabs-container::-webkit-scrollbar { display: none; }
+#tabs-container.sticky {
+  box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+}
+.tab-item {
+  padding: 6px 18px;
+  border-radius: 12px;
+  font-size: 14px; font-weight: 500;
+  color: #888;
+  background: transparent;
+  border: none;
   cursor: pointer;
+  transition: all 0.25s ease;
+  font-family: inherit;
+  position: relative;
+  flex-shrink: 0;
   white-space: nowrap;
-  padding-bottom: var(--xi-gap-xs, 4px);
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s, border-color 0.2s;
 }
-.tab-bar .tab.active {
-  color: var(--primary, #E8567F);
-  font-weight: bold;
-  border-bottom-color: var(--primary, #E8567F);
+.tab-item:active { transform: scale(0.95); }
+.tab-item.active {
+  background: #FFF0F3;
+  color: #C41E3A;
+  font-weight: 600;
 }
-.merchant-blocks {
-  display: flex;
-  flex-direction: column;
+
+/* ========== Waterfall Content ========== */
+#waterfall-content {
+  padding: 12px 6px 30px;       /* 沐燊 7/11 19:23 调整: 左右 padding 12px → 6px */
+  pointer-events: auto;
+  position: relative;
+  background: #f8f8f8;
+  min-height: 100vh;
 }
-.empty { padding: 60px 16px; }
+
+/* ========== Empty / Toast ========== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #999;
+}
+.empty-state-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+.empty-state-text { font-size: 14px; }
+
+.toast {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
 </style>

@@ -139,6 +139,25 @@
       </van-swipe>
     </div>
 
+    <!-- 5b. 功能标签栏 · 沐燊 7/11 18:27 调整位置：放轮播与甜蜜服务之间 -->
+    <div class="function-tags">
+      <button class="ftag-btn ftag-market" @click="$router.push('/market')">
+        <span class="ftag-icon">🛍️</span>
+        <span class="ftag-label">甜蜜集市</span>
+        <span class="ftag-desc">一站式备婚好物</span>
+      </button>
+      <button class="ftag-btn ftag-confess" @click="$router.push('/confession')">
+        <span class="ftag-icon">💌</span>
+        <span class="ftag-label">世界告白日</span>
+        <span class="ftag-desc">说出你的爱</span>
+      </button>
+      <button class="ftag-btn ftag-journey" @click="$router.push('/joyful-journey')">
+        <span class="ftag-icon">⛏️</span>
+        <span class="ftag-label">喜途掘金</span>
+        <span class="ftag-desc">Agent×开发者</span>
+      </button>
+    </div>
+
     <!-- 6. 甜蜜服务3D堆叠轮播 · 沐燊 7/7 规范第八条 -->
     <div class="stack3d-section">
       <div class="xi-section-header">
@@ -149,32 +168,25 @@
         <div class="xi-section-header__more">更多 ›</div>
       </div>
 
-      <div class="stack3d-wrap" ref="stack3dWrap">
-        <div class="stack3d">
+      <div class="stack3d-wrap" ref="stack3dWrap" id="stack3dWrap">
+        <div class="stack3d" id="stack3d">
           <div
             v-for="(card, idx) in stack3dCards"
-            :key="idx"
+            :key="card.id"
             class="stack3d-card"
-            :class="getStack3dClass(idx)"
+            :class="'s3d-' + getStack3dClass(idx)"
+            :data-index="idx"
+            @click="onServiceClick(card)"
           >
-            <div class="stack3d-card-grid">
-              <div
-                v-for="service in card"
-                :key="service.id"
-                class="stack3d-item"
-                @click="onServiceClick(service)"
-              >
-                <img :src="service.cover" :alt="service.title" class="stack3d-item__img" />
-                <div class="stack3d-item__overlay">
-                  <div class="stack3d-item__tag">{{ service.tag }}</div>
-                  <div class="stack3d-item__title">{{ service.title }}</div>
-                  <div class="stack3d-item__sub">{{ service.sub }}</div>
-                </div>
-              </div>
+            <img :src="card.cover" :alt="card.title" class="stack3d-card__img" />
+            <div class="stack3d-card__overlay">
+              <div class="stack3d-card__tag">{{ card.tag }}</div>
+              <div class="stack3d-card__title">{{ card.title }}</div>
+              <div class="stack3d-card__sub">{{ card.sub }}</div>
             </div>
           </div>
         </div>
-        <div class="stack3d-dots">
+        <div class="stack3d-dots" id="stack3dDots">
           <div
             v-for="(_, idx) in stack3dCards"
             :key="idx"
@@ -193,7 +205,7 @@
       <div class="xi-section-header">
         <div class="xi-section-header__left">
           <div class="xi-section-header__bar"></div>
-          <div class="xi-section-header__title">520 全程告白盛典</div>
+          <div class="xi-section-header__title">喜事百科</div>
         </div>
         <div class="xi-section-header__more">更多 ›</div>
       </div>
@@ -226,8 +238,8 @@
       <!-- 左侧：Vlog视频区 16:9 -->
       <div class="content-video-side">
         <div class="sub-section-header">
-          <span class="sub-section-title">喜闻</span>
-          <div class="more-ellipsis" @click="$router.push('/works')">···</div>
+          <span class="sub-section-title">乐见喜闻</span>
+          <div class="xi-section-header__more" @click="$router.push('/works')">更多 ›</div>
         </div>
         <div class="video-wrapper">
           <van-swipe class="video-swipe" :autoplay="3000" :loop="true" indicator-color="#e85d75">
@@ -252,7 +264,7 @@
     <div class="xice-section">
       <div class="section-header">
         <div class="section-title">喜阅</div>
-        <div class="more-ellipsis" @click="$router.push('/works')">···</div>
+        <div class="xi-section-header__more" @click="$router.push('/works')">更多 ›</div>
       </div>
       <div class="xi-horizontal-cards">
         <div class="xi-horizontal-cards__track">
@@ -275,7 +287,7 @@
     <div class="bliss-section">
       <div class="section-header">
         <div class="section-title">喜盟</div>
-        <div class="more-ellipsis">···</div>
+        <div class="xi-section-header__more">更多 ›</div>
       </div>
 
       <!-- 上半: 6 大服务入口 (原 section 6 整合 · 设计稿 service-card 横滚) -->
@@ -301,7 +313,7 @@
       <div class="bliss-calendar-section">
         <div class="market-section-header">
           <div class="section-title-sm">喜庆</div>
-          <div class="more-ellipsis" @click="$router.push('/calendar')">更多 ›</div>
+          <div class="xi-section-header__more" @click="$router.push('/calendar')">更多 ›</div>
         </div>
 
         <div v-if="eventList.length === 0" class="calendar-skeleton-row">
@@ -347,7 +359,7 @@
       <div class="market-cards-section">
         <div class="market-section-header">
           <div class="section-title-sm">热销商品</div>
-          <div class="more-ellipsis" @click="$router.push('/market')">更多 ›</div>
+          <div class="xi-section-header__more" @click="$router.push('/market')">更多 ›</div>
         </div>
         <div class="xi-horizontal-cards">
           <div class="xi-horizontal-cards__track">
@@ -381,7 +393,6 @@
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
         <span class="nav-label">喜盟</span>
-        <span v-if="route.path === '/'" class="nav-dot"></span>
       </div>
       <div class="nav-item" @click="$router.push('/market')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -567,7 +578,7 @@ const greeting = computed(() => {
 const banners = ref([
   {
     id: 1,
-    title: '520 全程告白盛典',
+    title: '喜事百科',
     sub: '与万人一起，为爱发声',
     tag: '火热报名',
     cover: '/assets/banner-wedding.jpg',
@@ -675,20 +686,16 @@ function onServiceClick(s) {
   router.push(s.route)
 }
 
-// 沐燊 7/7 · 3D堆叠轮播数据 (规范第八条 · 2张大卡片分组承载6项服务)
+// 沐燊 7/8 11:54 · 甜蜜服务 3D 堆叠轮播 · 4张卡片 (顺序固定, 以 diff 公式表位 s3d-0/1/2/3)
 const stack3dCards = ref([
-  // 卡片1: 甜蜜集市、宝贝计划、白首契约
-  [
-    { id: 1, title: '甜蜜集市', sub: '婚庆好物一站购齐', tag: '盛典', cover: '/assets/service-market.jpg', route: '/market' },
-    { id: 5, title: '宝贝计划', sub: '孕育新生记录点滴', tag: '孕育', cover: '/assets/service-baby.jpg', route: '/baby' },
-    { id: 6, title: '白首契约', sub: '订立婚书见证终身', tag: '仪式', cover: '/assets/service-promise.jpg', route: '/vow' }
-  ],
-  // 卡片2: 世界告白、头条情侣、匿名情书
-  [
-    { id: 2, title: '世界告白', sub: '与万人一起为爱发声', tag: '告白', cover: '/assets/service-confess.jpg', route: '/confession' },
-    { id: 3, title: '头条情侣', sub: '分享你们的甜蜜故事', tag: '头条', cover: '/assets/service-couple.jpg', route: '/couple' },
-    { id: 4, title: '匿名情书', sub: '写给心里的那个人', tag: '情书', cover: '/assets/service-letter.jpg', route: '/letter' }
-  ]
+  // id:0 → 当 active=0 时处于 s3d-0 (中间最前)
+  { id: 0, title: '520全城告白盛典',     sub: '南阳首届集体婚礼 · 万人为爱发声', tag: '盛典', cover: '/assets/banner-wedding.jpg', route: '/event/group-wedding' },
+  // id:1 → 当 active=0 时处于 s3d-1 (右侧后方)
+  { id: 1, title: '头条情侣',            sub: '记录每一对恋人的高光时刻',         tag: '头条', cover: '/assets/3d-couple.jpg',     route: '/couple' },
+  // id:2 → 当 active=0 时处于 s3d-2 (最后方, 几乎隐身)
+  { id: 2, title: '匿名情书',            sub: '把爱藏进字里行间',                tag: '情书', cover: '/assets/3d-letter.jpg',     route: '/letter' },
+  // id:3 → 当 active=0 时处于 s3d-3 (左侧后方)
+  { id: 3, title: '世界告白',            sub: '让全世界听见你的心意',            tag: '告白', cover: '/assets/3d-confess.jpg',    route: '/confession' }
 ])
 
 const stack3dActive = ref(0)
@@ -727,7 +734,7 @@ let stack3dStartX = 0
 
 // 沐燊 7/7 20:44 新增轮播 · 3D 下方 210px · 原四宫位置
 const subCarouselSlides = ref([
-  { id: 1, tag: '精选', title: '520 全城告白盛典', sub: '南阳首届集体婚礼 · 万人为爱发声', cover: '/assets/banner-wedding.jpg', route: '/event/group-wedding' },
+  { id: 1, tag: '精选', title: '喜事百科', sub: '南阳首届集体婚礼 · 万人为爱发声', cover: '/assets/banner-wedding.jpg', route: '/event/group-wedding' },
   { id: 2, tag: '热门', title: '喜帖定制季', sub: '金箔手写送专属祝福', cover: '/assets/banner-invitation.jpg', route: '/invitation' },
   { id: 3, tag: '推荐', title: '锦绣嫁衣专场', sub: '龙凤褂/秀禾服/明制大婚', cover: '/assets/banner-dress.jpg', route: '/wedding-dress' },
   { id: 4, tag: '活动', title: '宝贝计划启航', sub: '记录孕育每一刻', cover: '/assets/banner-baby.jpg', route: '/baby' }
@@ -988,6 +995,48 @@ onMounted(async () => {
 .action-btn--red:active .action-icon    { background: #D63066; color: #fff; }
 .action-btn--gold:active .action-icon   { background: #E69500; color: #fff; }
 
+/* 4b. 功能标签栏 · 沐燊 7/11 新增 */
+.function-tags {
+  display: flex;
+  gap: 10px;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-top: 1px solid #f0e8e5;
+}
+.ftag-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1.5px solid #f0ece8;
+  background: #fff;
+  font-family: inherit;
+}
+.ftag-btn:active { transform: scale(0.95); }
+.ftag-icon { font-size: 24px; }
+.ftag-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  letter-spacing: 0.5px;
+}
+.ftag-desc {
+  font-size: 10px;
+  color: #999;
+  margin-top: 2px;
+}
+.ftag-market { border-color: #ffe0e6; }
+.ftag-market .ftag-label { color: #C41E3A; }
+.ftag-confess { border-color: #e0f0ff; }
+.ftag-confess .ftag-label { color: #3b82f6; }
+.ftag-journey { border-color: #fff0d0; }
+.ftag-journey .ftag-label { color: #f59e0b; }
+
 /* 5. 活动轮播Banner区 · 沐燊 7/7 21:40 完整规范全参数调整 */
 .banner-section { padding: 0.75rem 0 0; }
 .banner-swipe {
@@ -1120,17 +1169,24 @@ onMounted(async () => {
   margin-bottom: 0.5rem;
   flex-shrink: 0;
 }
+/* 沐燊 7/8 06:47 · 字号统一 17px + 自动加粉红竖条 */
 .sub-section-title {
-  font-size: var(--xi-text-sm);
+  font-size: 17px;
   font-weight: 700;
-  color: #333;
+  color: var(--xi-ink-900, #1a1a1a);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
-.more-ellipsis {
-  font-size: var(--xi-text-xxs);
-  color: #ccc;
-  letter-spacing: 1px;
-  cursor: pointer;
+.sub-section-title::before {
+  content: '';
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--xi-gradient-primary, linear-gradient(135deg, #e8477c 0%, #c2185b 100%));
+  flex-shrink: 0;
 }
+/* more-ellipsis · 7/8 沐燊统一为 xi-section-header__more 后删除 */
 .video-wrapper {
   flex: 1;
   display: flex;
@@ -1269,11 +1325,23 @@ onMounted(async () => {
   /* 复用原有 .section-header + 加 18px 10px 上下间距按规范 */
   padding: 0 1rem 0.625rem;
 }
+/* 沐燊 7/8 06:47 · 标题统一改造 · 字号对齐甜蜜服务 (17px) + 自动加粉红竖条 */
 .section-title {
-  font-size: var(--xi-text-lg);
+  font-size: 17px;
   font-weight: 700;
   color: var(--xi-ink-900);
   letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--xi-gradient-primary, linear-gradient(135deg, #e8477c 0%, #c2185b 100%));
+  flex-shrink: 0;
 }
 
 /* 横向滚动容器 */
@@ -1407,10 +1475,22 @@ onMounted(async () => {
   display: flex; justify-content: space-between; align-items: center;
   padding: var(--xi-gap-md, 8px) 1rem var(--xi-gap-sm, 6px);
 }
+/* 沐燊 7/8 06:47 · 字号统一 17px + 自动加粉红竖条 */
 .section-title-sm {
-  font-size: var(--xi-text-md, 14px);
+  font-size: 17px;
   font-weight: 700;
-  color: var(--ink, #2D2926);
+  color: var(--xi-ink-900, #1a1a1a);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title-sm::before {
+  content: '';
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--xi-gradient-primary, linear-gradient(135deg, #e8477c 0%, #c2185b 100%));
+  flex-shrink: 0;
 }
 
 /* service-card · 6 大服务入口 · 设计稿 service-card 复刻 */
@@ -1705,7 +1785,8 @@ onMounted(async () => {
     padding: 0.75rem 0.75rem;
   }
   .sub-section-header { margin-bottom: 0.375rem; }
-  .sub-section-title { font-size: var(--xi-text-xs); }
+  /* 沐燊 7/8 06:47 · 同步调整 mobile 标题字号 (17px不变,不要被 cover) */
+  .sub-section-title { font-size: 17px; }
   .video-cover { aspect-ratio: 16 / 9; }
   .play-icon { width: 1.75rem; height: 1.75rem; font-size: var(--xi-text-sm); }
   .video-tag { font-size: var(--xi-text-xxs); }
@@ -1716,7 +1797,8 @@ onMounted(async () => {
 
   /* 喜庆日历 */
   .calendar-section { padding: 0.75rem 0.75rem 5rem; }
-  .section-title { font-size: var(--xi-text-base); }
+  /* 沐燊 7/8 06:47 · mobile 标题仍保持 17px 统一 */
+  .section-title { font-size: 17px; }
   .event-list { gap: var(--xi-gap-xs); }
   .event-item { padding: 0.375rem 0; }
   .event-date { font-size: var(--xi-text-xs); min-width: 2rem; }
@@ -1731,6 +1813,56 @@ onMounted(async () => {
   .bottom-nav { height: 2.75rem; }
   .nav-label { font-size: var(--xi-text-xxs); }
   .center-hex { width: 2.75rem; height: 2.75rem; top: -1.375rem; font-size: var(--xi-text-md); }
+}
+
+/* ============================================================
+   沐燊 7/8 07:03 · 横竖屏差异化适配
+   - landscape (横屏): 默认样式 (56px 六边形 + 28px 探出)
+   - portrait (竖屏): 六边形 48px + 探出 24px, Tab 最小宽度, 左右留白
+   ============================================================ */
+@media (orientation: portrait) and (max-width: 900px) {
+  /* 1. 容器: 左右 12px 安全留白 (含 safe-area) */
+  .bottom-nav {
+    padding-left:  max(env(safe-area-inset-left, 0),  12px);
+    padding-right: max(env(safe-area-inset-right, 0), 12px);
+    padding-top:    0;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    height: 52px;
+    align-items: stretch;
+  }
+
+  /* 2. 侧边 Tab · 锁定最小宽度 + 居中基线对齐 */
+  .bottom-nav .nav-item {
+    min-width: 60px;
+    flex: 1 1 60px;
+    padding: 6px 4px 8px;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* 3. SVG / 文字 · 锁尺寸不压缩 */
+  .nav-svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .nav-label {
+    font-size: var(--xi-text-xxs, 10px);
+    line-height: 1.2;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+  }
+
+  /* 4. 中央六边形 · 竖屏缩小到 48px + 探出 24px */
+  .nav-center-btn {
+    width: 48px;
+    height: 48px;
+    transform: translate(-50%, -24px);
+    box-shadow: 0 4px 14px rgba(232, 86, 127, 0.32);
+  }
+  .nav-center-btn:active {
+    transform: translate(-50%, -24px) scale(0.96);
+    box-shadow: 0 3px 10px rgba(232, 86, 127, 0.38);
+  }
+  .nav-center-btn__char { font-size: 32px; }
 }
 
 /* ============================================================
@@ -1816,27 +1948,27 @@ html, body {
     width: 100% !important;
   }
 }
-/* 6. 甜蜜服务3D堆叠轮播 · 沐燊 7/7 规范第八条 */
+/* 6. 甜蜜服务 3D 堆叠轮播 · 沐燊 7/8 11:54 · 4 个位置槽 (s3d-0/1/2/3) 4 张卡片无缝循环 */
 .stack3d-section {
   background: #fff;
   margin-top: 0;
 }
 .stack3d-wrap {
   margin: 0 16px 34px;
-  height: 210px;
+  height: 210px;                                              /* 轮播区域高度 */
   position: relative;
-  perspective: 900px;
-  perspective-origin: 50% 50%;
+  perspective: 900px;                                         /* 3D 透视距离, 数值越小透视越强 */
+  perspective-origin: 50% 50%;                                /* 透视中心点 */
   -webkit-perspective: 900px;
-  user-select: none;
+  user-select: none;                                          /* 禁止选中文字 */
   -webkit-user-select: none;
-  touch-action: pan-y;
+  touch-action: pan-y;                                        /* 允许垂直滚动, 拦截水平滑动 */
 }
 .stack3d {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
+  transform-style: preserve-3d;                               /* 开启 3D 变换空间 */
   -webkit-transform-style: preserve-3d;
 }
 .stack3d-card {
@@ -1847,75 +1979,68 @@ html, body {
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 8px 30px rgba(0,0,0,0.18);
-  transition: all 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: all 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* 切换动画 */
   cursor: pointer;
-  backface-visibility: hidden;
+  backface-visibility: hidden;                                /* 背面不可见 */
   -webkit-backface-visibility: hidden;
 }
-.stack3d-card-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  height: 100%;
-  gap: 2px;
-}
-.stack3d-item {
-  position: relative;
-  overflow: hidden;
-}
-.stack3d-item__img {
+.stack3d-card__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
-.stack3d-item__overlay {
+.stack3d-card__overlay {
   position: absolute;
   bottom: 0; left: 0; right: 0;
-  padding: 20px 8px 10px;
+  padding: 44px 16px 14px;
   background: linear-gradient(transparent 0%, rgba(0,0,0,0.55) 100%);
   color: white;
 }
-.stack3d-item__tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--gradient-start, #F5A623), var(--gradient-end, #E8567F));
-  font-size: 10px;
+.stack3d-card__title {
+  font-size: 17px;
   font-weight: 700;
-  margin-bottom: 4px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-}
-.stack3d-item__title {
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
   text-shadow: 0 1px 4px rgba(0,0,0,0.35);
 }
-.stack3d-item__sub {
-  font-size: 10px;
+.stack3d-card__sub {
+  font-size: 12px;
   opacity: 0.9;
-  line-height: 1.2;
+}
+.stack3d-card__tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #F5A623, #E8567F);     /* 暖金 → 玫瑰粉 */
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }
 
-/* 3D 位置变换 */
+/* ========== 4 个位置的 3D 变换参数 ========== */
+/* s3d-0 = 最前面（当前激活卡片） */
 .stack3d-card.s3d-0 {
   transform: translateZ(50px) scale(1);
   opacity: 1;
   z-index: 4;
   filter: brightness(1);
 }
+/* s3d-1 = 右侧后方 */
 .stack3d-card.s3d-1 {
   transform: translateX(24%) translateZ(-25px) rotateY(-14deg) scale(0.84);
   opacity: 0.55;
   z-index: 2;
   filter: brightness(0.9);
 }
+/* s3d-2 = 最后方（最远最小最透明） */
 .stack3d-card.s3d-2 {
   transform: translateZ(-60px) scale(0.74);
   opacity: 0.2;
   z-index: 1;
   filter: brightness(0.75);
 }
+/* s3d-3 = 左侧后方 */
 .stack3d-card.s3d-3 {
   transform: translateX(-24%) translateZ(-25px) rotateY(14deg) scale(0.84);
   opacity: 0.55;
@@ -1946,7 +2071,7 @@ html, body {
   border-radius: 3px;
 }
 
-/* 6b. 520 全程告白盛典轮播 · 沐燊 7/7 21:17 尺寸与甜蜜服务 3D 堆叠完全一致 */
+/* 6b. 喜事百科轮播 · 沐燊 7/9 14:09 改 尺寸与甜蜜服务 3D 堆叠完全一致 */
 .sub-carousel-section {
   background: #fff;
 }
