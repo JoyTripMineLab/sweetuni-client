@@ -1,0 +1,1283 @@
+<!-- 好物发布页（沐燊 7/12 20:20 设计稿 v1） -->
+<!-- 普通用户模式完整链路：9图分区上传 + 标题 + 内容 + AI助手 + 类目 + 标签 + 同步 + 发布 -->
+<template>
+  <div class="gi-publish-page">
+    <!-- 未登录提示条 · 沐燊 2026-09-23 方案 A+C -->
+    <div v-if="!isLoggedIn" class="gi-auth-bar" @click="goLogin">
+      <span class="gi-auth-icon">🔒</span>
+      <span class="gi-auth-text">未登录请先登录</span>
+      <span class="gi-auth-action">去登录 ›</span>
+    </div>
+
+    <!-- 顶部导航 -->
+    <div class="gi-top-nav">
+      <div class="gi-nav-back" @click="safeBack(router)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </div>
+      <div class="gi-nav-title">好物发布</div>
+      <div class="gi-nav-action gi-nav-action--ai" :class="{ disabled: aiTaskState === 'running' }" @click="onAICopy">
+        {{ aiTaskState === 'running' ? '⏳ 生成中…' : aiTaskState === 'done' ? '✅ 重新生成' : aiTaskState === 'failed' ? '❌ 重试' : '✨ AI' }}
+      </div>
+      <div class="gi-nav-action" @click="onSaveDraft">草稿箱</div>
+    </div>
+
+    <!-- 9图分区上传（沐燊 7/12 23:50 按文档严格比例 -->
+    <!-- 1-2 主视觉 3:4 / 3-6 多角度 1:1 / 7-9 细节双模板 / 图10 独立竖向长条） -->
+    <div class="gi-upload-area">
+      <!-- 沐燊 7/13 01:51 一次上传按钮：多选 9-10 张，智能分配到 9 槽位 -->
+      <button class="gi-batch-upload" @click="onBatchUpload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span>一次上传（参考闲鱼体验，选 9-10 张智能分配）</span>
+      </button>
+      <div v-for="zone in uploadZones" :key="zone.key" class="gi-zone">
+        <div class="gi-zone-label">
+          <span class="gi-zone-dot" :class="zone.dotClass"></span>
+          <h5>{{ zone.title }}</h5>
+          <p>{{ zone.hint }}</p>
+          <!-- 沐燊 7/13 01:12 细节区模板切换：3 种模板轮转 -->
+          <button v-if="zone.key === 'detail'" class="gi-template-toggle" @click="toggleDetailTemplate">
+            {{ detailTemplateLabel }}
+          </button>
+          <!-- 沐燊 7/13 01:28 多角度水印开关 -->
+          <label v-if="zone.key === 'angle'" class="gi-watermark-toggle">
+            <input type="checkbox" v-model="watermarkEnabled" />
+            <span>水印</span>
+          </label>
+        </div>
+        <!-- 模板 1: 横向 banner 3列 -->
+        <div v-if="zone.key === 'detail' && detailTemplate === 1" class="gi-zone-grid gi-zone-grid--banner">
+          <div
+            v-for="slotIdx in zone.slots"
+            :key="slotIdx"
+            class="gi-slot gi-slot--banner"
+            :class="{ filled: !!images[slotIdx - 1] }"
+            @click="onSlotClick(slotIdx - 1)"
+          >
+            <span class="gi-slot-num">{{ slotIdx }}</span>
+            <span v-if="zone.slotType" class="gi-slot-type" :class="zone.slotType">
+              {{ zone.slotLabel }}
+            </span>
+            <DraggableImage
+              v-if="images[slotIdx - 1]"
+              :src="images[slotIdx - 1]"
+              container-height="72px"
+              :initial-x="offsets[slotIdx - 1]?.x || 0"
+              :initial-y="offsets[slotIdx - 1]?.y || 0"
+              :draggable="true"
+              @update="onOffsetUpdate(slotIdx - 1, $event)"
+            />
+            <div v-else class="gi-slot-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span class="gi-slot-label">上传</span>
+            </div>
+            <span v-if="images[slotIdx - 1]" class="gi-slot-remove" @click.stop="onRemoveImage(slotIdx - 1)">×</span>
+          </div>
+        </div>
+        <!-- 默认网格（主视觉 3:4 / 多角度 1:1 / 细节模板2 1:1） -->
+        <!-- 沐燊 7/13 01:20 修复：detailTemplate === 3 时不渲染默认网格，避开模板2 1:1 遝逽 -->
+        <div v-else-if="!(zone.key === 'detail' && detailTemplate === 3)" class="gi-zone-grid" :class="zone.gridClass">
+          <div
+            v-for="slotIdx in zone.slots"
+            :key="slotIdx"
+            class="gi-slot"
+            :class="[zone.slotClass, { filled: !!images[slotIdx - 1] }]"
+            @click="onSlotClick(slotIdx - 1)"
+          >
+            <span class="gi-slot-num">{{ slotIdx }}</span>
+            <span v-if="zone.slotType" class="gi-slot-type" :class="zone.slotType">
+              {{ zone.slotLabel }}
+            </span>
+            <DraggableImage
+              v-if="images[slotIdx - 1]"
+              :src="images[slotIdx - 1]"
+              container-height="100%"
+              :initial-x="offsets[slotIdx - 1]?.x || 0"
+              :initial-y="offsets[slotIdx - 1]?.y || 0"
+              :draggable="true"
+              @update="onOffsetUpdate(slotIdx - 1, $event)"
+            />
+            <div v-else class="gi-slot-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span class="gi-slot-label">上传</span>
+            </div>
+            <span v-if="images[slotIdx - 1]" class="gi-slot-remove" @click.stop="onRemoveImage(slotIdx - 1)">×</span>
+            <!-- 沐燊 7/13 01:28 主视觉 1-2：上传后叠加可编辑标题 + slogan -->
+            <!-- 沐燊 7/13 01:42 修复：overlay 移到图外，避免遮住预览 -->
+            <div v-if="zone.key === 'main' && images[slotIdx - 1] && watermarkEnabled" class="gi-slot-watermark">
+              520.baby 甜蜜联盟
+            </div>
+            <!-- 沐燊 7/13 01:42 放大预览按钮（点击查看大图） -->
+            <button v-if="images[slotIdx - 1]" class="gi-slot-zoom" @click.stop="openPreview(slotIdx - 1)" title="放大预览">🔍</button>
+            <!-- 沐燊 7/13 01:51 删除图上主标题/slogan输入：参考闲鱼体验，图不需要加字 -->
+          </div>
+        </div>
+
+        <!-- 沐燊 7/13 01:12 模板3：7-9 图文左右交替（左图+右评论 / 右图+左评论 / 左图+右评论） -->
+        <div v-if="zone.key === 'detail' && detailTemplate === 3" class="gi-detail-rows">
+          <div v-for="(slotIdx, i) in zone.slots" :key="slotIdx"
+               class="gi-detail-row"
+               :class="{ 'gi-detail-row--right': i % 2 === 1 }">
+            <div class="gi-slot gi-slot--detail" :class="{ filled: !!images[slotIdx - 1] }" @click="onSlotClick(slotIdx - 1)">
+              <span class="gi-slot-num">{{ slotIdx }}</span>
+              <span class="gi-slot-type t-detail">细节</span>
+              <DraggableImage
+                v-if="images[slotIdx - 1]"
+                :src="images[slotIdx - 1]"
+                container-height="100%"
+                :initial-x="offsets[slotIdx - 1]?.x || 0"
+                :initial-y="offsets[slotIdx - 1]?.y || 0"
+                :draggable="true"
+                @update="onOffsetUpdate(slotIdx - 1, $event)"
+              />
+              <div v-else class="gi-slot-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span class="gi-slot-label">上传</span>
+              </div>
+              <span v-if="images[slotIdx - 1]" class="gi-slot-remove" @click.stop="onRemoveImage(slotIdx - 1)">×</span>
+            </div>
+            <div class="gi-detail-comment">
+              <div class="gi-comment-badge">
+                <!-- 沐燊 7/13 01:16 模板 3：改“评论”为“细节描述”（仅商家说明，无用户评价） -->
+                <span>细节描述</span>
+              </div>
+              <!-- 沐燊 7/13 01:28 改为可编辑 textarea -->
+              <textarea
+                v-model="detailTexts[slotIdx - 1]"
+                class="gi-comment-textarea"
+                :placeholder="['材质解析：主材质 / 工艺 / 触感。', '细节重点：核心特征 / 品牌设计点。', '使用场景：适用场合 / 搭配建议。'][i]"
+                maxlength="100"
+                rows="3"
+                @click.stop
+              ></textarea>
+              <div class="gi-comment-meta">
+                <span class="gi-comment-tag">{{ ['材质', '重点', '场景'][i] }}</span>
+                <span class="gi-comment-count">{{ (detailTexts[slotIdx - 1] || '').length }}/100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 图10 独立竖向长条区块（沐燊 7/13 00:51 右侧窄竖条 35%，与联盟点评一致） -->
+      <div class="gi-zone gi-zone--solo">
+        <div class="gi-zone-solo-label">
+          <span class="gi-zone-dot z4"></span>
+          <h5>商家点评配图</h5>
+          <p>竖向长条 · 不裁切</p>
+        </div>
+        <div class="gi-solo-row">
+          <div class="gi-solo-text">
+            <div class="gi-solo-title">图10 · 联盟点评配图</div>
+            <!-- 沐燊 7/13 01:28 联盟点评：可编辑点评 -->
+            <textarea
+              v-model="reviewText"
+              class="gi-solo-textarea"
+              placeholder="填写联盟点评内容…如：花香控小圆推荐，前调清新、后调留香持久。"
+              maxlength="200"
+              rows="4"
+            ></textarea>
+            <div class="gi-solo-meta">
+              <span>{{ reviewText.length }}/200</span>
+              <span> · 推荐 150×544px</span>
+            </div>
+          </div>
+          <div class="gi-slot gi-slot--solo" :class="{ filled: !!images[9] }" @click="onSlotClick(9)">
+            <span class="gi-slot-num">10</span>
+            <span class="gi-slot-type t-solo">点评</span>
+            <DraggableImage
+              v-if="images[9]"
+              :src="images[9]"
+              container-height="220px"
+              :initial-x="offsets[9]?.x || 0"
+              :initial-y="offsets[9]?.y || 0"
+              :draggable="true"
+              @update="onOffsetUpdate(9, $event)"
+            />
+            <div v-else class="gi-slot-placeholder gi-slot-placeholder--solo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="0"/>
+                <line x1="12" y1="9" x2="12" y2="15"/>
+                <line x1="9" y1="12" x2="15" y2="12"/>
+              </svg>
+              <span class="gi-slot-label">点上传</span>
+            </div>
+            <span v-if="images[9]" class="gi-slot-remove" @click.stop="onRemoveImage(9)">×</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 内容类型选择(未央 2026-10-03 · 闲鱼模式) -->
+    <div class="gi-section">
+      <label class="gi-label"><span class="gi-required">*</span>内容类型</label>
+      <div class="gi-type-row">
+        <button
+          class="gi-type-btn"
+          :class="{ active: form.publishType === 'product' }"
+          @click="form.publishType = 'product'"
+        >📦 商品(婚服/喜品)</button>
+        <button
+          class="gi-type-btn"
+          :class="{ active: form.publishType === 'ugc' }"
+          @click="form.publishType = 'ugc'"
+        >💕 心得分享</button>
+      </div>
+    </div>
+
+    <!-- 标题输入 -->
+    <div class="gi-section">
+      <label class="gi-label">
+        <span class="gi-required">*</span>标题
+        <span class="gi-count">{{ form.title.length }}/40</span>
+      </label>
+      <input
+        v-model="form.title"
+        class="gi-input"
+        placeholder="一句话描述你的好物..."
+        maxlength="40"
+      />
+    </div>
+
+    <!-- AI智能助手面板 -->
+    <div class="gi-ai-panel">
+      <div class="gi-ai-header" @click="aiPanelExpanded = !aiPanelExpanded">
+        <div class="gi-ai-status">
+          <span class="gi-ai-pulse"></span>
+          <span class="gi-ai-name">AI 智能助手</span>
+        </div>
+        <span class="gi-ai-toggle">{{ aiPanelExpanded ? '收起' : '展开' }}</span>
+      </div>
+      <div v-show="aiPanelExpanded" class="gi-ai-body">
+        <div class="gi-ai-chat" ref="aiChatRef">
+          <div v-if="aiMessages.length === 0" class="gi-ai-empty">
+            <span class="gi-ai-empty-icon">🤖</span>
+            <p>我可以帮你写文案、生成标签、优化标题</p>
+            <button class="gi-ai-quick-btn" @click="onAiQuickSuggest">推荐标题</button>
+          </div>
+          <div v-for="(msg, idx) in aiMessages" :key="idx" class="gi-ai-msg" :class="msg.role">
+            <span class="gi-ai-avatar">{{ msg.role === 'bot' ? '🤖' : '💕' }}</span>
+            <div class="gi-ai-bubble">{{ msg.text }}</div>
+          </div>
+        </div>
+        <div class="gi-ai-input-row">
+          <button class="gi-ai-voice-btn">🎙️</button>
+          <input
+            v-model="aiInput"
+            class="gi-ai-input"
+            placeholder="说点什么..."
+            @keyup.enter="onAiSend"
+          />
+          <button class="gi-ai-send-btn" @click="onAiSend">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 商品专属字段(未央 2026-10-03 · 仅 publishType==='product' 时显示) -->
+    <template v-if="form.publishType === 'product'">
+      <div class="gi-section">
+        <label class="gi-label"><span class="gi-required">*</span>价格(元)</label>
+        <input v-model.number="form.price" class="gi-input" type="number" placeholder="套餐价格" />
+        <!-- 未央 2026-10-08 · P1-3 AI 智能定价建议 -->
+        <div v-if="pricingSuggest" class="gi-pricing-suggest">
+          <div class="gi-pricing-line">
+            <span class="gi-pricing-icon">💡</span>
+            <span class="gi-pricing-label">AI 智能定价建议:</span>
+            <span class="gi-pricing-range">{{ pricingSuggest.range_label }}</span>
+            <span class="gi-pricing-basis">（{{ pricingSuggest.category_name }} · {{ pricingSuggest.style_label }} · {{ pricingSuggest.city_label }}）</span>
+          </div>
+          <button type="button" class="gi-pricing-adopt" @click="form.price = pricingSuggest.mid">
+            采纳 ¥{{ pricingSuggest.mid.toLocaleString() }}
+          </button>
+        </div>
+        <div v-else-if="pricingLoading" class="gi-pricing-loading">AI 定价计算中...</div>
+      </div>
+      <div class="gi-section">
+        <label class="gi-label">时长</label>
+        <input v-model="form.duration" class="gi-input" placeholder="如:8小时拍摄+2天选片" />
+      </div>
+      <div class="gi-section">
+        <label class="gi-label">套餐包含</label>
+        <textarea v-model="form.package_includes" class="gi-textarea" rows="2" placeholder="如:精修50张、相册1本、底片全送..."></textarea>
+      </div>
+      <div class="gi-section">
+        <label class="gi-label">联系方式</label>
+        <input v-model="form.contact" class="gi-input" placeholder="电话或微信" />
+      </div>
+      <div class="gi-section gi-toggle-row">
+        <div class="gi-toggle-label">
+          <span class="gi-toggle-icon">📱</span>
+          <div>
+            <div class="gi-toggle-title">同步到好物社区</div>
+            <div class="gi-toggle-sub">商品内容同时分发到好物社区</div>
+          </div>
+        </div>
+        <van-switch v-model="form.syncToFeed" size="20px" />
+      </div>
+    </template>
+
+    <!-- 正文编辑器 -->
+    <div class="gi-section">
+      <label class="gi-label">
+        正文
+        <span class="gi-count">{{ form.content.length }}/500</span>
+      </label>
+      <textarea
+        v-model="form.content"
+        class="gi-textarea"
+        placeholder="详细说说你的好物心得..."
+        maxlength="500"
+        rows="6"
+      ></textarea>
+      <div class="gi-textarea-tools">
+        <button class="gi-tool-btn" @click="onInsertEmoji">😀 表情</button>
+        <button class="gi-tool-btn" @click="onInsertTopic"># 话题</button>
+        <button class="gi-tool-btn" @click="onInsertImage">🖼️ 图片</button>
+      </div>
+    </div>
+
+    <!-- 类目选择（6选1） -->
+    <div class="gi-section">
+      <label class="gi-label">
+        <span class="gi-required">*</span>类目
+      </label>
+      <div class="gi-category-row">
+        <button
+          v-for="cat in categories"
+          :key="cat.code"
+          class="gi-cat-btn"
+          :class="{ active: form.category === cat.code }"
+          @click="form.category = cat.code"
+        >
+          {{ cat.emoji }} {{ cat.name }}
+        </button>
+      </div>
+    </div>
+
+    <!-- 话题标签 · P2-4-3a: 拆为 TagInput 子组件 -->
+    <div class="gi-section">
+      <label class="gi-label">话题标签</label>
+      <TagInput
+        :tags="form.tags"
+        :suggestions="tagSuggestions"
+        @add="onAddTagHandler"
+        @remove="onRemoveTagHandler"
+      />
+    </div>
+
+    <!-- 同步选项 -->
+    <div class="gi-section gi-toggle-row">
+      <div class="gi-toggle-label">
+        <span class="gi-toggle-icon">📱</span>
+        <div>
+          <div class="gi-toggle-title">同步到微信公众号</div>
+          <div class="gi-toggle-sub">绑定后自动推送好物到公众号</div>
+        </div>
+      </div>
+      <van-switch v-model="form.syncWechat" size="20px" />
+    </div>
+
+    <!-- 沐燊 7/13 01:51 隐藏的真实 file input - 始终在 DOM，Puppeteer 可调用 -->
+    <!-- 沐燊 7/13 01:51 单张模式（点空槽位） -->
+    <input
+      ref="fileInputRef"
+      type="file"
+      accept="image/*"
+      style="display: none"
+      @change="onFileInputChange"
+    />
+    <!-- 沐燊 7/13 01:51 多张模式（点「一次上传」） -->
+    <input
+      ref="fileInputMultiRef"
+      type="file"
+      accept="image/*"
+      multiple
+      style="display: none"
+      @change="onFileInputMultiChange"
+    />
+
+    <!-- 底部发布栏 -->
+    <div class="gi-bottom-bar">
+      <button class="gi-bar-btn gi-bar-draft" @click="onSaveDraft">草稿</button>
+      <span v-if="autoSaveState.indicator" class="gi-auto-save-indicator">{{ autoSaveState.indicator }}</span>
+      <button class="gi-bar-btn gi-bar-preview" @click="onPreview">预览</button>
+      <button class="gi-bar-btn gi-bar-publish" @click="onPublish">发布</button>
+    </div>
+
+    <!-- 未央 2026-10-04 · AI 确认弹窗(沐燊 07:33 拍板) -->
+    <transition name="gi-fade">
+      <div v-if="showAIConfirm" class="gi-ai-confirm-overlay" @click.self="showAIConfirm = false">
+        <div class="gi-ai-confirm-card">
+          <div class="gi-ai-confirm-icon">🤖</div>
+          <div class="gi-ai-confirm-title">图片已全部加载完成</div>
+          <div class="gi-ai-confirm-desc">是否使用 AI 一键生成标题、正文、联盟点评、话题标签?</div>
+          <div class="gi-ai-confirm-actions">
+            <button class="gi-ai-confirm-btn primary" @click="onAIConfirmGenerate">✨ 确认上传并 AI 生成文案</button>
+            <button class="gi-ai-confirm-btn secondary" @click="onAIConfirmSkip">跳过 AI 直接发布</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- 发布成功动画 -->
+    <transition name="gi-fade">
+      <div v-if="showSuccess" class="gi-success-overlay">
+        <div class="gi-success-card">
+          <div class="gi-success-icon">✓</div>
+          <div class="gi-success-title">发布成功</div>
+          <div class="gi-success-sub">+1 喜糖奖励已到账</div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- 沐燊 7/13 01:42 全屏图片预览 Modal -->
+    <transition name="gi-fade">
+      <div v-if="previewIdx >= 0" class="gi-preview-modal" @click.self="closePreview">
+        <button class="gi-preview-close" @click="closePreview">×</button>
+        <div class="gi-preview-counter">{{ previewIdx + 1 }} / 10</div>
+        <div class="gi-preview-stage" @click="onPreviewStageClick">
+          <img v-if="images[previewIdx]" :src="images[previewIdx]" class="gi-preview-img" />
+        </div>
+        <div class="gi-preview-thumbs">
+          <div
+            v-for="(img, i) in filledIndexes"
+            :key="i"
+            class="gi-preview-thumb"
+            :class="{ active: previewIdx === img.idx }"
+            @click="previewIdx = img.idx"
+          >
+            <img :src="img.src" />
+          </div>
+        </div>
+        <div class="gi-preview-hint">点击左侧 ‹ 右侧 › · 点空白关闭</div>
+      </div>
+    </transition>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, computed, nextTick, watch } from 'vue'  // 沐燊 7/13 01:12 加 computed 用于模板 label
+import { useRouter, useRoute } from 'vue-router'
+import { showToast, closeToast, showLoadingToast, showConfirmDialog } from 'vant'
+import { safeBack, safeJsonSet, safeJsonParse } from '../utils/safeStorage'
+import { processImageFile, pickFiles, pickMultipleFilesCompat, summarizeImages, cropToAspect, getSlotAspect } from '../utils/imageUploader'
+import { onMounted } from 'vue'
+import DraggableImage from '../components/DraggableImage.vue'  // 沐燊 7/12 23:50 拖拽图片
+import { goodItemsApi, publishApi, pricingApi } from '../api'  // 未央 2026-10-08 · P1-3 AI 智能定价
+import TagInput from '../components/PublishSubs/TagInput.vue'  // 未央 2026-10-12 · P2-4-3a: 标签输入子组件
+
+const router = useRouter()
+const route = useRoute()
+
+// 未央 2026-10-08 · P2-4-1: CSS 拆出到独立 .scss 文件(从内联 style 抽出)
+import './styles/GoodItemPublish.css'  // 未央 2026-10-08 · P2-4-1: CSS 拆出(无 SCSS 特性用 .css)
+
+// ============================================================
+// 2026-09-23 · 登录前置(修 401 卡点)
+// 路由守卫已拦截未登录用户进入本页;此处 isLoggedIn 用于顶部提示条
+// 操作级二次校验(token 可能过期) → 跳 /login 并暂存回跳地址
+// ============================================================
+const isLoggedIn = ref(!!localStorage.getItem('user_token'))
+function hasToken() {
+  return !!localStorage.getItem('user_token')
+}
+function requireLogin() {
+  if (hasToken()) {
+    isLoggedIn.value = true
+    return true
+  }
+  isLoggedIn.value = false
+  showToast('请先登录')
+  localStorage.setItem('redirect_after_login', route.fullPath)
+  setTimeout(() => router.push('/login'), 500)
+  return false
+}
+function goLogin() {
+  localStorage.setItem('redirect_after_login', route.fullPath)
+  router.push('/login')
+}
+
+// 9 图分区 + 图10 独立（沐燊 7/12 23:50 商家增强严格比例）
+// 主视觉 3:4 / 多角度 1:1 / 细节双模板 / 图10 竖向长条
+const uploadZones = [
+  { key: 'main', title: '产品主视觉', hint: '图1-2 竖图 3:4', dotClass: 'z1', slots: [1, 2], slotType: 't-main', slotLabel: '主图', gridClass: 'gi-zone-grid--main', slotClass: 'gi-slot--main' },
+  { key: 'angle', title: '多角度实拍', hint: '图3-6 1:1', dotClass: 'z2', slots: [3, 4, 5, 6], slotType: 't-angle', slotLabel: '角度', gridClass: 'gi-zone-grid--angle', slotClass: 'gi-slot--angle' },
+  { key: 'detail', title: '细节特写', hint: '图7-9', dotClass: 'z3', slots: [7, 8, 9], slotType: 't-detail', slotLabel: '细节', gridClass: 'gi-zone-grid--detail', slotClass: 'gi-slot--detail' }
+]
+
+const images = reactive([null, null, null, null, null, null, null, null, null, null])
+
+// 偏移状态（拖拽编辑器核心 state）
+const offsets = reactive({})
+function onOffsetUpdate(idx, { x, y }) {
+  offsets[idx] = { x, y }
+}
+
+// 沐燊 7/13 01:22 细节区模板：只保留 2 个（横版 banner / 图文交替），移除 1:1 方块
+const detailTemplate = ref(1)
+const detailTemplateLabels = {
+  1: '横版 banner',
+  3: '图文交替'
+}
+const detailTemplateLabel = computed(() => detailTemplateLabels[detailTemplate.value])
+function toggleDetailTemplate() {
+  detailTemplate.value = detailTemplate.value === 1 ? 3 : 1
+}
+
+// 类目
+// 未央 2026-10-03 · 沐燊拍板: 发布页类目直接采用 11 个真实业态分类(跟甜蜜集市对齐)
+const categories = [
+  { code: 'photo',     name: '影楼',   emoji: '📷' },
+  { code: 'hotel',     name: '酒店',   emoji: '🏨' },
+  { code: 'flower',    name: '花店',   emoji: '🌹' },
+  { code: 'master',    name: '司仪',   emoji: '🎤' },
+  { code: 'wedding',   name: '礼服',   emoji: '👗' },
+  { code: 'gifts',     name: '喜品',   emoji: '🍬' },
+  { code: 'jewelry',   name: '珠宝',   emoji: '💍' },
+  { code: 'furniture', name: '婚房布景', emoji: '🏠' },
+  { code: 'honeymoon', name: '蜜月旅行', emoji: '🏝️' },
+  { code: 'travel',    name: '踏青',   emoji: '🌸' },
+  { code: 'companion', name: '伴手礼', emoji: '🎁' },
+]
+
+// 表单
+const form = reactive({
+  publishType: 'ugc',        // 'product' | 'ugc' · 内容类型(沐燊 10:56 拍板)
+  title: '',
+  content: '',
+  category: 'wedding',
+  tags: [],
+  syncWechat: false,
+  // 商品类专属字段
+  price: null,
+  duration: '',
+  package_includes: '',
+  contact: '',
+  syncToFeed: true,           // 商品是否同步到好物社区
+})
+
+// 沐燊 7/13 01:28 4 类图片关联文本编辑状态
+// 主视觉 1-2:标题+slogan(各一张独立)
+// 联盟点评(图 10):点评文字
+// 细节特写(图 7-9):细节描述(仅模板 3)
+// 多角度实拍(图 3-6):520.baby 水印选项
+const heroTexts = reactive({ 0: { title: '', slogan: '' }, 1: { title: '', slogan: '' } })
+const reviewText = ref('')           // 图10 联盟点评
+const detailTexts = reactive({ 6: '', 7: '', 8: '' })  // 图7-9 细节描述
+const watermarkEnabled = ref(true)   // 多角度实拍水印开关
+
+// 标签输入
+// 未央 2026-10-03 · 沐燊拍板: 发布页标签建议对齐甜蜜集市 12 种风格(展示维度,不做强制绑定)
+const tagSuggestions = ['中式婚礼', '西式婚礼', '户外草坪', '海岛婚礼', '复古民国', '森系清新', '韩系简约', '星空主题', '童话梦幻', '欧式宫廷', '新中式']
+
+// P2-4-3a: TagInput 子组件的事件 handler
+function onAddTagHandler(tag) {
+  if (tag && !form.tags.includes(tag) && form.tags.length < 10) {
+    form.tags.push(tag)
+  }
+}
+function onRemoveTagHandler(idx) {
+  form.tags.splice(idx, 1)
+}
+
+// AI 面板
+const aiPanelExpanded = ref(true)
+const aiMessages = ref([])
+const aiInput = ref('')
+// 未央 2026-10-03 · AI 任务状态锁: idle / running / done / failed
+const aiTaskState = ref('idle')
+
+// 未央 2026-10-04 · AI 触发逻辑调整(沐燊 07:33 拍板): 所有卡槽图片加载完成后,弹确认弹窗,用户手动选择是否启用 AI
+const showAIConfirm = ref(false)   // AI 确认弹窗显示状态
+const aiConfirmShown = ref(false)  // 本次会话是否已弹过确认(避免重复弹)
+
+// 未央 2026-10-08 · P1-3 AI 智能定价(行业基准)
+const pricingSuggest = ref(null)        // AI 定价建议结果
+const pricingLoading = ref(false)       // 加载中
+let pricingDebounceTimer = null         // 类目切换防抖
+const aiChatRef = ref(null)
+
+function scrollAiBottom() {
+  nextTick(() => {
+    if (aiChatRef.value) aiChatRef.value.scrollTop = aiChatRef.value.scrollHeight
+  })
+}
+
+function onAiSend() {
+  const text = aiInput.value.trim()
+  if (!text) return
+  aiMessages.value.push({ role: 'user', text })
+  aiInput.value = ''
+  scrollAiBottom()
+  // mock bot 响应
+  setTimeout(() => {
+    let reply = '收到，我来帮你想想...'
+    if (text.includes('标题')) {
+      reply = '推荐标题：' + form.title + '（绝绝子！）'
+    } else if (text.includes('文案') || text.includes('内容')) {
+      reply = '已为你生成一段好物文案：' + (form.content || '这款好物真的让我心动...')
+    } else {
+      reply = '好的，我可以帮你：写文案 / 生成标签 / 优化标题'
+    }
+    aiMessages.value.push({ role: 'bot', text: reply })
+    scrollAiBottom()
+  }, 600)
+}
+
+async function onAiQuickSuggest() {
+  const imgs = images.filter(Boolean).slice(0, 3)
+  if (!imgs.length) {
+    aiMessages.value.push({ role: 'bot', text: '请先上传图片,我才能帮你推荐标题 📸' })
+    scrollAiBottom()
+    return
+  }
+  aiMessages.value.push({ role: 'bot', text: '正在根据图片推荐标题…' })
+  scrollAiBottom()
+  try {
+    const res = await goodItemsApi.aiCopy({
+      image_urls: imgs,
+      category_code: form.category,
+      user_input: '请只返回一个≤20字的商品标题,不要其他内容'
+    })
+    if (res && res.data && res.data.text) {
+      const title = res.data.text.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').slice(0, 30)
+      form.title = title
+      aiMessages.value.push({ role: 'bot', text: `推荐标题已回填 ✨\n「${title}」` })
+    } else {
+      aiMessages.value.push({ role: 'bot', text: 'AI 没生成出来,试试换张图' })
+    }
+  } catch (e) {
+    aiMessages.value.push({ role: 'bot', text: `生成失败: ${e.message || '网络错误'}` })
+  }
+  scrollAiBottom()
+}
+
+// 图片槽位（沐燊 7/12 21:55 优先级 C：真实上传）
+const fileInputRef = ref(null)
+const pendingSlotIdx = ref(-1)
+
+function onSlotClick(idx) {
+  if (images[idx]) return // 已存在,点不动
+  pendingSlotIdx.value = idx
+  // 触发隐藏 file input
+  fileInputRef.value?.click()
+}
+
+async function onFileInputChange(e) {
+  const file = e.target.files?.[0]
+  // 清空 value 允许同文件重选
+  e.target.value = ''
+  if (!file) return
+  const idx = pendingSlotIdx.value
+  pendingSlotIdx.value = -1
+  if (idx < 0) return
+  if (!file.type.startsWith('image/')) {
+    showToast('请选择图片文件')
+    return
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('图片不能超过 10MB')
+    return
+  }
+  showLoadingToast({ message: '处理中…', duration: 0, forbidClick: true })
+  try {
+    let r = await processImageFile(file)
+    // 未央 2026-10-03 · 拍摄/选图后自动裁切适配槽位比例
+    try {
+      const aspect = getSlotAspect(idx + 1, detailTemplate.value)
+      const cropped = await cropToAspect(r.dataUrl, aspect)
+      r = { ...r, dataUrl: cropped.dataUrl, width: cropped.width, height: cropped.height }
+    } catch (e) { console.warn('[cropToAspect] skip:', e.message) }
+    images[idx] = r.dataUrl
+    closeToast()
+    if (r.compressed) {
+      showToast(`已压缩 ${(r.originalSize / 1024 / 1024).toFixed(1)}MB → ${(r.size / 1024 / 1024).toFixed(1)}MB`)
+    }
+  } catch (err) {
+    console.error('[Upload]', err)
+    closeToast()
+    showToast('上传失败,请重试')
+  }
+}
+
+function onRemoveImage(idx) {
+  images[idx] = null
+}
+
+// 未央 2026-10-08 · P1-4 相册批量选图浏览器兼容
+// 普通浏览器(iOS Safari/安卓原生)不支持 multiple,改用 pickMultipleFilesCompat 自动降级
+async function onBatchUpload() {
+  try {
+    const files = await pickMultipleFilesCompat({ maxCount: 10, accept: 'image/*' })
+    if (files.length === 0) return
+    // 复用 onFileInputMultiChange 的批量处理逻辑:直接调用同样的处理流程
+    await processBatchFiles(files)
+  } catch (err) {
+    console.error('[batch upload]', err)
+    showToast('选图失败,请重试')
+  }
+}
+
+// 未央 2026-10-08 · P1-4 抽离批量处理逻辑供 onBatchUpload 和 input.onchange 共用
+async function processBatchFiles(files) {
+  if (!files || files.length === 0) return
+  // 过滤
+  const valid = files.filter(f => f.type.startsWith('image/') && f.size <= 10 * 1024 * 1024)
+  if (valid.length === 0) {
+    showToast('请选择图片文件(每张 ≤ 10MB)')
+    return
+  }
+  if (files.length > 10) {
+    showToast(`最多 10 张,已选择 ${files.length} 张,取前 10 张`)
+  }
+  const list = valid.slice(0, 10)
+
+  // 沐燊 7/13 02:06 修复 toast 不消失 + 串行队列 + 进度
+  showLoadingToast({
+    message: `处理中 0/${list.length} 张…`,
+    duration: 0,
+    forbidClick: true,
+  })
+  try {
+    // 串行处理(不并发),避免主线程冻结 + 内存峰值
+    const results = []
+    for (let i = 0; i < list.length; i++) {
+      let r = await processImageFile(list[i])
+      // 未央 2026-10-03 · 批量上传也自动裁切适配槽位比例
+      try {
+        const batchSlotIdx = i + 1  // 槽位 1-based
+        const aspect = getSlotAspect(batchSlotIdx, detailTemplate.value)
+        const cropped = await cropToAspect(r.dataUrl, aspect)
+        r = { ...r, dataUrl: cropped.dataUrl, width: cropped.width, height: cropped.height }
+      } catch (e) { console.warn('[cropToAspect batch] skip:', e.message) }
+      results.push(r)
+      // 更新进度 toast
+      showLoadingToast({
+        message: `处理中 ${i + 1}/${list.length} 张…`,
+        duration: 0,
+        forbidClick: true,
+      })
+      // 让出主线程,避免 UI 冻结
+      await new Promise(resolve => setTimeout(resolve, 0))
+    }
+    // 沐燊 7/13 01:51 智能分配槽位
+    // 9 张 → 前 2=主视觉 / 中间 4=多角度 / 后 3=细节 / 图 10 = 复用图 1
+    // 10 张 → 上面 9 + 第 10 张 = 图 10
+    results.forEach((r, i) => {
+      if (i < 9) {
+        images[i] = r.dataUrl
+      } else if (i === 9) {
+        images[9] = r.dataUrl
+      }
+    })
+    // 如果只上传 9 张,图 10 复用图 1(主视觉第一张)
+    if (list.length === 9 && images[0] && !images[9]) {
+      images[9] = images[0]
+    }
+    // 沐燊 7/13 02:06 修复:Vant toast 正确关闭 API 是 closeToast()
+    closeToast()
+    showToast(`成功上传 ${list.length} 张`)
+  } catch (err) {
+    console.error('[BatchUpload]', err)
+    closeToast()
+    showToast('上传失败,请重试')
+  }
+}
+
+// 未央 2026-10-08 · P1-4: input.onchange 路径委托给 processBatchFiles(共享同一份逻辑)
+async function onFileInputMultiChange(e) {
+  const files = Array.from(e.target.files || [])
+  e.target.value = ''
+  await processBatchFiles(files)
+}
+
+// 沐燊 7/13 01:42 全屏预览
+const previewIdx = ref(-1)
+function openPreview(idx) {
+  previewIdx.value = idx
+}
+function closePreview() {
+  previewIdx.value = -1
+}
+function onPreviewStageClick(e) {
+  const rect = e.currentTarget.getBoundingClientRect()
+  const x = e.clientX - rect.left
+  // 左侧 1/3 → 上一张；右侧 2/3 → 下一张
+  if (x < rect.width / 3) {
+    previewIdx.value = Math.max(0, previewIdx.value - 1)
+  } else if (x > rect.width * 2 / 3) {
+    previewIdx.value = Math.min(9, previewIdx.value + 1)
+  }
+}
+const filledIndexes = computed(() => {
+  const out = []
+  images.forEach((src, idx) => {
+    if (src) out.push({ idx, src })
+  })
+  return out
+})
+
+// 沐燊 2026-09-23: 当前草稿 ID(初次保存后赋值,后续保存走更新而非新建)
+let currentDraftId = null
+
+// 未央 2026-10-07 · 沐燊 23:48 拍板: 自动保存草稿(闲鱼方案核心 · 中途退出不怕丢)
+const DRAFT_LOCAL_KEY = 'gi_publish_draft_local'  // localStorage key(只存 form 字段,不含 base64 图)
+const autoSaveState = reactive({
+  lastSavedAt: 0,        // 上次后端保存时间戳
+  dirty: false,          // 表单有未保存变更
+  indicator: '',         // UI 指示器文案
+})
+let autoSaveBackendTimer = null  // 30s 防抖定时器(后端)
+let localStorageTimer = null     // 1s 防抖定时器(localStorage)
+
+// AI 文案(沐燊 2026-09-23 17:04 · Coding Plan 包年 · 豆包 Seed-2.1-Pro)
+// 2026-09-23 改造:
+//   1. 手动 ✨ 保留
+//   2. 新增闲鱼式自动文案:上传图片 + 选定类目后自动生成回填正文
+//   3. 只发前 3 张图(vision 实测单图 ~33s,10 张必超时且没必要)
+//   4. 未登录先弹登录框(修 401)
+const AI_MAX_IMAGES = 3  // 未央 2026-10-08 · P1-5-C: 恢复多图识别(3 张打包),120s 超时内可控
+async function runAICopy({ auto = false } = {}) {
+  // 未央 2026-10-03 · AI 任务状态锁: running 时禁止重复提交
+  if (aiTaskState.value === 'running') {
+    if (!auto) showToast('AI 正在生成,请等待本次任务结束')
+    return false
+  }
+  const imgs = images.filter(Boolean).slice(0, AI_MAX_IMAGES)
+  if (imgs.length === 0) {
+    if (!auto) showToast('请先上传图片')
+    return false
+  }
+  aiTaskState.value = 'running'
+  showLoadingToast({ message: 'AI 正在根据图片写文案…', forbidClick: true, duration: 0 })
+  try {
+    const res = await goodItemsApi.aiCopy({
+      image_urls: imgs,
+      category_code: form.category,
+      user_input: form.title || ''
+    })
+    if (res && res.data && res.data.text) {
+      form.content = res.data.text
+      lastAutoText.value = res.data.text
+      if (!form.title) {
+        const firstLine = res.data.text.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').slice(0, 30)
+        if (firstLine.length >= 4) form.title = firstLine
+      }
+      if (!reviewText.value) {
+        const lines = res.data.text.trim().split('\n').filter(l => l.trim().length > 10)
+        const review = lines.length > 1 ? lines[1].trim().slice(0, 80) : res.data.text.trim().slice(0, 80)
+        if (review.length >= 10) reviewText.value = review
+      }
+      aiTaskState.value = 'done'
+      showToast(auto ? 'AI 已根据图片写好文案' : 'AI 文案已填入,可继续编辑')
+      return true
+    }
+    aiTaskState.value = 'failed'
+    if (!auto) showToast('AI 没生成出来,试试换张图')
+    return false
+  } catch (err) {
+    console.error('[AI copy]', err)
+    aiTaskState.value = 'failed'
+    // 自动触发时不弹错(避免打扰),手动点 AI 时明确提示
+    if (!auto) showToast((err && err.message) || 'AI 文案生成失败')
+    return false
+  } finally {
+    closeToast()
+  }
+}
+
+function onAICopy() {
+  if (!requireLogin()) return
+  return runAICopy({ auto: false })
+}
+
+// 未央 2026-10-08 · P1-3 AI 智能定价:类目变化时拉建议
+async function fetchPricingSuggest() {
+  if (!form.category) return
+  pricingLoading.value = true
+  try {
+    const res = await pricingApi.suggest({ category_code: form.category })
+    if (res && res.code === 0 && res.data) {
+      pricingSuggest.value = res.data
+    }
+  } catch (err) {
+    console.warn('[pricing suggest]', err.message)
+  } finally {
+    pricingLoading.value = false
+  }
+}
+
+// 未央 2026-10-04 · AI 确认弹窗处理(沐燊 07:33 拍板)
+async function onAIConfirmGenerate() {
+  // 用户确认:打包一次性调用 AI 生成标题+正文+联盟点评+话题标签
+  showAIConfirm.value = false
+  await runAICopy({ auto: false })
+}
+function onAIConfirmSkip() {
+  // 用户跳过:不启用 AI,直接发布
+  showAIConfirm.value = false
+  showToast('已跳过 AI 生成,可手动填写或点 ✨ AI 按钮')
+}
+
+// ─── 闲鱼式自动文案 ───
+// 触发条件(全部满足):
+//   已登录 + 至少 1 张图 + 正文未被用户手改过
+// 覆盖策略:
+//   - 正文为空 → 直接生成回填
+//   - 正文 == 上次自动生成的文案(未编辑) → 换类目/加图后重新生成
+//   - 用户手写过正文 → 永不自动覆盖(手动 ✨ 仍可)
+const lastAutoText = ref('')
+const autoAI = reactive({ key: '', running: false, timer: null })
+const autoKey = computed(() => images.filter(Boolean).length + '|' + form.category)
+
+// 未央 2026-10-04 · 沐燊 07:33 拍板: 关闭自动触发,改为所有卡槽图片加载完成后弹确认弹窗
+// 原自动触发逻辑已禁用,改为 watch images[9](第 10 张图)嵌入完成后弹确认
+// 未央 2026-10-04 · 修 AI 确认弹窗触发条件(沐燊 07:49 反馈):
+// 不再依赖第 10 张图(images[9]),改为监听图片总数,总数 ≥3 且停止上传 1.5s 后弹确认
+let aiConfirmTimer = null
+watch(
+  () => images.filter(Boolean).length,
+  (count) => {
+    if (aiConfirmShown.value) return
+    if (count < 3) return
+    // 防抖 1.5s: 批量上传时等全部完成再弹
+    if (aiConfirmTimer) clearTimeout(aiConfirmTimer)
+    aiConfirmTimer = setTimeout(() => {
+      if (!aiConfirmShown.value && images.filter(Boolean).length >= 3) {
+        showAIConfirm.value = true
+        aiConfirmShown.value = true
+      }
+    }, 1500)
+  }
+)
+
+// 未央 2026-10-08 · P1-3:类目变化时拉 AI 定价建议(1.5s 防抖,避免切换时频繁调用)
+watch(() => form.category, () => {
+  if (pricingDebounceTimer) clearTimeout(pricingDebounceTimer)
+  pricingDebounceTimer = setTimeout(fetchPricingSuggest, 1500)
+})
+
+// 未央 2026-10-07 · 沐燊 23:48 拍板: 监听所有表单字段,触发自动保存
+// 监听内容:form(images/offsets/template/texts/watermark)
+watch(
+  () => [
+    form.title, form.content, form.category, form.publishType,
+    form.price, form.duration, form.package_includes, form.contact, form.syncWechat,
+    JSON.stringify([...form.tags]),
+    JSON.stringify([...images]),
+    JSON.stringify(offsets),
+    detailTemplate.value,
+    JSON.stringify(heroTexts),
+    reviewText.value,
+    JSON.stringify(detailTexts),
+    watermarkEnabled.value
+  ],
+  () => triggerAutoSave(),
+  { deep: false }
+)
+
+// 保留 maybeAutoAICopy 但不再自动触发(仅手动点 ✨ AI 按钮时调用)
+function maybeAutoAICopy() {
+  // 自动触发已禁用(沐燊 07:33 拍板: 避免上传一张就触发一次,导致并发过高)
+  // 如需恢复自动触发,取消下面注释
+  // if (!hasToken()) return
+  // if (images.filter(Boolean).length === 0) return
+  // if (form.content && form.content !== lastAutoText.value) return
+  // ... 原逻辑 ...
+}
+
+// 工具按钮
+function onInsertEmoji() {
+  form.content += '💕'
+}
+function onInsertTopic() {
+  form.content += '#喜事#'
+}
+function onInsertImage() {
+  showToast('图片已在上传区管理')
+}
+
+// 草稿（沐燊 7/12 22:05 优先级 D · 2026-09-23 改造: 走后端持久化 /api/good-items/drafts）
+async function onSaveDraft() {
+  if (!requireLogin()) return
+  try {
+    const payload = {
+      id: currentDraftId,  // null = 新建,有值 = 更新
+      title: form.title,
+      content: form.content,
+      category_code: form.category,
+      tags: [...form.tags],
+      syncWechat: form.syncWechat,
+      images: [...images].filter(Boolean),
+      offsets: JSON.parse(JSON.stringify(offsets)),
+      detailTemplate: detailTemplate.value,
+      heroTexts: JSON.parse(JSON.stringify(heroTexts)),
+      reviewText: reviewText.value,
+      detailTexts: JSON.parse(JSON.stringify(detailTexts)),
+      watermarkEnabled: watermarkEnabled.value
+    }
+    const res = await goodItemsApi.saveDraft(payload)
+    if (res && res.data && res.data.id) currentDraftId = res.data.id
+    showToast('已保存到草稿箱')
+    // 跳转到草稿箱页面查看
+    setTimeout(() => router.push('/good-item-drafts'), 600)
+  } catch (err) {
+    console.error('[save draft]', err)
+    showToast((err && err.message) || '保存失败')
+  }
+}
+
+// 未央 2026-10-07 · 自动保存到后端(30s 防抖,dirty 才存,silent)
+async function autoSaveToBackend() {
+  if (!hasToken()) return       // 未登录不存
+  if (!autoSaveState.dirty) return  // 无变更不存
+  try {
+    const payload = {
+      id: currentDraftId,
+      title: form.title,
+      content: form.content,
+      category_code: form.category,
+      tags: [...form.tags],
+      syncWechat: form.syncWechat,
+      images: [...images].filter(Boolean),
+      offsets: JSON.parse(JSON.stringify(offsets)),
+      detailTemplate: detailTemplate.value,
+      heroTexts: JSON.parse(JSON.stringify(heroTexts)),
+      reviewText: reviewText.value,
+      detailTexts: JSON.parse(JSON.stringify(detailTexts)),
+      watermarkEnabled: watermarkEnabled.value
+    }
+    const res = await goodItemsApi.saveDraft(payload)
+    if (res && res.data && res.data.id) {
+      currentDraftId = res.data.id
+      autoSaveState.lastSavedAt = Date.now()
+      autoSaveState.dirty = false
+      const t = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      autoSaveState.indicator = `✓ 已自动保存 ${t}`
+      console.log('[auto-save] saved at', t)
+    }
+  } catch (err) {
+    console.warn('[auto-save] 后端失败,localStorage 兜底:', err.message)
+    // 失败不打扰用户,localStorage 已存,有网时下次手存即可
+  }
+}
+
+// 未央 2026-10-07 · 自动保存到 localStorage(1s 防抖,只存 form 字段,不含 base64 图避免超 5MB)
+function autoSaveToLocal() {
+  if (localStorageTimer) clearTimeout(localStorageTimer)
+  localStorageTimer = setTimeout(() => {
+    try {
+      const draft = {
+        form: {
+          title: form.title,
+          content: form.content,
+          category: form.category,
+          tags: [...form.tags],
+          publishType: form.publishType,
+          price: form.price,
+          duration: form.duration,
+          package_includes: form.package_includes,
+          contact: form.contact,
+          syncWechat: form.syncWechat
+        },
+        offsets: JSON.parse(JSON.stringify(offsets)),
+        detailTemplate: detailTemplate.value,
+        heroTexts: JSON.parse(JSON.stringify(heroTexts)),
+        reviewText: reviewText.value,
+        detailTexts: JSON.parse(JSON.stringify(detailTexts)),
+        watermarkEnabled: watermarkEnabled.value,
+        savedAt: Date.now()
+      }
+      localStorage.setItem(DRAFT_LOCAL_KEY, JSON.stringify(draft))
+    } catch (e) {
+      console.warn('[localStorage save] 超容量或被禁用:', e.message)
+    }
+  }, 1000)
+}
+
+// 未央 2026-10-07 · 触发自动保存的统一入口(debounce + 同时更新后端+本地)
+function triggerAutoSave() {
+  autoSaveState.dirty = true
+  autoSaveToLocal()
+  if (autoSaveBackendTimer) clearTimeout(autoSaveBackendTimer)
+  autoSaveBackendTimer = setTimeout(autoSaveToBackend, 30000)  // 30s 防抖
+}
+
+// 未央 2026-10-07 · 退出确认(脏数据时弹原生对话框)
+function onBeforeUnload(e) {
+  if (autoSaveState.dirty) {
+    e.preventDefault()
+    e.returnValue = '已自动保存草稿,确定离开吗?'
+    return '已自动保存草稿,确定离开吗?'
+  }
+}
+
+// 草稿恢复（沐燊 2026-09-23 改造:从后端 /api/good-items/drafts/:id 拉取,不再读 sessionStorage）
+async function restoreDraft() {
+  const draftId = route.query.restore
+  if (!draftId) return
+  try {
+    const res = await goodItemsApi.draftDetail(draftId)
+    const data = res && res.data
+    if (!data) return
+    form.title = data.title || ''
+    form.content = data.content || ''
+    form.category = data.category_code || 'wedding'
+    form.tags = [...(data.tags || [])]
+    form.syncWechat = !!data.syncWechat
+    if (Array.isArray(data.images)) {
+      // 重置 images reactive
+      for (let i = 0; i < 10; i++) {
+        images[i] = data.images[i] || null
+      }
+    }
+    // 沐燊 7/12 23:50 恢复偏移 + 模板选择
+    if (data.offsets) {
+      Object.keys(data.offsets).forEach(k => {
+        offsets[k] = data.offsets[k]
+      })
+    }
+    if (data.detailTemplate) {
+      detailTemplate.value = data.detailTemplate
+    }
+    // 沐燊 7/13 01:28 恢复 4 类文本
+    if (data.heroTexts) {
+      Object.keys(data.heroTexts).forEach(k => {
+        if (heroTexts[k] !== undefined) heroTexts[k] = data.heroTexts[k]
+      })
+    }
+    if (data.reviewText !== undefined) reviewText.value = data.reviewText
+    if (data.detailTexts) {
+      Object.keys(data.detailTexts).forEach(k => {
+        if (detailTexts[k] !== undefined) detailTexts[k] = data.detailTexts[k]
+      })
+    }
+    if (data.watermarkEnabled !== undefined) watermarkEnabled.value = data.watermarkEnabled
+    currentDraftId = data.id
+    showToast('草稿已恢复')
+  } catch (e) {
+    console.error('[Restore]', e)
+    showToast('恢复草稿失败')
+  }
+}
+
+// 预览(未央 2026-10-08 · P1-2: 改用 ProductDetail.vue 预览模式,保持样式一致)
+function onPreview() {
+  if (!form.title) {
+    showToast('请先填写标题')
+    return
+  }
+  // 把当前表单数据存 sessionStorage,ProductDetail.vue 预览模式读这个
+  const draft = {
+    title: form.title,
+    category: form.category,
+    price: form.price,
+    tags: [...form.tags],
+    content: form.content,
+    images: [...images].filter(Boolean),
+    offsets: JSON.parse(JSON.stringify(offsets)),
+    detailTemplate: detailTemplate.value,
+    heroTexts: JSON.parse(JSON.stringify(heroTexts)),
+    reviewText: reviewText.value,
+    detailTexts: JSON.parse(JSON.stringify(detailTexts)),
+    watermarkEnabled: watermarkEnabled.value,
+    savedAt: Date.now()
+  }
+  try {
+    sessionStorage.setItem('good-item-preview-draft', JSON.stringify(draft))
+  } catch (e) {
+    console.warn('[preview] sessionStorage 写入失败:', e)
+  }
+  // 跳 ProductDetail.vue 预览模式(/product/preview 是预留 id)
+  router.push('/product/preview')
+}
+
+// 发布
+const showSuccess = ref(false)
+async function onPublish() {
+  if (!requireLogin()) return
+  if (!form.title) { showToast('请填写标题'); return }
+  if (!form.content) { showToast('请填写正文'); return }
+  if (form.publishType === 'product' && !form.price) { showToast('商品类请填写价格'); return }
+  if (images.filter(Boolean).length === 0) { showToast('请至少上传 1 张图片'); return }
+
+  const isProduct = form.publishType === 'product'
+  const confirmMsg = isProduct
+    ? `「${form.title}」将发布到甜蜜集市${form.syncToFeed ? ',并同步到好物社区' : ''}`
+    : `「${form.title}」将发布到好物社区`
+
+  try {
+    await showConfirmDialog({ title: '确认发布', message: confirmMsg })
+  } catch { return }
+
+  try {
+    const imgs = images.filter(Boolean)
+    await publishApi.create({
+      type: form.publishType,
+      title: form.title,
+      content: form.content,
+      category_code: form.category,
+      tags: form.tags,
+      images: imgs,
+      // 商品专属
+      price: isProduct ? form.price : undefined,
+      duration: isProduct ? form.duration : undefined,
+      package_includes: isProduct ? form.package_includes : undefined,
+      contact: isProduct ? form.contact : undefined,
+      sync_to_feed: isProduct ? form.syncToFeed : undefined,
+      // UGC 专属
+      review_text: reviewText.value || undefined,
+    })
+    showSuccess.value = true
+    setTimeout(() => {
+      showSuccess.value = false
+      safeBack(router)
+    }, 1500)
+  } catch (err) {
+    console.error('[publish]', err)
+    showToast((err && err.message) || '发布失败')
+  }
+}
+// 沐燊 2026-09-23 改造:restore 改为草稿 ID（/good-item-publish?restore=<draftId>）
+onMounted(() => {
+  // 同步登录态(从登录页返回时)
+  isLoggedIn.value = hasToken()
+  if (route.query.restore) {
+    restoreDraft()
+  }
+  // 未央 2026-10-07 · 沐燊 23:48 拍板: 注册退出监听 + 检查本地草稿
+  window.addEventListener('beforeunload', onBeforeUnload)
+  try {
+    const stored = localStorage.getItem(DRAFT_LOCAL_KEY)
+    if (stored) {
+      const draft = JSON.parse(stored)
+      const agoMin = Math.round((Date.now() - draft.savedAt) / 60000)
+      console.log('[local-draft] 本地有草稿,', agoMin, '分钟前保存')
+      // 如果本地草稿比后端新(后端没保存过),提示用户
+      if (!currentDraftId && agoMin < 60) {
+        showToast(`检测到本地草稿(${agoMin}分钟前),刷新页面可恢复`)
+      }
+    }
+  } catch (e) {}
+})
+
+// 未央 2026-10-07 · 退出清理(移除 beforeunload + 最后一次保存)
+onUnmounted(() => {
+  window.removeEventListener('beforeunload', onBeforeUnload)
+  if (autoSaveState.dirty) autoSaveToBackend()  // 离开前最后一次保存
+})
+</script>
