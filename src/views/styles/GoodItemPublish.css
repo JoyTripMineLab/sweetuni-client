@@ -981,3 +981,78 @@
   pointer-events: none;
 }
 
+
+/* ============================================================
+ * P2-4-4 · 移动端响应式适配(沐燊 2026-10-12 拍板)
+ * 原则: 触控目标 ≥44px (Apple HIG) · 横向 overflow 不出现
+ * 适配断点: ≤480px (iPhone SE 级) + 481-900px (大屏手机/平板)
+ * ========================================================== */
+
+/* 手机端 ≤ 480px */
+@media (max-width: 480px) {
+  /* 顶部导航:增加安全高度,方便手指点击 */
+  .gi-top-nav { height: 52px; padding: 0 12px; }
+  .gi-nav-back { width: 44px; height: 44px; }              /* 触控 ≥44px */
+  .gi-nav-action { font-size: 15px; min-height: 44px; padding: 0 12px; }
+  .gi-nav-title { font-size: 15px; }
+
+  /* 主容器:更紧凑的左右 padding */
+  .gi-publish-page { padding: 12px 14px 88px; }
+
+  /* 9 图上传网格:小屏单图更紧凑 */
+  .gi-zone { margin-bottom: 16px; }
+  .gi-zone-label h5 { font-size: 14px; }
+  .gi-zone-label p { font-size: 12px; }
+  .gi-zone-dot { width: 10px; height: 10px; }
+  .gi-slot-remove { width: 28px; height: 28px; font-size: 18px; line-height: 28px; }  /* X 放大 */
+  .gi-slot-zoom { width: 32px; height: 32px; font-size: 16px; }
+  .gi-slot-placeholder svg { width: 28px; height: 28px; }
+
+  /* 表单 section:更紧凑 */
+  .gi-section { padding: 12px 0; }
+  .gi-label { font-size: 13px; margin-bottom: 8px; }
+  .gi-input { font-size: 16px; padding: 12px 14px; }      /* 16px 防止 iOS zoom */
+  .gi-textarea { font-size: 15px; padding: 10px 12px; min-height: 80px; }
+  .gi-tag-input { font-size: 14px; padding: 8px 12px; min-height: 36px; }
+  .gi-tag { padding: 4px 10px; font-size: 13px; }
+  .gi-tag-remove { font-size: 16px; padding: 0 4px; }
+
+  /* 类型选择按钮 */
+  .gi-type-btn { font-size: 14px; padding: 12px 8px; min-height: 44px; }
+
+  /* AI 助手面板 */
+  .gi-ai-panel { padding: 10px 12px; }
+  .gi-ai-header { padding: 10px 0; min-height: 44px; }
+  .gi-ai-name { font-size: 14px; }
+  .gi-ai-toggle { font-size: 13px; }
+  .gi-ai-bubble { font-size: 13px; padding: 8px 12px; }
+  .gi-ai-input { font-size: 15px; padding: 10px 12px; min-height: 44px; }
+  .gi-ai-send-btn { font-size: 14px; padding: 8px 14px; min-height: 44px; }
+  .gi-ai-confirm-card { margin: 16px; padding: 20px; }
+  .gi-ai-confirm-btn { font-size: 14px; padding: 12px; min-height: 44px; }
+
+  /* 底部发布栏(沐燊)——触控优先 */
+  .gi-bottom-bar { height: 64px; padding: 0 12px; }
+  .gi-bar-btn { font-size: 14px; padding: 10px 18px; min-height: 44px; }
+  .gi-bar-publish { padding: 12px 24px; }                  /* 发布按钮更显眼 */
+
+  /* 一次上传按钮 */
+  .gi-batch-upload { font-size: 13px; padding: 8px 12px; min-height: 36px; }
+
+  /* 预览 Modal */
+  .gi-preview-close { width: 44px; height: 44px; font-size: 22px; }
+  .gi-preview-counter { font-size: 12px; }
+  .gi-preview-thumbs { padding: 8px 4px; }
+  .gi-preview-thumb { width: 48px; height: 48px; }
+}
+
+/* 平板 481-900px(大屏手机/小平板) */
+@media (min-width: 481px) and (max-width: 900px) {
+  .gi-publish-page { padding: 16px 20px 96px; }
+  .gi-zone-grid { gap: 12px; }
+}
+
+/* iPhone X+ 安全区适配 */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .gi-bottom-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); height: calc(64px + env(safe-area-inset-bottom)); }
+}
