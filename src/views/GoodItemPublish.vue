@@ -90,6 +90,24 @@
       <button class="gi-bar-btn gi-bar-publish" @click="onPublish">发布</button>
     </div>
 
+    <!-- P2-4-3c: AI 智能助手面板子组件替换 -->
+    <AiAssistPanel
+      :messages="aiMessages"
+      :expanded="aiPanelExpanded"
+      :task-state="aiTaskState"
+      :input-text="aiInput"
+      :show-confirm="showAIConfirm"
+      :confirm-shown="aiConfirmShown"
+      @toggle="aiPanelExpanded = !aiPanelExpanded"
+      @send="onAiSend"
+      @quick-suggest="onAiQuickSuggest"
+      @update:inputText="aiInput = $event"
+      @confirm-generate="onAIConfirmGenerate"
+      @confirm-skip="onAIConfirmSkip"
+      @close-confirm="showAIConfirm = false"
+    />
+
+
     <!-- 未央 2026-10-04 · AI 确认弹窗(沐燊 07:33 拍板) -->
     <transition name="gi-fade">
       <div v-if="showAIConfirm" class="gi-ai-confirm-overlay" @click.self="showAIConfirm = false">
@@ -151,6 +169,8 @@ import { onMounted } from 'vue'
 import DraggableImage from '../components/DraggableImage.vue'  // 沐燊 7/12 23:50 拖拽图片
 import { goodItemsApi, publishApi, pricingApi } from '../api'  // 未央 2026-10-08 · P1-3 AI 智能定价
 import TagInput from '../components/PublishSubs/TagInput.vue'  // 未央 2026-10-12 · P2-4-3a: 标签输入子组件
+import ImageUploadZone from '../components/PublishSubs/ImageUploadZone.vue'  // 未央 2026-10-12 · P2-4-3b: 9 图上传子组件
+import AiAssistPanel from '../components/PublishSubs/AiAssistPanel.vue'  // 未央 2026-10-12 · P2-4-3c: AI 辅助子组件
 
 const router = useRouter()
 const route = useRoute()
