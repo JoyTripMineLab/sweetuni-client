@@ -1056,3 +1056,72 @@
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   .gi-bottom-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); height: calc(64px + env(safe-area-inset-bottom)); }
 }
+
+/* ============================================================
+ * P2-4-5 · 发布页暗色模式 override(沐燊 2026-10-12)
+ * 不重复定义变量,只覆盖发布页特有的 --gi-* 暗色等价值
+ * ========================================================== */
+
+/* 系统偏好自动切换 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* 发布页 view-local 颜色暗色映射 */
+    --gi-blue:           #4da3ff;        /* 提亮:蓝在暗色下饱和度更高 */
+    --gi-orange:         #ffa726;
+    --gi-orange-dark:    #d4960d;
+    --gi-pink-xm:        #ff7eaf;
+    --gi-green-soft:     #1a2a1a;        /* 草稿背景 */
+    --gi-divider:        #3a3a3a;
+    --gi-green-jade:     #7ab07a;        /* 提亮 */
+    --gi-gold-soft:      #3a3020;        /* 提示背景 */
+    --gi-line:           #2a2a2a;
+    --gi-line-strong:    #3a3a3a;
+    --gi-pink-xlight:    #2a1a25;
+    --gi-pink-bg1:       #321e2a;
+    --gi-pink-bg2:       #3d2438;
+    --gi-pink-bg3:       #4a2c3e;
+    --gi-pink-500:       #d489a8;        /* 暗色下粉调降低 */
+    --gi-pink-400:       #c47899;
+    --gi-gold-warm:      #b89752;
+    --gi-green-warm:     #1a2e1a;        /* 浅绿暖 → 深绿底 */
+    --gi-green-success:  #1a3520;
+    --gi-blue-light:     #1a2535;
+    --gi-purple:         #a78bff;        /* 提亮 */
+    --gi-purple-light:   #b89aff;
+  }
+}
+
+/* 手动切换 */
+html[data-theme="dark"] :root,
+html[data-theme="dark"],
+body.dark-mode {
+  --gi-blue:           #4da3ff;
+  --gi-orange:         #ffa726;
+  --gi-orange-dark:    #d4960d;
+  --gi-pink-xm:        #ff7eaf;
+  --gi-green-soft:     #1a2a1a;
+  --gi-divider:        #3a3a3a;
+  --gi-green-jade:     #7ab07a;
+  --gi-gold-soft:      #3a3020;
+  --gi-line:           #2a2a2a;
+  --gi-line-strong:    #3a3a3a;
+  --gi-pink-xlight:    #2a1a25;
+  --gi-pink-bg1:       #321e2a;
+  --gi-pink-bg2:       #3d2438;
+  --gi-pink-bg3:       #4a2c3e;
+  --gi-pink-500:       #d489a8;
+  --gi-pink-400:       #c47899;
+  --gi-gold-warm:      #b89752;
+  --gi-green-warm:     #1a2e1a;
+  --gi-green-success:  #1a3520;
+  --gi-blue-light:     #1a2535;
+  --gi-purple:         #a78bff;
+  --gi-purple-light:   #b89aff;
+}
+
+/* 暗色模式下页面整体背景(App.vue 的 #faf7f5 硬编码) */
+html[data-theme="dark"] body,
+body.dark-mode {
+  background: #1a1a1a;
+  color: #f5f5f5;
+}

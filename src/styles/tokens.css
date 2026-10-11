@@ -1,7 +1,11 @@
 /* ============================================================
- * 喜盟 Design System v2.0
+ * 喜盟 Design System v3.0
  * 520.baby · 全局 design tokens
- * 未央主理 · 2026-06-30
+ * 未央主理 · 2026-06-30 创建 v1
+ * 2026-07-21 v3.0  · 改名 design.css → tokens.css
+ *                · 启动 view 硬编码色 → var(--xi-*) 批量替换
+ *                · 补玫瑰红/暖灰/专色梯度
+ *                · 配套 spec 在 ~/520-baby/specs/00-style-tokens.md
  * ========================================================== */
 
 :root {
@@ -18,6 +22,20 @@
   --xi-gold-100: #fff8e1;       /* 极浅金 · 背景 */
   --xi-jade-500: #4caf50;       /* 翠绿 · 成功 / 已支付 */
 
+  /* ─── 玫瑰红 / 婚嫁红 (v3.0 新补 · 校验商家位标 / 重要 hot 红点) ─── */
+  --xi-rose-700: #c41e3a;       /* 婚嫁正红 · 红色节假日主题 */
+  --xi-rose-600: #c92a42;       /* 主红 · 重要 hot 标识 */
+  --xi-rose-500: #e91e63;       /* Material rose · 婚嫁紫红 */
+  --xi-rose-400: #e85d75;       /* 玫瑰浅 · 商品标题用色 */
+  --xi-rose-300: #e8567f;       /* 设计稿主色 · 历史 alias 兼容 */
+  --xi-rose-200: #f67280;       /* 浅玫瑰 · 装饰 */
+
+  /* ─── 暖灰 / 沐燊 7/7 设计稿底色族 (v3.0 新补) ─── */
+  --xi-warm-50:  #faf7f5;       /* 最浅暖灰 · body 背景 */
+  --xi-warm-100: #f0e8e5;       /* 浅暖灰 · 描边线 */
+  --xi-warm-200: #e8dcd8;       /* 暖灰边 · 装饰边框 */
+  --xi-warm-700: #9b9490;       /* 设计稿 muted 文字 */
+
   /* ─── 中性色梯度 (7 档) ─── */
   --xi-ink-900:  #1a1a1a;       /* 主标题 */
   --xi-ink-700:  #333333;       /* 正文 / 卡片标题 */
@@ -27,7 +45,7 @@
   --xi-ink-200:  #cccccc;       /* 分隔线 */
   --xi-ink-100:  #e5e5e5;       /* 描边 */
   --xi-ink-50:   #f5f5f5;       /* 占位背景 */
-  --xi-bg:       #F7F5F3;       /* 页面底色 · 沐燊 7/7 定调对齐设计稿暖灰 */
+  --xi-bg:       #faf7f5;       /* 页面底色 · 沐燊 7/7 定调 · 暖灰 */
 
   /* ─── 字体阶梯 (11 档) ─── */
   --xi-text-xxs:  10px;         /* 极小 · 沐燊 7/7 加,底部 nav label 等 */
@@ -62,6 +80,10 @@
   --xi-shadow-lg: 0 4px 16px rgba(232, 71, 124, 0.16);
   --xi-shadow-xl: 0 8px 24px rgba(232, 71, 124, 0.20);
   --xi-shadow-press: 0 1px 4px rgba(232, 71, 124, 0.16);
+  /* v3.0 加：基础深色阴影（卡片/弹窗） */
+  --xi-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --xi-shadow-overlay: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --xi-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.20);
 
   /* ─── 间距 ─── */
   --xi-gap-xs: 4px;
@@ -85,8 +107,7 @@
   --xi-safe-top: env(safe-area-inset-top, 0px);
   --xi-safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  /* ─── 设计稿 alias · 未央 7/7 加 ─── */
-  /* 保留设计稿原变量名以方便直接落地,值映射到现有 --xi-* token */
+  /* ─── 设计稿 alias · 兼容现有引用 ─── */
   --primary:        var(--xi-pink-500);       /* 设计稿主粉 */
   --primary-light:  var(--xi-pink-100);       /* 主粉淡背景 */
   --primary-dark:   var(--xi-pink-600);       /* 主粉深色 */
@@ -131,7 +152,7 @@ html, body, #app {
 /* ─── 沐燊 7/7 规范 · 8px 分隔块 ─── */
 .xi-divider {
   height: 8px;
-  background: #f0f0f0;
+  background: var(--xi-ink-100);
   flex-shrink: 0;
 }
 
@@ -145,7 +166,7 @@ html, body, #app {
 .xi-section-header__left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--xi-gap-md);
 }
 .xi-section-header__bar {
   width: 3px;
@@ -156,14 +177,14 @@ html, body, #app {
 .xi-section-header__title {
   font-size: 17px;
   font-weight: 700;
-  color: var(--ink, #2D2926);
+  color: var(--ink, var(--xi-ink-900));
 }
 .xi-section-header__more {
-  font-size: 12px;
-  color: var(--muted, #9B9490);
+  font-size: var(--xi-text-sm);
+  color: var(--muted, var(--xi-warm-700));
   cursor: pointer;
 }
-.xi-section-header__more:active { color: var(--primary, #E8567F); }
+.xi-section-header__more:active { color: var(--primary, var(--xi-pink-500)); }
 
 /* ─── 全局按钮基底样式（覆盖 Vant 默认） ─── */
 .van-button--primary {
@@ -184,7 +205,7 @@ html, body, #app {
 
 /* Vant NavBar 主题色 */
 .van-nav-bar {
-  background: white !important;
+  background: var(--xi-surface) !important;
 }
 .van-nav-bar__title {
   font-weight: 600 !important;
@@ -222,7 +243,7 @@ html, body, #app {
   box-shadow: var(--xi-shadow-press);
 }
 .xi-btn--ghost {
-  background: white;
+  background: var(--xi-surface);
   color: var(--xi-pink-600);
   border: 1px solid var(--xi-pink-100);
   box-shadow: none;
@@ -240,7 +261,7 @@ html, body, #app {
   height: 48px;
   border-radius: var(--xi-radius-lg);
   font-size: 24px;
-  background: linear-gradient(135deg, #fff5f7, #ffeef3);
+  background: linear-gradient(135deg, var(--xi-pink-50), var(--xi-pink-100));
   box-shadow: var(--xi-shadow-sm);
   transition: transform 0.2s ease;
 }
@@ -248,14 +269,14 @@ html, body, #app {
 .xi-icon-badge--sm { width: 36px; height: 36px; font-size: 18px; }
 .xi-icon-badge:active { transform: scale(0.95); }
 .xi-icon-badge--gold {
-  background: linear-gradient(135deg, #fff8e1, #ffe082);
+  background: linear-gradient(135deg, var(--xi-gold-100), var(--xi-gold-400));
 }
 
 /* 卡片 */
 .xi-card {
-  background: white;
+  background: var(--xi-surface);
   border-radius: var(--xi-radius-xl);
-  box-shadow: var(--xi-shadow-sm);
+  box-shadow: var(--xi-shadow-card);
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 .xi-card:hover {
@@ -297,6 +318,7 @@ html, body, #app {
 .xi-text-primary { color: var(--xi-pink-500) !important; }
 .xi-text-strong { color: var(--xi-pink-600) !important; }
 .xi-text-gold { color: var(--xi-gold-500) !important; }
+.xi-text-rose { color: var(--xi-rose-500) !important; }
 .xi-text-success { color: var(--xi-jade-500) !important; }
 .xi-text-secondary { color: var(--xi-ink-500) !important; }
 .xi-text-muted { color: var(--xi-ink-400) !important; }
@@ -365,7 +387,7 @@ html, body, #app {
   box-shadow: var(--xi-shadow-press);
 }
 .xi-horizontal-cards__item--today {
-  background: linear-gradient(135deg, #fff5f7 0%, #fff0f5 100%);
+  background: linear-gradient(135deg, var(--xi-pink-50) 0%, var(--xi-pink-100) 100%);
   border-left-color: var(--primary-dark);
   box-shadow: var(--xi-shadow-md);
 }
@@ -380,11 +402,96 @@ html, body, #app {
   flex: 0 0 140px;
   height: 96px;
   border-radius: var(--xi-radius-lg);
-  background: linear-gradient(90deg, #f5f5f5 25%, #ececec 50%, #f5f5f5 75%);
+  background: linear-gradient(90deg, var(--xi-ink-50) 25%, #ececec 50%, var(--xi-ink-50) 75%);
   background-size: 200% 100%;
   animation: xi-shimmer 1.4s ease-in-out infinite;
 }
 @keyframes xi-shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* ============================================================
+ * 未央 2026-10-12 · P2-4-5 暗色模式
+ * 触发: 1) 系统偏好 @media prefers-color-scheme: dark
+ *       2) 手动 <html data-theme="dark"> 或 <body class="dark-mode">
+ * 实现: 重新映射 --xi-* 系列到暗色等价值
+ * 设计原则: 暖灰基调 → 冷灰 + 浅文字;粉/金/玫瑰保留饱和度
+ * ========================================================== */
+
+/* 系统偏好自动切换 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* 暖灰 → 冷灰 */
+    --xi-warm-50:  #1a1a1a;       /* 主背景:深炭灰 */
+    --xi-warm-100: #2a2a2a;       /* 二级背景:卡片 */
+    --xi-warm-200: #3a3a3a;       /* 描边 */
+    --xi-warm-700: #c8c4c0;       /* 暖灰 muted → 浅灰 */
+
+    /* 中性色梯度反转 */
+    --xi-ink-900:  #f5f5f5;       /* 主标题:浅白 */
+    --xi-ink-700:  #e0e0e0;       /* 正文 */
+    --xi-ink-500:  #b0b0b0;       /* 次要文字 */
+    --xi-ink-400:  #909090;       /* 辅助文字 */
+    --xi-ink-300:  #707070;       /* 弱文字 */
+    --xi-ink-200:  #4a4a4a;       /* 分隔线(暗) */
+    --xi-ink-100:  #3a3a3a;       /* 描边 */
+    --xi-ink-50:   #252525;       /* 占位背景(暗) */
+    --xi-bg:       #1a1a1a;       /* 页面底色 */
+    --xi-bg-pure:  #ffffff;       /* 纯白保留(用于 hover 高亮) */
+
+    /* 主色微调:深色下保持可见度,降饱和避免刺眼 */
+    --xi-pink-500: #ff4d8d;       /* 主粉:稍微提亮 */
+    --xi-pink-600: #e63575;       /* 深粉 */
+    --xi-pink-400: #ff7aa8;       /* 浅粉:hover/次按钮 */
+    --xi-pink-100: #3a2530;       /* 极浅粉 → 暗粉底色 */
+    --xi-pink-50:  #2a1a25;       /* 最浅粉 → 暗底 */
+    --xi-gold-500: #ffc94f;
+    --xi-gold-400: #ffd97a;
+    --xi-gold-100: #3a3520;       /* 暗金底 */
+    --xi-jade-500: #5cb85c;
+    --xi-rose-700: #d54b5d;
+    --xi-rose-600: #d4394f;
+    --xi-rose-500: #ff4778;       /* 主红:稍微提亮 */
+    --xi-rose-400: #ff6a85;
+    --xi-rose-300: #ff5577;
+    --xi-rose-200: #b54054;       /* 暗底:调整 */
+  }
+}
+
+/* 手动切换 <html data-theme="dark"> */
+html[data-theme="dark"],
+body.dark-mode {
+  /* 暖灰 → 冷灰 */
+  --xi-warm-50:  #1a1a1a;
+  --xi-warm-100: #2a2a2a;
+  --xi-warm-200: #3a3a3a;
+  --xi-warm-700: #c8c4c0;
+
+  --xi-ink-900:  #f5f5f5;
+  --xi-ink-700:  #e0e0e0;
+  --xi-ink-500:  #b0b0b0;
+  --xi-ink-400:  #909090;
+  --xi-ink-300:  #707070;
+  --xi-ink-200:  #4a4a4a;
+  --xi-ink-100:  #3a3a3a;
+  --xi-ink-50:   #252525;
+  --xi-bg:       #1a1a1a;
+  --xi-bg-pure:  #ffffff;
+
+  --xi-pink-500: #ff4d8d;
+  --xi-pink-600: #e63575;
+  --xi-pink-400: #ff7aa8;
+  --xi-pink-100: #3a2530;
+  --xi-pink-50:  #2a1a25;
+  --xi-gold-500: #ffc94f;
+  --xi-gold-400: #ffd97a;
+  --xi-gold-100: #3a3520;
+  --xi-jade-500: #5cb85c;
+  --xi-rose-700: #d54b5d;
+  --xi-rose-600: #d4394f;
+  --xi-rose-500: #ff4778;
+  --xi-rose-400: #ff6a85;
+  --xi-rose-300: #ff5577;
+  --xi-rose-200: #b54054;
 }
