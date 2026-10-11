@@ -1,0 +1,983 @@
+.gi-publish-page {
+  min-height: 100vh;
+  background: var(--xi-ink-50);
+  padding-bottom: 80px;
+  font-family: 'Noto Sans SC', -apple-system, sans-serif;
+}
+
+:root {
+  /* P2-4-2: 发布页 view-local 设计令牌(沐燊 2026-10-11) */
+  /* 优先复用 src/styles/tokens.css 里的 --xi-* 变量 */
+  /* 这里只放发布页特有的颜色 */
+  --gi-blue:           #2196F3;   /* AI 按钮/链接(蓝) */
+  --gi-orange:         #FF9800;   /* 价格/警告(橙) */
+  --gi-orange-dark:    #ad6800;   /* 暖橙 · 价格强调 */
+  --gi-pink-xm:        #FF6B9D;   /* 沐燊喜盟主粉 */
+  --gi-green-soft:     #EDF2EB;   /* 草稿背景(浅绿) */
+  --gi-divider:        #e0e0e0;   /* 分割线 */
+  --gi-green-jade:     #5C7A54;   /* 沐燊喜盟辅绿 */
+  --gi-gold-soft:      #fffbe6;   /* 提示背景(浅金) */
+  --gi-line:           #eee;      /* 浅分割线 */
+  --gi-line-strong:    #ddd;      /* 强分割线 */
+  --gi-pink-xlight:    #FFF5F8;   /* 极浅粉 · 装饰背景 */
+  --gi-pink-bg1:       #FFF0F3;   /* 浅粉背景 1 */
+  --gi-pink-bg2:       #FFE8EE;   /* 浅粉背景 2 */
+  --gi-pink-bg3:       #FFE4E9;   /* 浅粉背景 3 */
+  --gi-pink-500:       #FFB3CC;   /* 粉中调 · hover/装饰 */
+  --gi-pink-400:       #FF85B3;   /* 粉调 · 弱装饰 */
+  --gi-gold-warm:      #ffe58f;   /* 暖金 · 提示 */
+  --gi-green-warm:     #f0fdf4;   /* 浅绿暖 · 成功背景 */
+  --gi-green-success:  #dcfce7;   /* 浅绿 · 成功背景 */
+  --gi-blue-light:     #E3F2FD;   /* 浅蓝 · AI 按钮背景 */
+  --gi-purple:         #8B5CF6;   /* 紫 · 装饰渐变 */
+  --gi-purple-light:   #B47AFF;   /* 浅紫 · 装饰渐变 */
+}
+
+
+
+/* 未登录提示条 · 沐燊 2026-09-23 方案 A+C */
+.gi-auth-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, var(--xi-bg-pure)7e6 0%, var(--gi-gold-soft) 100%);
+  border-bottom: 1px solid var(--gi-gold-warm);
+  cursor: pointer;
+  font-size: 13px;
+}
+.gi-auth-bar:active { background: var(--xi-bg-pure)1cc; }
+.gi-auth-icon { font-size: 15px; }
+.gi-auth-text {
+  color: var(--gi-orange-dark);
+  font-weight: 500;
+  flex: 1;
+}
+.gi-auth-action {
+  color: var(--xi-rose-500);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* 顶部导航 */
+
+
+
+
+
+.gi-top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--xi-bg-pure);
+  border-bottom: 0.5px solid var(--gi-line);
+}
+.gi-nav-back {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.gi-nav-back:active { background: var(--xi-ink-50); }
+.gi-nav-back svg { width: 22px; height: 22px; color: var(--xi-ink-700); }
+.gi-nav-title { font-size: 17px; font-weight: 600; color: var(--xi-ink-700); }
+.gi-nav-action { font-size: 14px; color: var(--xi-rose-500); font-weight: 500; cursor: pointer; }
+
+/* 沐燊 7/13 01:51 一次上传按钮 */
+.gi-batch-upload {
+  width: 100%;
+  background: linear-gradient(135deg, var(--gi-pink-bg3), var(--xi-pink-100));
+  border: 1px dashed var(--xi-rose-500);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 16px;
+  color: var(--xi-rose-500);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+}
+.gi-batch-upload:active { background: var(--xi-pink-100); }
+/* 9图分区上传 */
+.gi-upload-area {
+  background: var(--xi-bg-pure);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  margin: 12px;
+}
+.gi-zone { margin-bottom: 16px; }
+.gi-zone:last-child { margin-bottom: 0; }
+.gi-zone-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gi-line);
+}
+.gi-zone-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.gi-zone-dot.z1 { background: var(--xi-rose-500); }
+.gi-zone-dot.z2 { background: var(--gi-blue); }
+.gi-zone-dot.z3 { background: var(--gi-orange); }
+.gi-zone-dot.z4 { background: var(--gi-purple); }  /* 沐燊 7/12 23:50 图10 紫色 */
+/* 沐燊 7/12 23:50 细节模板切换按钮 */
+.gi-template-toggle {
+  background: var(--xi-bg-pure);
+  border: 1px solid var(--xi-rose-500);
+  color: var(--xi-rose-500);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  cursor: pointer;
+  font-family: inherit;
+}
+/* 沐燊 7/13 00:51 图10 独立竖向长条区块（右侧窄竖条 35%，与联盟点评一致） */
+.gi-zone--solo {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--gi-line);
+}
+.gi-zone-solo-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gi-line);
+}
+.gi-zone-solo-label h5 { font-size: 13px; font-weight: 600; color: var(--xi-ink-700); margin: 0; }
+.gi-zone-solo-label p { font-size: 11px; color: var(--xi-ink-300); flex: 1; text-align: right; }
+.gi-solo-row {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+.gi-solo-text {
+  flex: 0 0 65%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+.gi-solo-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xi-ink-700);
+}
+.gi-solo-desc {
+  font-size: 12px;
+  color: var(--xi-ink-400);
+  line-height: 18px;
+}
+.gi-solo-meta {
+  font-size: 11px;
+  color: var(--xi-ink-300);
+  margin-top: 2px;
+}
+.gi-slot-placeholder--solo {
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+.gi-slot-placeholder--solo svg {
+  width: 28px;
+  height: 28px;
+  color: var(--xi-ink-300);
+}
+.gi-zone-label h5 { font-size: 13px; font-weight: 600; color: var(--xi-ink-700); margin: 0; }
+.gi-zone-label p { font-size: 11px; color: var(--xi-ink-300); flex: 1; text-align: right; }
+
+.gi-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+/* 主视觉 3:4 竖图只需要 2 个槽位，2 列布局 */
+.gi-zone-grid--main {
+  grid-template-columns: repeat(2, 1fr);
+}
+/* 多角度 4 个槽位 2×2 */
+.gi-zone-grid--angle {
+  grid-template-columns: repeat(2, 1fr);
+}
+/* 沐燊 7/13 01:05 细节 模板1: 纵向堆叠 3 张 banner，每张 336×72 满宽 */
+.gi-zone-grid--banner {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.gi-slot {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 2px dashed var(--gi-divider);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: var(--xi-ink-50);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+/* 沐燊 7/12 23:50 文档比例：主视觉 3:4 竖图 */
+.gi-slot--main {
+  aspect-ratio: 3/4;
+}
+/* 多角度 1:1 */
+.gi-slot--angle {
+  aspect-ratio: 1;
+}
+/* 沐燊 7/13 01:28 主视觉 1-2 覆盖文字输入 → 7/13 01:42 移到图外 */
+.gi-slot-overlay {
+  display: none;  /* 沐燊 7/13 01:42 不再使用覆盖式编辑 */
+}
+/* 沐燊 7/13 01:42 独立输入区（主视觉） */
+.gi-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 6px;
+  background: var(--xi-bg-pure);
+  border-radius: 6px;
+  border: 1px solid var(--gi-line);
+  grid-column: 1 / -1;  /* 沐燊 7/13 01:42 跨主视觉区两列 */
+}
+.gi-hero-input {
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 3px 4px;
+  background: transparent;
+  color: var(--xi-ink-700);
+  border-bottom: 1px solid transparent;
+}
+.gi-hero-input:focus { border-bottom-color: var(--xi-rose-500); }
+.gi-hero-input--slogan {
+  font-size: 11px;
+  color: var(--xi-ink-400);
+}
+.gi-hero-input::placeholder { color: var(--xi-ink-200); }
+/* 沐燊 7/13 01:42 放大预览按钮 */
+.gi-slot-zoom {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  background: rgba(0,0,0,0.55);
+  color: var(--xi-bg-pure);
+  border: none;
+  border-radius: 50%;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gi-slot-zoom:active { background: rgba(0,0,0,0.8); }
+/* 沐燊 7/13 01:28 多角度 3-6 水印 */
+.gi-slot-watermark {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: rgba(0,0,0,0.55);
+  color: var(--xi-bg-pure);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  z-index: 4;
+  pointer-events: none;
+}
+/* 水印开关 */
+.gi-watermark-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--xi-ink-400);
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+.gi-watermark-toggle input { margin: 0; cursor: pointer; }
+/* 沐燊 7/13 01:28 细节描述 textarea */
+.gi-comment-textarea {
+  width: 100%;
+  border: 1px solid var(--gi-line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--xi-ink-700);
+  font-family: inherit;
+  outline: none;
+  resize: none;
+  line-height: 16px;
+  background: var(--xi-bg-pure);
+}
+.gi-comment-textarea:focus { border-color: var(--xi-rose-500); }
+/* 沐燊 7/13 01:28 联盟点评 textarea */
+.gi-solo-textarea {
+  width: 100%;
+  border: 1px solid var(--gi-line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--xi-ink-700);
+  font-family: inherit;
+  outline: none;
+  resize: none;
+  line-height: 19px;
+  background: var(--xi-bg-pure);
+}
+.gi-solo-textarea:focus { border-color: var(--xi-rose-500); }
+.gi-comment-count { color: var(--xi-ink-300); margin-left: auto; }
+
+/* 沐燊 7/13 01:42 全屏预览 Modal */
+.gi-preview-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.gi-preview-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.15);
+  color: var(--xi-bg-pure);
+  border: none;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 10;
+}
+.gi-preview-close:active { background: rgba(255,255,255,0.3); }
+.gi-preview-counter {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.7);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.gi-preview-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: calc(100vh - 160px);
+  padding: 16px;
+}
+.gi-preview-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.gi-preview-thumbs {
+  height: 72px;
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: rgba(0,0,0,0.5);
+  width: 100%;
+}
+.gi-preview-thumbs::-webkit-scrollbar { display: none; }
+.gi-preview-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+.gi-preview-thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.gi-preview-thumb.active {
+  border-color: var(--xi-rose-500);
+  opacity: 1;
+}
+.gi-preview-hint {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.45);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+/* 细节模板 2 也走 1:1 */
+.gi-slot--detail {
+  aspect-ratio: 1;
+}
+/* 沐燊 7/13 01:12 模板 3 图文左右交替 */
+.gi-detail-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gi-detail-row {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+.gi-detail-row--right {
+  flex-direction: row-reverse;  /* 图8 右图左评论 */
+}
+.gi-detail-row .gi-slot--detail {
+  flex: 0 0 45%;
+  width: 45%;
+  height: 140px;
+}
+.gi-detail-comment {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4px;
+}
+.gi-comment-badge span {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--gi-green-jade);
+  background: var(--gi-green-soft);
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.gi-comment-text {
+  font-size: 13px;
+  color: var(--xi-ink-700);
+  line-height: 19px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gi-comment-meta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 10px;
+  color: var(--xi-ink-300);
+}
+.gi-comment-tag {
+  font-size: 10px;
+  color: var(--gi-green-jade);
+  background: var(--gi-green-soft);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+/* 模板 1 细节横向短 banner */
+.gi-slot--banner {
+  aspect-ratio: auto;
+  height: 72px;
+  border-radius: 0;
+}
+/* 图10 独立竖向长条 */
+.gi-slot--solo {
+  /* 沐燊 7/13 00:51 图10 右侧窄竖条 35%，与联盟点评一致 */
+  flex: 0 0 35%;
+  aspect-ratio: auto;
+  width: 35%;
+  height: 220px;
+  border-radius: 0;
+}
+.gi-slot:active { border-color: var(--xi-rose-500); background: var(--xi-pink-100); }
+.gi-slot.filled { border: 2px solid var(--gi-line); padding: 0; }
+.gi-slot-num {
+  position: absolute;
+  top: 4px; left: 4px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.45);
+  color: var(--xi-bg-pure);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 3;
+}
+.gi-slot-type {
+  position: absolute;
+  bottom: 4px; left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--xi-bg-pure);
+  z-index: 3;
+}
+.gi-slot-type.t-main { background: var(--xi-rose-500); }
+.gi-slot-type.t-angle { background: var(--gi-blue); }
+.gi-slot-type.t-detail { background: var(--gi-orange); }
+.gi-slot-placeholder {
+  display: flex; flex-direction: column; align-items: center;
+}
+.gi-slot-placeholder svg { width: 24px; height: 24px; color: var(--xi-ink-300); }
+.gi-slot-label { font-size: 10px; color: var(--xi-ink-300); }
+.gi-slot-img { width: 100%; height: 100%; object-fit: cover; }
+.gi-slot-remove {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 20px; height: 20px;
+  background: rgba(0,0,0,0.6);
+  color: var(--xi-bg-pure);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 4;
+}
+
+/* section 通用 */
+.gi-section {
+  background: var(--xi-bg-pure);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  margin: 0 12px 12px;
+}
+.gi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--xi-ink-700);
+  margin-bottom: 10px;
+}
+.gi-required { color: var(--xi-rose-500); margin-right: 2px; }
+.gi-count { font-size: 11px; color: var(--xi-ink-300); font-weight: 400; }
+.gi-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  padding: 4px 0;
+}
+.gi-input::placeholder { color: var(--xi-ink-200); }
+.gi-textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  resize: none;
+  line-height: 1.6;
+  font-family: inherit;
+}
+.gi-textarea::placeholder { color: var(--xi-ink-200); }
+.gi-textarea-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gi-line);
+}
+.gi-tool-btn {
+  background: var(--xi-ink-50);
+  border: none;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  color: var(--xi-ink-400);
+  cursor: pointer;
+}
+/* 沐燊 2026-09-23 17:11 · 参考闲鱼发布宝贝体验 · AI 一键写文案(走 Coding Plan 包年 Key) */
+.gi-tool-btn--ai {
+  background: linear-gradient(135deg, var(--gi-pink-400), var(--gi-purple-light));
+  color: var(--xi-bg-pure);
+  font-weight: 600;
+  border: none;
+  padding: 6px 14px;
+  margin-right: 4px;
+}
+.gi-tool-btn--ai:active { opacity: 0.85; }
+
+/* 类目 */
+.gi-category-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.gi-cat-btn {
+  background: var(--xi-ink-50);
+  border: 1px solid transparent;
+  padding: 10px 0;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--xi-ink-600);
+  cursor: pointer;
+  font-family: inherit;
+}
+.gi-cat-btn.active {
+  background: var(--xi-pink-100);
+  border-color: var(--xi-rose-500);
+  color: var(--xi-rose-500);
+  font-weight: 600;
+}
+
+/* 标签 */
+.gi-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.gi-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--xi-pink-100);
+  color: var(--xi-rose-500);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.gi-tag-remove {
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+.gi-tag-input {
+  border: 1px dashed var(--gi-line-strong);
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  outline: none;
+  width: 90px;
+  font-family: inherit;
+}
+.gi-tag-suggest {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.gi-tag-suggest-label {
+  font-size: 11px;
+  color: var(--xi-ink-300);
+}
+.gi-tag-suggest-item {
+  font-size: 11px;
+  color: var(--gi-blue);
+  background: var(--gi-blue-light);
+  padding: 2px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* AI 面板 */
+.gi-ai-panel {
+  background: var(--xi-bg-pure);
+  border-radius: 12px;
+  margin: 0 12px 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+.gi-ai-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, var(--gi-green-warm), var(--gi-green-success));
+  cursor: pointer;
+}
+.gi-ai-status { display: flex; align-items: center; gap: 8px; }
+.gi-ai-pulse {
+  width: 8px; height: 8px;
+  background: var(--xi-jade-500);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.3); }
+}
+.gi-ai-name { font-size: 14px; font-weight: 600; color: var(--xi-jade-700); }
+.gi-ai-toggle { font-size: 12px; color: var(--xi-jade-500); }
+.gi-ai-body { padding: 12px 16px; }
+.gi-ai-chat {
+  max-height: 280px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+.gi-ai-chat::-webkit-scrollbar { display: none; }
+.gi-ai-empty {
+  text-align: center;
+  padding: 24px 0;
+  color: var(--xi-ink-300);
+}
+.gi-ai-empty-icon { font-size: 32px; display: block; margin-bottom: 8px; }
+.gi-ai-empty p { font-size: 13px; margin-bottom: 12px; }
+.gi-ai-quick-btn {
+  background: var(--xi-jade-500);
+  color: var(--xi-bg-pure);
+  border: none;
+  padding: 8px 20px;
+  border-radius: 16px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.gi-ai-msg {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+.gi-ai-msg.user { flex-direction: row-reverse; }
+.gi-ai-avatar { font-size: 18px; flex-shrink: 0; }
+.gi-ai-bubble {
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--xi-ink-50);
+  color: var(--xi-ink-700);
+}
+.gi-ai-msg.user .gi-ai-bubble {
+  background: var(--xi-pink-100);
+  color: var(--xi-rose-500);
+}
+.gi-ai-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid var(--gi-line);
+  padding-top: 8px;
+}
+.gi-ai-voice-btn {
+  background: var(--xi-ink-50);
+  border: none;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+}
+.gi-ai-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: var(--xi-ink-50);
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-family: inherit;
+}
+.gi-ai-send-btn {
+  background: var(--xi-jade-500);
+  color: var(--xi-bg-pure);
+  border: none;
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* 同步 toggle */
+.gi-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gi-toggle-label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.gi-toggle-icon { font-size: 24px; }
+.gi-toggle-title { font-size: 14px; font-weight: 600; color: var(--xi-ink-700); }
+.gi-toggle-sub { font-size: 11px; color: var(--xi-ink-300); }
+
+/* 底部发布栏 */
+.gi-bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  max-width: 414px;
+  margin: 0 auto;
+  height: 56px;
+  background: var(--xi-bg-pure);
+  border-top: 1px solid var(--gi-line);
+  display: flex;
+  padding: 8px 12px;
+  gap: 8px;
+  z-index: 100;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.gi-pricing-suggest {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, var(--gi-pink-xlight), var(--gi-pink-bg2));
+  border: 1px dashed var(--gi-pink-500);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gi-pricing-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.gi-pricing-icon { font-size: 14px; }
+.gi-pricing-label { color: var(--xi-ink-500); font-weight: 500; }
+.gi-pricing-range { color: var(--xi-rose-500); font-weight: 700; font-size: 13px; }
+.gi-pricing-basis { color: var(--xi-ink-300); font-size: 11px; }
+.gi-pricing-adopt {
+  background: linear-gradient(135deg, var(--gi-pink-xm), var(--xi-rose-500));
+  color: var(--xi-bg-pure);
+  border: none;
+  border-radius: 16px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.gi-pricing-adopt:active { transform: scale(0.97); }
+.gi-pricing-loading {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--xi-ink-300);
+  padding: 4px 0;
+}
+.gi-bar-btn {
+  border: none;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.gi-bar-draft {
+  flex: 0 0 70px;
+  background: var(--xi-ink-50);
+  color: var(--xi-ink-400);
+}
+.gi-bar-preview {
+  flex: 0 0 70px;
+  background: var(--xi-pink-100);
+  color: var(--xi-rose-500);
+}
+.gi-bar-publish {
+  flex: 1;
+  background: linear-gradient(135deg, var(--gi-pink-xm), var(--xi-rose-500));
+  color: var(--xi-bg-pure);
+}
+
+/* 发布成功动画 */
+.gi-success-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.gi-success-card {
+  background: var(--xi-bg-pure);
+  border-radius: 16px;
+  padding: 32px 48px;
+  text-align: center;
+  animation: zcSuccessPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes zcSuccessPop {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.gi-success-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--xi-jade-500);
+  border-radius: 50%;
+  color: var(--xi-bg-pure);
+  font-size: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+.gi-success-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--xi-ink-700);
+  margin-bottom: 4px;
+}
+.gi-success-sub {
+  font-size: 13px;
+  color: var(--xi-rose-500);
+}
+.gi-fade-enter-active, .gi-fade-leave-active {
+  transition: opacity 0.3s;
+}
+.gi-fade-enter-from, .gi-fade-leave-to {
+  opacity: 0;
+}
+
+/* 内容类型选择器(未央 2026-10-03 · 闲鱼模式) */
+.gi-type-row {
+  display: flex; gap: 10px;
+}
+.gi-type-btn {
+  flex: 1; padding: 12px;
+  border: 2px solid var(--gi-divider); border-radius: 10px;
+  background: var(--xi-bg-pure); color: var(--xi-ink-500);
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  text-align: center;
+}
+.gi-type-btn.active {
+  border-color: var(--xi-rose-700); color: var(--xi-rose-700);
+  background: var(--gi-pink-bg1);
+}
+.gi-type-btn:active { transform: scale(0.97); }
+
+
+/* AI 按钮禁用状态(未央 2026-10-03) */
+.gi-nav-action--ai.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
