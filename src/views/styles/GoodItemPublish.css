@@ -1125,3 +1125,51 @@ body.dark-mode {
   background: #1a1a1a;
   color: #f5f5f5;
 }
+
+/* ============================================================
+ * P2-4-A · 参照 ProductDetail.vue 结构(沐燊 21:58 拍板)
+ * page-wrapper 根 + scroll-body 内滚 + error 兜底样式
+ * ========================================================== */
+
+/* page-wrapper 根:viewport-flex 容器(仿 ProductDetail) */
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  background: #f5f5f5;
+  font-family: 'Noto Sans SC', -apple-system, sans-serif;
+}
+
+/* scroll-body 内滚容器(参照 ProductDetail) */
+.page-wrapper > .scroll-body {
+  flex: 1;
+  padding-bottom: 80px;        /* 留出底部发布栏空间 */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 错误兜底 UI(子组件 throw 时显示) */
+.gi-page-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 40px 24px;
+  text-align: center;
+}
+.gi-page-error-icon { font-size: 64px; margin-bottom: 16px; }
+.gi-page-error-title { font-size: 18px; font-weight: 600; color: #333; margin-bottom: 8px; }
+.gi-page-error-msg { font-size: 14px; color: #777; margin-bottom: 24px; max-width: 320px; word-break: break-all; }
+.gi-page-error-btn {
+  background: var(--xi-rose-500);
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  padding: 10px 32px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}

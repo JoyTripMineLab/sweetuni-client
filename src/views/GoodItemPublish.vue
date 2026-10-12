@@ -1,7 +1,18 @@
 <!-- 好物发布页（沐燊 7/12 20:20 设计稿 v1） -->
 <!-- 普通用户模式完整链路：9图分区上传 + 标题 + 内容 + AI助手 + 类目 + 标签 + 同步 + 发布 -->
 <template>
-  <div class="gi-publish-page">
+  <!-- P2-4-A (沐燊 21:58 拍板) · 参照 ProductDetail.vue 结构:
+       page-wrapper 根 + scroll-body 内滚 + errorCaptured 错误兜底 -->
+  <div class="page-wrapper">
+    <!-- 错误兜底:子组件 throw 时显示 fallback UI,不白屏 -->
+    <div v-if="pageError" class="gi-page-error">
+      <div class="gi-page-error-icon">⚠️</div>
+      <div class="gi-page-error-title">{{ pageErrorTitle }}</div>
+      <div class="gi-page-error-msg">{{ pageError }}</div>
+      <button class="gi-page-error-btn" @click="reloadPage">重新加载</button>
+    </div>
+    <!-- 正常页面主体(滚动容器,仿 ProductDetail scroll-body) -->
+    <div v-else class="scroll-body">
     <!-- 未登录提示条 · 沐燊 2026-09-23 方案 A+C -->
     <div v-if="!isLoggedIn" class="gi-auth-bar" @click="goLogin">
       <span class="gi-auth-icon">🔒</span>
@@ -156,7 +167,8 @@
         <div class="gi-preview-hint">点击左侧 ‹ 右侧 › · 点空白关闭</div>
       </div>
     </transition>
-  </div>
+    </div><!-- /scroll-body -->
+  </div><!-- /page-wrapper -->
 </template>
 
 <script setup>
@@ -944,6 +956,22 @@ async function onPublish() {
     showToast((err && err.message) || '发布失败')
   }
 }
+// P2-4-A · 错误兜底 state(errorCaptured 触发)
+const pageError = ref('')
+const pageErrorTitle = ref('页面加载出错')
+function reloadPage() {
+  window.location.reload()
+}
+
+// P2-4-A · 错误兜底 hook(参照 Vue 3 官方 errorCaptured API)
+// 子组件 throw 时捕获,显示 fallback UI 而不是白屏
+import { onErrorCaptured } from 'vue'
+onErrorCaptured((err, instance, info) => {
+  console.error('[PublishPage errorCaptured]', err, instance, info)
+  pageError.value = (err && err.message) || '未知错误'
+  return false  // 不向上冒泡
+})
+
 // 沐燊 2026-09-23 改造:restore 改为草稿 ID（/good-item-publish?restore=<draftId>）
 onMounted(() => {
   // 同步登录态(从登录页返回时)
