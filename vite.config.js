@@ -15,18 +15,17 @@ export default defineConfig({
     // 会把无返回值的 onMounted 判定为无副作用代码 tree-shake 掉,导致白屏
     // 兜底:minify: false 关闭压缩,保留所有代码
     // (当前 ESM 依赖树 vue-router@5 vs vue@3.4.38 有 peer 冲突,用 --legacy-peer-deps 绕过)
-    minify: 'terser',
-    terserOptions: {
-      // 保留 Vue3 生命周期方法名(防 terser 改 onMounted → a)
-      keep_classnames: true,
-      keep_fnames: true,
-      // 兼容 ES5(防某些 edge case)
-      // safari10: true,
-      compress: {
-        // 不删无返回值的函数调用(防误删 onMounted 等生命周期)
-        pure_funcs: ['console.log', 'console.warn', 'console.info']
-      }
-    }
+    minify: false,    // 沐燊 09:03 反馈:terser 仍删 onMounted,改回 minify: false 兜底
+    // 未央 2026-10-12 · minify 修复 P2-4(沐燊 03:47 拍板):
+    // 切换 esbuild → terser,因为 esbuild 不识别 Vue3 setup 生命周期语义,
+    // 会把无返回值的 onMounted 判定为无副作用代码 tree-shake 掉,导致白屏
+    // 兜底:minify: false 关闭压缩,保留所有代码
+    // (当前 ESM 依赖树 vue-router@5 vs vue@3.4.38 有 peer 冲突,用 --legacy-peer-deps 绕过)
+    // terserOptions: {
+    //   keep_classnames: true,
+    //   keep_fnames: true,
+    //   compress: { pure_funcs: ['console.log', 'console.warn', 'console.info'] }
+    // }
   },
   base: '/',
   resolve: {
