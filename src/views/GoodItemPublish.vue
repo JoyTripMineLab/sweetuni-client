@@ -62,6 +62,54 @@
       />
       </div><!-- 关闭 line 28 gi-upload-area -->
 
+      <!-- P2-4 修复 · 图10 独立竖向长条区块(沐燊 7/13 00:51)
+           右侧窄竖条 35% + 联盟点评 textarea + 第 10 张图 -->
+      <div class="gi-zone gi-zone--solo">
+        <div class="gi-zone-solo-label">
+          <span class="gi-zone-dot z4"></span>
+          <h5>商家点评配图</h5>
+          <p>竖向长条 · 不裁切</p>
+        </div>
+        <div class="gi-solo-row">
+          <div class="gi-solo-text">
+            <div class="gi-solo-title">图10 · 联盟点评配图</div>
+            <textarea
+              v-model="reviewText"
+              class="gi-solo-textarea"
+              placeholder="填写联盟点评内容…如：花香控小圆推荐，前调清新、后调留香持久。"
+              maxlength="200"
+              rows="4"
+            ></textarea>
+            <div class="gi-solo-meta">
+              <span>{{ reviewText.length }}/200</span>
+              <span> · 推荐 150×544px</span>
+            </div>
+          </div>
+          <div class="gi-slot gi-slot--solo" :class="{ filled: !!images[9] }" @click="onSlotClick(9)">
+            <span class="gi-slot-num">10</span>
+            <span class="gi-slot-type t-solo">点评</span>
+            <DraggableImage
+              v-if="images[9]"
+              :src="images[9]"
+              container-height="220px"
+              :initial-x="offsets[9]?.x || 0"
+              :initial-y="offsets[9]?.y || 0"
+              :draggable="true"
+              @update="onOffsetUpdate(9, $event)"
+            />
+            <div v-else class="gi-slot-placeholder gi-slot-placeholder--solo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="0"/>
+                <line x1="12" y1="9" x2="12" y2="15"/>
+                <line x1="9" y1="12" x2="15" y2="12"/>
+              </svg>
+              <span class="gi-slot-label">点上传</span>
+            </div>
+            <span v-if="images[9]" class="gi-slot-remove" @click.stop="onRemoveImage(9)">×</span>
+          </div>
+        </div>
+      </div>
+
     <!-- 同步选项 -->
     <div class="gi-section gi-toggle-row">
       <div class="gi-toggle-label">
