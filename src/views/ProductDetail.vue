@@ -17,11 +17,13 @@
         <!-- Hero 轮播区 -->
         <div class="hero-carousel" :style="heroBgStyle">
           <div class="hero-nav">
-            <button class="nav-btn" @click="goBack">
+            <button class="nav-btn" @click="isPreview ? goBackToEdit() : goBack()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
             <div style="flex:1"></div>
-            <button class="nav-btn" :class="{ 'fav-active': navFav }" @click="toggleNavFav">
+            <!-- 未央 2026-10-08 · P1-2: preview 模式显示"预览中"标签,隐藏收藏按钮 -->
+            <span v-if="isPreview" class="nav-preview-tag">🔍 预览中</span>
+            <button v-if="!isPreview" class="nav-btn" :class="{ 'fav-active': navFav }" @click="toggleNavFav">
               <svg viewBox="0 0 24 24" :fill="navFav ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             </button>
           </div>
@@ -284,24 +286,29 @@
       </section>
     </div>
 
-    <!-- ===== 底部操作栏 ===== -->
+    <!-- ===== 底部操作栏(未央 2026-10-08 · P1-2: preview 模式显示"返回编辑",隐藏交互按钮) ===== -->
     <div class="bottom-bar">
-      <div class="btm-icon-btn" :class="{ faved: btmFav }" @click="toggleBtmFav">
-        <svg viewBox="0 0 24 24" :fill="btmFav ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        <span>收藏</span>
-      </div>
-      <div class="btm-icon-btn" @click="showToast('客服')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>客服</span>
-      </div>
-      <button class="btm-btn btn-fav" @click="showToast('已加入收藏')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        加入收藏
-      </button>
-      <button class="btm-btn btn-push" @click="showToast('已推送需求')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        推送需求
-      </button>
+      <template v-if="!isPreview">
+        <div class="btm-icon-btn" :class="{ faved: btmFav }" @click="toggleBtmFav">
+          <svg viewBox="0 0 24 24" :fill="btmFav ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>收藏</span>
+        </div>
+        <div class="btm-icon-btn" @click="showToast('客服')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>客服</span>
+        </div>
+        <button class="btm-btn btn-fav" @click="showToast('已加入收藏')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          加入收藏
+        </button>
+        <button class="btm-btn btn-push" @click="showToast('已推送需求')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          推送需求
+        </button>
+      </template>
+      <template v-else>
+        <button class="btm-btn btn-back-edit" @click="goBackToEdit()">← 返回编辑</button>
+      </template>
     </div>
 
     <!-- ===== 回顶按钮 ===== -->
@@ -338,6 +345,72 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+
+// P2-4X Phase 2 · 未央 2026-10-13
+// 真实数据接入:用 /api/good-items/:id/full 端点
+// MOCK 兜底:API 失败或字段缺失时用 MOCK_PRODUCT 补
+const goodItemsApi = {
+  fullDetail: async (id) => {
+    const r = await fetch(`/api/good-items/${id}/full`)
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    const j = await r.json()
+    if (j.code !== 0) throw new Error(j.message || 'API error')
+    return j.data
+  }
+}
+
+// 把后端返回的 good_items 数据映射到 ProductDetail 的 data 期望字段
+function mapToProductDetail(api) {
+  if (!api) return null
+  return {
+    // 基础
+    title: api.title || MOCK_PRODUCT.title,
+    titleEn: api.title_en || MOCK_PRODUCT.titleEn,  // 没有, 用 MOCK 默认
+    shop: api.shop || api.nickname || MOCK_PRODUCT.shop,
+    // 价格(swagger 香水时代用区间)
+    priceLow: api.price_low || api.price || 0,
+    priceHigh: api.price_high || api.price || api.price_low || 0,
+    // 标签
+    tags: Array.isArray(api.tags) && api.tags.length
+      ? api.tags.map(t => ({ label: typeof t === 'string' ? t : (t.label || '') }))
+      : MOCK_PRODUCT.tags,
+    // 品牌信息(swagger 香水时代)
+    brand: api.brand || MOCK_PRODUCT.brand,
+    designer: api.designer || MOCK_PRODUCT.designer,
+    tone: api.tone || MOCK_PRODUCT.tone,
+    blessCount: api.bless_count || MOCK_PRODUCT.blessCount,
+    // 规格 / 评论 / FAQ(关联表,没有就用 MOCK 默认)
+    specs: Array.isArray(api.specs) && api.specs.length
+      ? api.specs : MOCK_PRODUCT.specs,
+    reviews: Array.isArray(api.reviews) && api.reviews.length
+      ? api.reviews : MOCK_PRODUCT.reviews,
+    faqs: Array.isArray(api.faqs) && api.faqs.length
+      ? api.faqs : MOCK_PRODUCT.faqs,
+    detailBanners: Array.isArray(api.detail_banners) && api.detail_banners.length
+      ? api.detail_banners : MOCK_PRODUCT.detailBanners,
+    youMayLike: Array.isArray(api.youMayLike) && api.youMayLike.length
+      ? api.youMayLike : MOCK_PRODUCT.youMayLike,
+    // 图片(从 images 数组 + cover_image_url 拼)
+    photos: (api.images || []).filter(Boolean).map((img, i) => ({
+      label: `图 ${i + 1}`,
+      bg: `url(${img}) center/cover no-repeat`,
+      url: img
+    })),
+    // 联盟点评(已有 review_text 字段)
+    featuredReview: api.review_text
+      ? { author: api.nickname || '花友', text: api.review_text }
+      : MOCK_PRODUCT.featuredReview,
+    // 保留原 content 用于详情展示
+    content: api.content,
+    // 保留 ID 用于调试
+    _id: api.id
+  }
+}
+
+const props = defineProps({
+  previewMode: { type: Boolean, default: false }  // 未央 2026-10-08 · P1-2 预览模式
+})
+const isPreview = computed(() => !!props.previewMode)
 
 const router = useRouter()
 const route = useRoute()
@@ -467,7 +540,10 @@ const MOCK_MERCHANT_BY_NAME = {
   }
 }
 
+// P2-4X · 初始用 MOCK,loadData 拉真实数据后覆盖
 const data = ref(MOCK_PRODUCT)
+const dataLoading = ref(false)
+const dataIsReal = ref(false)  // 标识当前 data 是否来自 API(否则是 MOCK)
 const heroEmoji = ref('🍃')
 
 // ========== 状态 ==========
@@ -506,7 +582,37 @@ function adjustColor(gradient) {
 }
 
 // ========== 加载数据 ==========
-const loadData = () => {
+const loadData = async () => {
+  // P2-4X · preview 模式优先(从 sessionStorage 读草稿,不变)
+  if (isPreview.value) {
+    try {
+      const stored = sessionStorage.getItem('good-item-preview-draft')
+      if (stored) {
+        const draft = JSON.parse(stored)
+        data.value = {
+          ...MOCK_PRODUCT,
+          title: draft.title || '未命名好物',
+          subtitle: draft.category || '',
+          priceLow: draft.price || 0,
+          priceHigh: draft.price || 0,
+          tags: (draft.tags || []).map(t => ({ label: t })),
+          photos: (draft.images || []).filter(Boolean).map((img, i) => ({
+            label: `图 ${i + 1}`,
+            bg: `url(${img}) center/cover no-repeat`,
+            url: img
+          }))
+        }
+        heroEmoji.value = '🍃'
+        console.log('[preview] 从 sessionStorage 加载 mock data:', draft.title)
+        return
+      }
+    } catch (e) {
+      console.warn('[preview] sessionStorage 读取失败:', e)
+    }
+    data.value = MOCK_PRODUCT
+    heroEmoji.value = '🍃'
+    return
+  }
   if (mode.value === 'product') {
     data.value = MOCK_PRODUCT
     heroEmoji.value = '🍃'
@@ -560,6 +666,12 @@ const showToast = (msg) => {
 }
 
 const goBack = () => router.back()
+
+// 未央 2026-10-08 · P1-2: preview 模式下返回发布编辑页
+function goBackToEdit() {
+  sessionStorage.removeItem('good-item-preview-draft')  // 清掉预览临时数据
+  router.push('/good-item-publish')
+}
 
 const persistFav = (val) => {
   try {
@@ -617,10 +729,35 @@ watch(() => route.path, () => {
   const key = route.path
   navFav.value = !!all[key]
   btmFav.value = !!all[key]
-}, { immediate: true })
+}, { immediate: true })// P2-4X · 真实数据获取(非 preview 模式)
+async function loadRealData() {
+  if (isPreview.value) return  // preview 走 sessionStorage
+  const id = route.params.id
+  if (!id) return
+  dataLoading.value = true
+  try {
+    const apiData = await goodItemsApi.fullDetail(id)
+    if (apiData) {
+      const mapped = mapToProductDetail(apiData)
+      if (mapped) {
+        data.value = mapped
+        dataIsReal.value = true
+        console.log('[ProductDetail] 真实数据已加载,id=' + id)
+      }
+    }
+  } catch (e) {
+    console.warn('[ProductDetail] API 失败,用 MOCK 兜底:', e.message)
+    dataIsReal.value = false
+  } finally {
+    dataLoading.value = false
+  }
+}
 
-onMounted(() => {
-  loadData()
+
+
+onMounted(async () => {
+  loadData()        // preview 模式 + 收藏 / 滚动 / faq 状态
+  await loadRealData()  // 真实数据(M3)
 })
 
 onUnmounted(() => clearTimeout(toastTimer))
@@ -633,6 +770,8 @@ onUnmounted(() => clearTimeout(toastTimer))
   flex-direction: column;
   height: 100vh;
   position: relative;
+  /* 沐燊 7/12 23:09：联盟点评右侧允许轻微溢出，容器横向隐藏滚动条 */
+  overflow-x: hidden;
 
   --grad-top: #E4EEE0;
   --grad-mid: #C2DABC;
@@ -843,9 +982,17 @@ onUnmounted(() => clearTimeout(toastTimer))
 .hero-dots span.active { background: #fff; width: 18px; border-radius: 3px; }
 
 /* ===== Mask Area ===== */
+/* 沐燊 7/12 22:39 设计稿 v2 改动一：显式 overflow: visible */
 .mask-area {
   background: linear-gradient(180deg, var(--grad-mid) 0%, var(--grad-low) 60%, var(--bg-white) 100%);
   padding: 0 12px;
+  overflow: visible;
+}
+/* 沐燊 7/12 22:39 设计稿 v2 改动一：白卡向下溢出 110px，消除硬切割 */
+.mask-area .wcard {
+  position: relative;
+  z-index: 5;
+  margin-bottom: -110px;
 }
 .mask-area .wcard:first-child { margin-top: 0; }
 
@@ -969,9 +1116,10 @@ onUnmounted(() => clearTimeout(toastTimer))
 }
 
 /* ===== Hero Full Photo ===== */
+/* 沐燊 7/12 22:39 设计稿 v2 改动二：同步向下拉伸 75px，白卡净增量 = 大图增量 */
 .hero-full-photo {
   width: 100%;
-  height: 68vh;
+  height: calc(68vh + 75px);
   background: linear-gradient(135deg, #D8E4D4, #C0D4B8);
   overflow: hidden;
   position: relative;
@@ -991,11 +1139,19 @@ onUnmounted(() => clearTimeout(toastTimer))
 .hero-full-photo .photo-placeholder span { color: rgba(255,255,255,0.45); font-size: 12px; }
 
 /* ===== Photo Grid 4 (商品 mode) ===== */
+/* 沐燊 7/12 22:48 商品实拍四宫格调整：
+   - 去圆角（border-radius: 0）
+   - 缩小格子间距（gap: 8 → 4）
+   - 收窄左右外边距（负 margin 突破 .wcard 的 16px padding）
+   上下 margin 保持原样 */
 .photo-grid-4 {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 12px;
+  margin-left: -16px;
+  margin-right: -16px;
+  width: calc(100% + 32px);
 }
 .photo-grid-item {
-  aspect-ratio: 1; border-radius: 10px; overflow: hidden;
+  aspect-ratio: 1; border-radius: 0; overflow: hidden;
   background: linear-gradient(135deg, #EAE6E0, #DDD8D2);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; transition: transform 0.15s;
@@ -1070,11 +1226,16 @@ onUnmounted(() => clearTimeout(toastTimer))
 .detail-banner:nth-child(3) { background: linear-gradient(90deg, #ECE4E8, #E2DADFE, #ECE4E8); }
 
 /* ===== Review Featured Card ===== */
+/* 沐燊 7/12 23:09 联盟点评调整：
+   - 左侧保留圆角、右侧去圆角（border-radius: 16px 0 0 16px）
+   - 右侧外边距压缩，允许区块右侧轻微溢出屏幕（margin-right: -16px）
+   - 上层容器 .page-wrapper 提供 overflow-x: hidden 防止横向滚动条
+   - 商家端拖拽自定义区 → 静态锁定，浏览端不可拖（已通过 .rf-right overflow: hidden 保证） */
 .review-featured-card {
-  width: calc(100% - 24px);
-  margin: 10px auto 0;
+  width: calc(100% - 12px + 16px);
+  margin: 10px 0 0 12px;
   background: var(--card);
-  border-radius: var(--card-r);
+  border-radius: 16px 0 0 16px;
   box-shadow: var(--card-shadow);
   height: 68vh;
   display: flex; overflow: hidden; padding: 0;
@@ -1206,6 +1367,31 @@ onUnmounted(() => clearTimeout(toastTimer))
   display: flex; align-items: center;
   padding: 0 8px; padding-bottom: var(--safe-bottom);
   z-index: 100;
+}
+.nav-preview-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: rgba(255,255,255,0.9);
+  color: #FF6B9D;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+}
+.btm-btn.btn-back-edit {
+  flex: 1;
+  background: linear-gradient(135deg, #FF6B9D, #E91E63);
+  color: #fff;
+  border: none;
+  border-radius: 22px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0 16px;
+  font-family: inherit;
 }
 .btm-icon-btn {
   width: 50px; height: 37px;
