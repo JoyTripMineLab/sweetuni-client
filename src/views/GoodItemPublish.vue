@@ -177,7 +177,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { showToast, closeToast, showLoadingToast, showConfirmDialog } from 'vant'
 import { safeBack, safeJsonSet, safeJsonParse } from '../utils/safeStorage'
 import { processImageFile, pickFiles, pickMultipleFilesCompat, summarizeImages, cropToAspect, getSlotAspect } from '../utils/imageUploader'
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'  // 未央 2026-10-13 · 修复 Kimi K3 时代遗留:onUnmounted 未 import
 import DraggableImage from '../components/DraggableImage.vue'  // 沐燊 7/12 23:50 拖拽图片
 import { goodItemsApi, publishApi, pricingApi } from '../api'  // 未央 2026-10-08 · P1-3 AI 智能定价
 import TagInput from '../components/PublishSubs/TagInput.vue'  // 未央 2026-10-12 · P2-4-3a: 标签输入子组件
@@ -957,6 +957,7 @@ async function onPublish() {
   }
 }
 // P2-4-A · 错误兜底 state(errorCaptured 触发)
+import { onErrorCaptured } from 'vue'
 const pageError = ref('')
 const pageErrorTitle = ref('页面加载出错')
 function reloadPage() {
@@ -965,7 +966,6 @@ function reloadPage() {
 
 // P2-4-A · 错误兜底 hook(参照 Vue 3 官方 errorCaptured API)
 // 子组件 throw 时捕获,显示 fallback UI 而不是白屏
-import { onErrorCaptured } from 'vue'
 onErrorCaptured((err, instance, info) => {
   console.error('[PublishPage errorCaptured]', err, instance, info)
   pageError.value = (err && err.message) || '未知错误'
