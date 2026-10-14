@@ -1173,3 +1173,23 @@ body.dark-mode {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ============================================================
+ * P2-4X Phase 3 · 香水时代品牌信息 UI
+ * ========================================================== */
+
+.gi-brand-info-section { padding: 12px 0; }
+.gi-brand-info-header {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; padding: 4px 0; user-select: none;
+}
+.gi-brand-info-hint { color: var(--xi-ink-300); font-size: 12px; font-weight: normal; margin-left: 8px; }
+.gi-toggle-arrow { color: var(--xi-ink-400); font-size: 12px; }
+.gi-brand-info-body { padding-top: 12px; }
+.gi-brand-info-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.gi-sub-label { flex: 0 0 60px; font-size: 13px; color: var(--xi-ink-500); }
+.gi-brand-info-tip {
+  font-size: 11px; color: var(--xi-ink-300); margin-top: 4px;
+  padding: 8px; background: var(--xi-bg-soft, #FFF8F5); border-radius: 6px;
+  line-height: 16px;
+}

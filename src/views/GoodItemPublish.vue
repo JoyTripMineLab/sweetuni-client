@@ -110,6 +110,32 @@
         </div>
       </div>
 
+    <!-- P2-4X Phase 3 · 沐燊 22:35 拍板 · 香水时代品牌信息(可折叠) -->
+    <div class="gi-section gi-brand-info-section">
+      <div class="gi-brand-info-header" @click="showBrandInfo = !showBrandInfo">
+        <label class="gi-label">品牌信息 <span class="gi-brand-info-hint">· 沐燊香水时代 design · 可选</span></label>
+        <span class="gi-toggle-arrow">{{ showBrandInfo ? '▲' : '▼' }}</span>
+      </div>
+      <div v-if="showBrandInfo" class="gi-brand-info-body">
+        <div class="gi-brand-info-row">
+          <label class="gi-sub-label">品牌</label>
+          <input v-model="form.brand" class="gi-input"
+            placeholder="如:甜蜜联盟 / 资生堂" maxlength="100" />
+        </div>
+        <div class="gi-brand-info-row">
+          <label class="gi-sub-label">设计师</label>
+          <input v-model="form.designer" class="gi-input"
+            placeholder="如:Caroline Sabas / 沐燊原创" maxlength="100" />
+        </div>
+        <div class="gi-brand-info-row">
+          <label class="gi-sub-label">调性</label>
+          <input v-model="form.tone" class="gi-input"
+            placeholder="如:芳香柑橘调 · 中性香 / 温柔浪漫" maxlength="100" />
+        </div>
+        <p class="gi-brand-info-tip">这三个字段会显示在「商品详情页」的香水时代 design 区块(品牌/设计师/调性)。填了之后访问 /product/:id 就能看到。</p>
+      </div>
+    </div>
+
     <!-- 同步选项 -->
     <div class="gi-section gi-toggle-row">
       <div class="gi-toggle-label">
@@ -307,6 +333,7 @@ const categories = [
 ]
 
 // 表单
+// P2-4X Phase 3 · 未央 2026-10-14 · 加 3 字段(基础版 · 沐燊香水时代 brand info)
 const form = reactive({
   publishType: 'ugc',        // 'product' | 'ugc' · 内容类型(沐燊 10:56 拍板)
   title: '',
@@ -320,6 +347,10 @@ const form = reactive({
   package_includes: '',
   contact: '',
   syncToFeed: true,           // 商品是否同步到好物社区
+  // 香水时代品牌信息(沐燊 P2-4X 22:35 拍板)
+  brand: '',                  // 品牌名,如 '甜蜜联盟' / '资生堂'
+  designer: '',               // 设计师,如 'Caroline Sabas'
+  tone: '',                   // 调性,如 '芳香柑橘调 · 中性香'
 })
 
 // 沐燊 7/13 01:28 4 类图片关联文本编辑状态
@@ -331,6 +362,8 @@ const heroTexts = reactive({ 0: { title: '', slogan: '' }, 1: { title: '', sloga
 const reviewText = ref('')           // 图10 联盟点评
 const detailTexts = reactive({ 6: '', 7: '', 8: '' })  // 图7-9 细节描述
 const watermarkEnabled = ref(true)   // 多角度实拍水印开关
+// P2-4X Phase 3 · 香水时代品牌信息折叠开关(默认展开,有数据时显示)
+const showBrandInfo = ref(true)
 
 // 标签输入
 // 未央 2026-10-03 · 沐燊拍板: 发布页标签建议对齐甜蜜集市 12 种风格(展示维度,不做强制绑定)
@@ -780,7 +813,11 @@ async function onSaveDraft() {
       heroTexts: JSON.parse(JSON.stringify(heroTexts)),
       reviewText: reviewText.value,
       detailTexts: JSON.parse(JSON.stringify(detailTexts)),
-      watermarkEnabled: watermarkEnabled.value
+      watermarkEnabled: watermarkEnabled.value,
+      // P2-4X Phase 3 · 香水时代品牌信息
+      brand: form.brand || '',
+      designer: form.designer || '',
+      tone: form.tone || ''
     }
     const res = await goodItemsApi.saveDraft(payload)
     if (res && res.data && res.data.id) currentDraftId = res.data.id
@@ -811,7 +848,11 @@ async function autoSaveToBackend() {
       heroTexts: JSON.parse(JSON.stringify(heroTexts)),
       reviewText: reviewText.value,
       detailTexts: JSON.parse(JSON.stringify(detailTexts)),
-      watermarkEnabled: watermarkEnabled.value
+      watermarkEnabled: watermarkEnabled.value,
+      // P2-4X Phase 3 · 香水时代品牌信息
+      brand: form.brand || '',
+      designer: form.designer || '',
+      tone: form.tone || ''
     }
     const res = await goodItemsApi.saveDraft(payload)
     if (res && res.data && res.data.id) {
@@ -919,6 +960,10 @@ async function restoreDraft() {
       })
     }
     if (data.watermarkEnabled !== undefined) watermarkEnabled.value = data.watermarkEnabled
+    // P2-4X Phase 3 · 香水时代品牌信息还原
+    if (data.brand !== undefined) form.brand = data.brand || ''
+    if (data.designer !== undefined) form.designer = data.designer || ''
+    if (data.tone !== undefined) form.tone = data.tone || ''
     currentDraftId = data.id
     showToast('草稿已恢复')
   } catch (e) {
@@ -993,6 +1038,10 @@ async function onPublish() {
       sync_to_feed: isProduct ? form.syncToFeed : undefined,
       // UGC 专属
       review_text: reviewText.value || undefined,
+      // P2-4X Phase 3 · 香水时代品牌信息(沐燊 22:35 拍板)
+      brand: form.brand || undefined,
+      designer: form.designer || undefined,
+      tone: form.tone || undefined,
     })
     showSuccess.value = true
     setTimeout(() => {
