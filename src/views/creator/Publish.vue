@@ -146,7 +146,7 @@
         <button class="cr-btn cr-btn--ghost" @click="onSaveDraft">
           保存草稿<span v-if="savedAt" class="cr-saved">已存</span>
         </button>
-        <button class="cr-btn cr-btn--primary" :disabled="!canSubmit" @click="onSubmit">发布作品</button>
+        <button class="cr-btn cr-btn--primary" :disabled="!canSubmit || submitting" @click="onSubmit">{{ submitting ? '发布中…' : '发布作品' }}</button>
       </div>
     </main>
   </div>
@@ -155,7 +155,8 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { showToast } from 'vant'
+import { showToast, showLoadingToast, closeToast } from 'vant'
+import { publishApi } from '../../api'
 import { usePublishStyle } from '../../composables/usePublishStyle'
 import { usePublishAi, AI_TASK_STATE } from '../../composables/usePublishAi'
 import { usePublishDraft } from '../../composables/usePublishDraft'
@@ -206,6 +207,9 @@ const media = usePublishMedia({
 })
 
 const { draft, hasDraft, savedAt, watchDraft, flush, clear } = usePublishDraft()
+
+// Day 5: 提交中状态(防重复发布)
+const submitting = ref(false)
 
 // ---- 4 类内容 ----
 const generated = ref({ title: '', description: '', tags: [], category: 'handcraft' })
@@ -303,10 +307,48 @@ function draftPayload() {
 
 function onSaveDraft() { flush(draftPayload); showToast({ message: '草稿已保存', duration: 1500 }) }
 
-function onSubmit() {
+// 未央 2026-10-29 · Day 5: 真提交 POST /api/publish(type=ugc → good_items)
+async function onSubmit() {
+  if (submitting.value) return
   if (!city.value.code) { showToast({ message: '请选择城市', duration: 1500 }); return }
   if (!media.hasMedia.value) { showToast({ message: '请先上传素材', duration: 1500 }); return }
-  showToast({ message: 'Day 5 接 publish.js 提交', duration: 1800 })
+  if (!generated.value.title.trim()) { showToast({ message: '请先填写或 AI 生成标题', duration: 1800 }); return }
+
+  // 收集 9 图位的图(按槽位顺序, 去空); 视频封面不入库(后端暂无视频通道, Day 5 只发图)
+  const images = slots.value.map(s => s.dataUrl).filter(Boolean)
+  if (!images.length) { showToast({ message: '请先上传素材', duration: 1500 }); return }
+
+  submitting.value = true
+  showLoadingToast({ message: '正在发布…', forbidClick: true, duration: 0 })
+  try {
+    const res = await publishApi.create({
+      type: 'ugc',
+      title: generated.value.title.trim(),
+      content: generated.value.description || '',
+      images,
+      category_code: generated.value.category || null,
+      tags: generated.value.tags || [],
+      city_code: city.value.code,
+      city_name: city.value.name,
+    })
+    closeToast()
+    const newId = res?.data?.id
+    // 发布成功: 清草稿, 跳详情(replace 防止返回又回到填了一半的表单)
+    clear()
+    showToast({ message: '🎉 作品已发布', duration: 1800 })
+    media.clearAll()
+    if (newId) {
+      setTimeout(() => router.replace(`/product/${newId}`), 600)
+    } else {
+      setTimeout(() => router.back(), 600)
+    }
+  } catch (err) {
+    // 响应拦截器已按状态码弹错(401/400/5xx); 这里只确保 loading 关闭 + 日志
+    closeToast()
+    console.error('[creator publish]', err)
+  } finally {
+    submitting.value = false
+  }
 }
 
 function goBack() { flush(draftPayload); media.dispose(); router.back() }
