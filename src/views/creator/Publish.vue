@@ -314,8 +314,10 @@ async function onSubmit() {
   if (!media.hasMedia.value) { showToast({ message: '请先上传素材', duration: 1500 }); return }
   if (!generated.value.title.trim()) { showToast({ message: '请先填写或 AI 生成标题', duration: 1800 }); return }
 
-  // 收集 9 图位的图(按槽位顺序, 去空); 视频封面不入库(后端暂无视频通道, Day 5 只发图)
+  // 收集 9 图位的图(按槽位顺序, 去空)
   const images = slots.value.map(s => s.dataUrl).filter(Boolean)
+  // 后端暂无视频通道: 用户若选了视频, 把前端截取的封面帧当一张图带上,内容不丢
+  if (videoCover.value && !images.includes(videoCover.value)) images.push(videoCover.value)
   if (!images.length) { showToast({ message: '请先上传素材', duration: 1500 }); return }
 
   submitting.value = true
