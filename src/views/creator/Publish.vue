@@ -1,0 +1,402 @@
+<!-- 创作者发布页 · 移动端 H5 · B 方案 Day 2(未央 2026-10-21)
+     Day 1 骨架 + Day 2 媒体链路(9 图位分区 / 压缩 / 视频帧)
+     后端复用 P1-5(ai-recognize / doubao-copy / ai-request), 前端为新文件 -->
+<template>
+  <div class="cr-page">
+    <header class="cr-nav">
+      <button class="cr-nav__back" @click="goBack" aria-label="返回">‹</button>
+      <h1 class="cr-nav__title">发布作品</h1>
+      <button class="cr-nav__draft" @click="onSaveDraft">草稿</button>
+    </header>
+
+    <main class="cr-body">
+      <!-- Step 1 · 选城(市级颗粒度) -->
+      <section class="cr-card">
+        <label class="cr-label">📍 所在城市</label>
+        <div class="cr-city" @click="cityPickerOpen = !cityPickerOpen">
+          <span class="cr-city__value">{{ city.name || '请选择城市' }}</span>
+          <span class="cr-city__arrow">▾</span>
+        </div>
+        <div v-if="cityPickerOpen" class="cr-city-list">
+          <div
+            v-for="c in CITY_OPTIONS"
+            :key="c.code"
+            class="cr-city-item"
+            :class="{ 'is-active': c.code === city.code }"
+            @click="pickCity(c)"
+          >{{ c.name }}</div>
+        </div>
+        <p class="cr-hint">同城匹配 · 作品按城市展示给本地访客</p>
+      </section>
+
+      <!-- Step 2 · 素材上传(9 图位分区) -->
+      <section class="cr-card">
+        <div class="cr-label-row">
+          <label class="cr-label">📷 作品素材</label>
+          <span class="cr-count">{{ filledCount }} / {{ MAX_SLOTS }}</span>
+        </div>
+
+        <!-- 分区标题 -->
+        <div v-for="g in GROUP_ORDER" :key="g" class="cr-group">
+          <span class="cr-group__label">{{ GROUP_LABEL[g] }}</span>
+          <div class="cr-upload">
+            <div
+              v-for="idx in GROUP_SLOTS[g]"
+              :key="idx"
+              class="cr-upload__slot"
+              :class="{
+                'is-filled': slots[idx].dataUrl,
+                'is-busy': slots[idx].busy,
+                'is-error': slots[idx].error,
+                'ratio-34': SLOTS[idx].ratio === '3:4',
+              }"
+              @click="onPickImage(idx)"
+            >
+              <img v-if="slots[idx].dataUrl" :src="slots[idx].dataUrl" alt="" />
+              <span v-else-if="!slots[idx].busy" class="cr-upload__plus">+</span>
+              <span v-else class="cr-upload__spinner"></span>
+              <i v-if="slots[idx].dataUrl" class="cr-upload__x" @click.stop="onRemoveImage(idx)">×</i>
+              <span v-if="slots[idx].compressed && slots[idx].dataUrl" class="cr-upload__badge">压</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 视频(可选) -->
+        <div class="cr-video">
+          <div class="cr-video__slot" @click="onPickVideo">
+            <img v-if="videoCover" :src="videoCover" alt="" />
+            <span v-else class="cr-video__hint">🎬 短视频(可选,自动截取封面)</span>
+            <i v-if="videoCover" class="cr-upload__x" @click.stop="onRemoveVideo">×</i>
+          </div>
+        </div>
+
+        <div class="cr-media-actions">
+          <button class="cr-btn cr-btn--ghost-sm" @click="onPickBatch">📷 相册批量选图</button>
+          <button class="cr-btn cr-btn--ghost-sm" @click="onPickVideo">🎬 选视频</button>
+        </div>
+        <p class="cr-hint">主视觉 3:4 · 多角度/细节 1:1 · 图片自动压缩(>500KB → 1024px)</p>
+      </section>
+
+      <!-- Step 3 · 4 风格 + AI -->
+      <section class="cr-card">
+        <label class="cr-label">✨ AI 文案风格</label>
+        <div class="cr-chips">
+          <button
+            v-for="s in styles"
+            :key="s.id"
+            class="cr-chip"
+            :class="{ 'is-active': s.id === style }"
+            @click="pickStyle(s.id)"
+          >
+            <span class="cr-chip__name">{{ s.label }}</span>
+            <span class="cr-chip__hint">{{ s.hint }}</span>
+          </button>
+        </div>
+        <div class="cr-ai-actions">
+          <button class="cr-btn cr-btn--ai" :disabled="!canTrigger || !hasMedia" @click="onGenerate">
+            {{ aiButtonText }}
+          </button>
+          <button v-if="isRunning" class="cr-btn cr-btn--cancel" @click="cancel">取消</button>
+        </div>
+        <div v-if="isRunning" class="cr-progress">
+          <div class="cr-progress__bar" :style="{ width: aiProgress + '%' }"></div>
+          <span class="cr-progress__text">AI 正在理解画面… {{ aiProgress }}%</span>
+        </div>
+        <p v-if="aiFallback" class="cr-alert">{{ fallbackMessage }}</p>
+        <p v-if="aiError" class="cr-alert cr-alert--err">{{ aiError }}</p>
+      </section>
+
+      <!-- Step 4 · AI 4 类内容 -->
+      <section class="cr-card">
+        <label class="cr-label">📝 推荐标题</label>
+        <input class="cr-input" v-model="generated.title" placeholder="8-20 字" maxlength="20" />
+        <div class="cr-meta-row">
+          <span>{{ generated.title.length }} / 20</span>
+          <button class="cr-link" @click="clearField('title')">清空</button>
+        </div>
+      </section>
+
+      <section class="cr-card">
+        <label class="cr-label">📖 作品介绍</label>
+        <textarea class="cr-textarea" v-model="generated.description" rows="5" placeholder="民俗寓意 · 创作故事 · 80-200 字"></textarea>
+        <div class="cr-meta-row">
+          <span>{{ generated.description.length }} / 200</span>
+          <button class="cr-link" @click="clearField('description')">清空</button>
+        </div>
+      </section>
+
+      <section class="cr-card">
+        <label class="cr-label">🏷️ 标签 <em class="cr-sub">(3-5 个,可增删)</em></label>
+        <div class="cr-tags">
+          <span v-for="(t, i) in generated.tags" :key="i" class="cr-tag">
+            {{ t }}<i class="cr-tag__x" @click="removeTag(i)">×</i>
+          </span>
+          <input class="cr-tag-input" v-model="tagInput" placeholder="新增标签" @keyup.enter="addTag" />
+        </div>
+      </section>
+
+      <section class="cr-card">
+        <label class="cr-label">📂 作品类别</label>
+        <select class="cr-select" v-model="generated.category">
+          <option v-for="c in CATEGORIES" :key="c.id" :value="c.id">{{ c.label }}</option>
+        </select>
+      </section>
+
+      <div class="cr-footer">
+        <button class="cr-btn cr-btn--ghost" @click="onSaveDraft">
+          保存草稿<span v-if="savedAt" class="cr-saved">已存</span>
+        </button>
+        <button class="cr-btn cr-btn--primary" :disabled="!canSubmit" @click="onSubmit">发布作品</button>
+      </div>
+    </main>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { showToast } from 'vant'
+import { usePublishStyle } from '../../composables/usePublishStyle'
+import { usePublishAi, AI_TASK_STATE } from '../../composables/usePublishAi'
+import { usePublishDraft } from '../../composables/usePublishDraft'
+import { usePublishMedia, SLOTS, GROUP_LABEL } from '../../composables/usePublishMedia'
+
+const router = useRouter()
+
+// ---- 市级颗粒度(首期只到市, 区县 P2; 沐燊 10/20 拍板 α) ----
+const CITY_OPTIONS = [
+  { code: '320500', name: '无锡' }, { code: '320100', name: '南京' },
+  { code: '320700', name: '南通' }, { code: '320800', name: '苏州' },
+  { code: '320900', name: '常州' }, { code: '321000', name: '扬州' },
+]
+
+const CATEGORIES = [
+  { id: 'handcraft', label: '手作纪实' },
+  { id: 'ceremony',  label: '民俗仪式记录' },
+  { id: 'artifact',  label: '器物展示' },
+  { id: 'culture',   label: '文化分享' },
+]
+
+const GROUP_ORDER = ['hero', 'angle', 'detail']
+const GROUP_SLOTS = {
+  hero: [0, 1],
+  angle: [2, 3, 4, 5],
+  detail: [6, 7, 8],
+}
+
+const city = ref({ code: '', name: '' })
+const cityPickerOpen = ref(false)
+
+function pickCity(c) { city.value = c; cityPickerOpen.value = false }
+
+// ---- composables ----
+const { style, styles, pickStyle } = usePublishStyle()
+
+// 媒体就绪 → 1.5s 防抖后交给 AI(Day 3 接真实后端)
+const {
+  aiTaskState, aiError, aiProgress, aiFallback, fallbackMessage,
+  isRunning, canTrigger, trigger, setFallback, cancel,
+} = usePublishAi()
+
+const media = usePublishMedia({
+  onReady: (payload) => {
+    // Day 2 只记录触发时机; Day 3 仍以手动点「AI 一键生成」为准(避免素材未传完就打长请求)
+    console.info('[publish] media ready', { filled: payload.filled })
+  },
+})
+
+const { draft, hasDraft, savedAt, watchDraft, flush, clear } = usePublishDraft()
+
+// ---- 4 类内容 ----
+const generated = ref({ title: '', description: '', tags: [], category: 'handcraft' })
+const tagInput = ref('')
+
+// Day 3 修复: 模板不能直接 media.slots(嵌套 ref 不自动解包, Day 2 白屏 bug)
+// 解构到 setup 顶层,模板才能自动解包
+const { slots, videoCover, hasMedia } = media
+const filledCount = computed(() => media.filledCount.value)
+const MAX_SLOTS = 9
+
+const aiButtonText = computed(() => {
+  if (isRunning.value) return '⏳ 生成中…'
+  if (aiTaskState.value === AI_TASK_STATE.DONE) return '✅ 重新生成'
+  if (aiTaskState.value === AI_TASK_STATE.FAILED) return '❌ 重试'
+  return '✨ AI 一键生成'
+})
+
+const canSubmit = computed(() =>
+  !isRunning.value && generated.value.title.trim().length > 0 && media.hasMedia.value
+)
+
+// ---- 媒体交互 ----
+function onPickImage(idx) { media.pickInto(idx) }
+function onPickBatch() { return media.pickBatch() }
+function onRemoveImage(idx) { media.removeAt(idx) }
+function onRemoveVideo() { media.removeVideo() }
+
+async function onPickVideo() {
+  try {
+    await media.pickVideo()
+  } catch (e) {
+    showToast({ message: e?.message || '视频处理失败', duration: 1800 })
+  }
+}
+
+// ---- AI ----
+// 未央 2026-10-29 · Day 3: 真后端 POST /api/good-items/ai-smart-fill,回填标题/介绍/标签/类别
+async function onGenerate() {
+  if (!media.hasMedia.value) {
+    showToast({ message: '请先上传素材', duration: 1500 })
+    return
+  }
+  const imageUrls = media.slots.value.filter(s => s.dataUrl).map(s => s.dataUrl)
+  const res = await trigger({ imageUrls, style: style.value, city: city.value })
+  if (res?.canceled || res?.skipped) return
+  if (res?.circuitBroken) {
+    showToast({ message: 'AI 输出异常,已熔断,可手动填写', duration: 2500 })
+    return
+  }
+  if (!res?.ok) return  // 错误已由 aiError 红字条展示
+
+  const d = res.data
+  if (!d) return
+  let filled = 0
+  if (d.title) { generated.value.title = d.title; filled++ }
+  if (d.description) { generated.value.description = d.description; filled++ }
+  if (Array.isArray(d.tags) && d.tags.length) {
+    generated.value.tags = d.tags.slice(0, 5)
+    filled++
+  }
+  if (d.category && CATEGORIES.some(c => c.id === d.category)) {
+    generated.value.category = d.category
+    filled++
+  }
+  // 识别不出有效内容 → 兑底提示(对齐 Day 1 setFallback 设计)
+  if (filled === 0) {
+    setFallback('未能识别画面内容,请手动填写作品信息')
+    return
+  }
+  showToast({ message: `AI 已填充 ${filled}/4 项,可继续编辑`, duration: 2000 })
+}
+
+// ---- 标签 / 字段 ----
+function addTag() {
+  const t = tagInput.value.trim()
+  if (!t) return
+  if (generated.value.tags.length >= 5) { showToast({ message: '最多 5 个标签', duration: 1500 }); return }
+  generated.value.tags.push(t)
+  tagInput.value = ''
+}
+
+function removeTag(i) { generated.value.tags.splice(i, 1) }
+function clearField(f) { generated.value[f] = f === 'tags' ? [] : '' }
+
+// ---- 草稿 ----
+function draftPayload() {
+  return {
+    city: city.value,
+    style: style.value,
+    generated: generated.value,
+    media: media.snapshot(),
+  }
+}
+
+function onSaveDraft() { flush(draftPayload); showToast({ message: '草稿已保存', duration: 1500 }) }
+
+function onSubmit() {
+  if (!city.value.code) { showToast({ message: '请选择城市', duration: 1500 }); return }
+  if (!media.hasMedia.value) { showToast({ message: '请先上传素材', duration: 1500 }); return }
+  showToast({ message: 'Day 5 接 publish.js 提交', duration: 1800 })
+}
+
+function goBack() { flush(draftPayload); media.dispose(); router.back() }
+
+watchDraft(() => draftPayload())
+</script>
+
+<style scoped>
+.cr-page { min-height: 100vh; background: #faf7f4; }
+.cr-nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
+  gap: 12px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #eee; }
+.cr-nav__back { font-size: 24px; line-height: 1; background: none; border: none; color: #333; }
+.cr-nav__title { flex: 1; margin: 0; font-size: 17px; font-weight: 600; }
+.cr-nav__draft { font-size: 14px; color: #a0522d; background: none; border: none; }
+.cr-body { padding: 12px 16px 96px; }
+.cr-card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.cr-label { font-size: 14px; font-weight: 600; color: #333; }
+.cr-label-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.cr-sub { font-style: normal; font-size: 11px; color: #999; font-weight: 400; }
+.cr-count { font-size: 12px; color: #999; }
+.cr-hint { margin: 8px 0 0; font-size: 12px; color: #999; line-height: 1.5; }
+.cr-city { display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; border: 1px solid #eee; border-radius: 8px; margin-top: 8px; }
+.cr-city__value { color: #333; font-size: 15px; }
+.cr-city-list { margin-top: 8px; border: 1px solid #eee; border-radius: 8px; overflow: hidden; }
+.cr-city-item { padding: 10px 12px; font-size: 14px; border-bottom: 1px solid #f5f5f5; }
+.cr-city-item.is-active { background: #fff5f0; color: #a0522d; font-weight: 600; }
+/* 分区 */
+.cr-group { margin-bottom: 10px; }
+.cr-group__label { font-size: 11px; color: #b08968; display: block; margin-bottom: 6px; }
+.cr-upload { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cr-upload__slot { position: relative; aspect-ratio: 1; background: #f5f5f5;
+  border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.cr-upload__slot.ratio-34 { aspect-ratio: 3/4; }
+.cr-upload__slot img { width: 100%; height: 100%; object-fit: cover; }
+.cr-upload__slot.is-error { outline: 2px solid #e57373; }
+.cr-upload__plus { font-size: 24px; color: #ccc; }
+.cr-upload__spinner { width: 18px; height: 18px; border: 2px solid #ddd;
+  border-top-color: #a0522d; border-radius: 50%; animation: cr-spin .8s linear infinite; }
+@keyframes cr-spin { to { transform: rotate(360deg) } }
+.cr-upload__x { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px;
+  background: rgba(0,0,0,.55); color: #fff; border-radius: 50%; font-size: 12px;
+  font-style: normal; line-height: 18px; text-align: center; cursor: pointer; }
+.cr-upload__badge { position: absolute; left: 2px; bottom: 2px; padding: 1px 4px;
+  background: rgba(160,82,45,.85); color: #fff; font-size: 9px; border-radius: 4px;
+  font-style: normal; }
+/* 视频 */
+.cr-video { margin-top: 8px; }
+.cr-video__slot { position: relative; width: 88px; height: 88px; background: #f5f5f5;
+  border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  border: 1px dashed #ddd; }
+.cr-video__slot img { width: 100%; height: 100%; object-fit: cover; }
+.cr-video__hint { font-size: 10px; color: #aaa; text-align: center; padding: 0 6px; line-height: 1.4; }
+.cr-media-actions { display: flex; gap: 8px; margin-top: 10px; }
+.cr-btn--ghost-sm { flex: 1; background: #fff; border: 1px solid #eee; color: #666; font-size: 13px; }
+/* 风格 */
+.cr-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.cr-chip { text-align: left; padding: 8px 10px; border: 1px solid #eee;
+  border-radius: 8px; background: #fff; }
+.cr-chip.is-active { border-color: #a0522d; background: #fff5f0; }
+.cr-chip__name { display: block; font-size: 13px; font-weight: 600; color: #333; }
+.cr-chip__hint { display: block; margin-top: 2px; font-size: 11px; color: #999; }
+.cr-ai-actions { display: flex; gap: 8px; margin-top: 12px; }
+.cr-btn { padding: 10px 14px; border-radius: 8px; border: none; font-size: 14px; }
+.cr-btn--ai { flex: 1; background: #a0522d; color: #fff; }
+.cr-btn--ai:disabled { background: #ccc; }
+.cr-btn--cancel { background: #fff; border: 1px solid #ddd; color: #666; }
+.cr-progress { position: relative; margin-top: 10px; height: 20px; background: #f5f5f5; border-radius: 10px; }
+.cr-progress__bar { height: 100%; background: #a0522d; border-radius: 10px; transition: width .3s; }
+.cr-progress__text { position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; font-size: 11px; color: #666; }
+.cr-alert { margin-top: 10px; padding: 8px 10px; font-size: 12px;
+  background: #fff8e1; border-radius: 6px; color: #8d6e63; }
+.cr-alert--err { background: #ffebee; color: #c62828; }
+.cr-input, .cr-textarea, .cr-select { width: 100%; padding: 10px; font-size: 14px;
+  border: 1px solid #eee; border-radius: 8px; box-sizing: border-box; font-family: inherit; margin-top: 8px; }
+.cr-meta-row { display: flex; justify-content: space-between; align-items: center;
+  margin-top: 6px; font-size: 11px; color: #999; }
+.cr-link { background: none; border: none; color: #a0522d; font-size: 12px; }
+.cr-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cr-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px;
+  font-size: 12px; background: #fff5f0; color: #a0522d; border-radius: 12px; }
+.cr-tag__x { cursor: pointer; font-style: normal; opacity: .6; }
+.cr-tag-input { flex: 1; min-width: 90px; padding: 4px 8px; font-size: 12px;
+  border: 1px dashed #ddd; border-radius: 12px; }
+.cr-footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff;
+  border-top: 1px solid #eee; }
+.cr-btn--ghost { flex: 1; background: #fff; border: 1px solid #ddd; color: #666; }
+.cr-btn--primary { flex: 2; background: #a0522d; color: #fff; }
+.cr-btn--primary:disabled { background: #ccc; }
+.cr-saved { margin-left: 4px; font-size: 11px; color: #a0522d; }
+</style>

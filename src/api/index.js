@@ -67,17 +67,23 @@ api.interceptors.response.use(
   },
   err => {
     hideLoading()
+    // 未央 2026-10-29 · Day 3: 用户主动取消的请求(AbortController)静默,不弹错误 toast
+    if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') {
+      return Promise.reject(err)
+    }
     const status = err.response?.status
     const message = err.response?.data?.message || err.message
 
     if (status === 401) {
-      // 未授权:清 token + 跳登录
+      // 未授权:清 token + 跳正式登录页
+      // (2026-09-23 重构:不再跳 /personal 弹框,改为独立 /login 页面)
+      const currentPath = window.location.pathname
       localStorage.removeItem('user_token')
       localStorage.removeItem('user_info')
       showFailToast('请先登录')
-      // 用 hash 路由跳登录
-      if (window.location.hash !== '#/personal') {
-        setTimeout(() => { window.location.hash = '#/personal' }, 600)
+      if (currentPath !== '/login') {
+        localStorage.setItem('redirect_after_login', currentPath + window.location.search)
+        setTimeout(() => { window.dispatchEvent(new CustomEvent('app:unauthorized')) }, 600)
       }
     } else if (status === 403) {
       showFailToast('无权操作')
@@ -115,6 +121,53 @@ export function withLoading(requestPromise) {
 export async function unwrapData(requestPromise) {
   const env = await requestPromise
   return env && typeof env === 'object' && 'code' in env ? env.data : env
+}
+
+// ============================================================
+// 好物发布(原种草发布 · 沐燊 2026-09-23 拍板 · 选 A 完整闭环)
+// ============================================================
+export const goodItemsApi = {
+  // 已发布好物 CRUD
+  list: (params) => api.get('/good-items', { params }),
+  detail: (id) => api.get(`/good-items/${id}`),
+  create: (data) => api.post('/good-items', data),
+  update: (id, data) => api.put(`/good-items/${id}`, data),
+  remove: (id) => api.delete(`/good-items/${id}`),
+
+  // 草稿(走专用子路由)
+  drafts: () => api.get('/good-items/drafts/list'),
+  draftDetail: (id) => api.get(`/good-items/drafts/${id}`),
+  saveDraft: (data) => api.post('/good-items/drafts', data),
+  deleteDraft: (id) => api.delete(`/good-items/drafts/${id}`),
+
+  // AI 文案(Phase 2 · Coding Plan · 沐燊 2026-09-23 17:04 接入)
+  // 2026-09-23 修复:豆包 vision 实测单图生成 ~33s,全局 15s 超时必挂,单独放宽到 100s
+  aiCopy: (data) => api.post('/good-items/ai-copy', data, { timeout: 100000 }),
+
+  // 未央 2026-10-29 · B 方案 Day 3: 创作者 H5 智能填充(标题/介绍/标签/类别 一次返回)
+  // vision+文案实测可达 49s,双 Key 降级最坏两轮 → 130s(nginx 专用 location 150s)
+  aiSmartFill: (data, opts = {}) => api.post('/good-items/ai-smart-fill', data, {
+    timeout: 130000,
+    signal: opts.signal,
+  })
+}
+
+// 统一发布(未央 2026-10-03 · 闲鱼模式 · 商品/UGC 分流 + 同步分发)
+export const publishApi = {
+  create: (data) => api.post('/publish', data, { timeout: 100000 })
+}
+
+// 甜蜜集市真实数据(未央 2026-10-03 · 发布 → merchant_products → 甜蜜集市展示)
+export const marketApi = {
+  tabs: () => api.get('/market/tabs'),
+  blocks: (params) => api.get('/market/blocks', { params }),
+}
+
+// 未央 2026-10-08 · P1-3 AI 智能定价(行业基准)
+export const pricingApi = {
+  suggest: (data) => api.post('/pricing/suggest', data),
+  baselines: () => api.get('/pricing/baselines'),
+  factors: () => api.get('/pricing/factors'),
 }
 
 export default api
