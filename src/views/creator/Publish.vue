@@ -18,13 +18,20 @@
           <span class="cr-city__arrow">▾</span>
         </div>
         <div v-if="cityPickerOpen" class="cr-city-list">
+          <input
+            v-model="cityKeyword"
+            class="cr-city-search"
+            type="search"
+            placeholder="搜索城市 / 拼音"
+          />
           <div
-            v-for="c in CITY_OPTIONS"
+            v-for="c in cityFiltered"
             :key="c.code"
             class="cr-city-item"
             :class="{ 'is-active': c.code === city.code }"
             @click="pickCity(c)"
           >{{ c.name }}</div>
+          <div v-if="!cityFiltered.length" class="cr-city-empty">没有匹配的城市</div>
         </div>
         <p class="cr-hint">同城匹配 · 作品按城市展示给本地访客</p>
       </section>
@@ -153,10 +160,12 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast, showLoadingToast, closeToast } from 'vant'
 import { publishApi } from '../../api'
+import { getCities } from '../../api/merchants'
+import { DEFAULT_CITY } from '../../composables/useCity'
 import { usePublishStyle } from '../../composables/usePublishStyle'
 import { usePublishAi, AI_TASK_STATE } from '../../composables/usePublishAi'
 import { usePublishDraft } from '../../composables/usePublishDraft'
@@ -164,12 +173,16 @@ import { usePublishMedia, SLOTS, GROUP_LABEL } from '../../composables/usePublis
 
 const router = useRouter()
 
-// ---- 市级颗粒度(首期只到市, 区县 P2; 沐燊 10/20 拍板 α) ----
-const CITY_OPTIONS = [
-  { code: '320500', name: '无锡' }, { code: '320100', name: '南京' },
-  { code: '320700', name: '南通' }, { code: '320800', name: '苏州' },
-  { code: '320900', name: '常州' }, { code: '321000', name: '扬州' },
-]
+// ---- 城市选择:全国地级区划(沐燊 2026-11-04 13:21 拍板:底层库一次性收录全部,南阳做示范起点) ----
+// 未央 2026-11-04:原硬编码 6 个城市,且区划码全错位(无锡写成 320500=苏州码)→ 改为拉 /api/cities
+const CITY_OPTIONS = ref([])
+const cityKeyword = ref('')
+const cityFiltered = computed(() => {
+  const kw = cityKeyword.value.trim().toLowerCase()
+  const all = CITY_OPTIONS.value
+  if (!kw) return all
+  return all.filter(c => c.name.includes(kw) || (c.pinyin || '').includes(kw))
+})
 
 const CATEGORIES = [
   { id: 'handcraft', label: '手作纪实' },
@@ -185,10 +198,20 @@ const GROUP_SLOTS = {
   detail: [6, 7, 8],
 }
 
-const city = ref({ code: '', name: '' })
+const city = ref({ ...DEFAULT_CITY })
 const cityPickerOpen = ref(false)
 
 function pickCity(c) { city.value = c; cityPickerOpen.value = false }
+
+// 拉全国地级区划(358 条)
+onMounted(async () => {
+  try {
+    const res = await getCities()
+    CITY_OPTIONS.value = res.data || []
+  } catch (e) {
+    showToast({ message: '城市列表加载失败', duration: 1500 })
+  }
+})
 
 // ---- composables ----
 const { style, styles, pickStyle } = usePublishStyle()
@@ -375,7 +398,10 @@ watchDraft(() => draftPayload())
 .cr-city { display: flex; justify-content: space-between; align-items: center;
   padding: 10px 12px; border: 1px solid #eee; border-radius: 8px; margin-top: 8px; }
 .cr-city__value { color: #333; font-size: 15px; }
-.cr-city-list { margin-top: 8px; border: 1px solid #eee; border-radius: 8px; overflow: hidden; }
+.cr-city-list { margin-top: 8px; border: 1px solid #eee; border-radius: 8px; overflow: hidden; max-height: 46vh; overflow-y: auto; }
+.cr-city-search { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 14px;
+  border: none; border-bottom: 1px solid #f0f0f0; outline: none; background: #fafafa; }
+.cr-city-empty { padding: 14px 12px; font-size: 13px; color: #999; text-align: center; }
 .cr-city-item { padding: 10px 12px; font-size: 14px; border-bottom: 1px solid #f5f5f5; }
 .cr-city-item.is-active { background: #fff5f0; color: #a0522d; font-weight: 600; }
 /* 分区 */

@@ -139,22 +139,66 @@
       </van-swipe>
     </div>
 
-    <!-- 5b. 功能标签栏 · 沐燊 7/11 18:27 调整位置：放轮播与甜蜜服务之间 -->
+    <!-- 5b. 功能标签栏 · 沐燊 7/13 15:18 恢复 5 个板块入口 · 可向左滑动 · 世界告白日 5 字完整显示 -->
     <div class="function-tags">
       <button class="ftag-btn ftag-market" @click="$router.push('/market')">
         <span class="ftag-icon">🛍️</span>
         <span class="ftag-label">甜蜜集市</span>
-        <span class="ftag-desc">一站式备婚好物</span>
+        <span class="ftag-desc">商家创意</span>
       </button>
-      <button class="ftag-btn ftag-confess" @click="$router.push('/confession')">
-        <span class="ftag-icon">💌</span>
+      <button class="ftag-btn ftag-confess" @click="$router.push('/520')">
+        <svg class="ftag-icon ftag-icon-heart-520" viewBox="0 0 28 26" xmlns="http://www.w3.org/2000/svg" aria-label="520 世界告白日">
+          <defs>
+            <linearGradient id="heart520" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF6B9D" />
+              <stop offset="100%" stop-color="#E91E63" />
+            </linearGradient>
+          </defs>
+          <path d="M14 23.5 C 14 23.5 1.8 16.5 1.8 8.2 C 1.8 4.4 4.6 1.5 8.3 1.5 C 10.8 1.5 12.7 2.7 14 4.7 C 15.3 2.7 17.2 1.5 19.7 1.5 C 23.4 1.5 26.2 4.4 26.2 8.2 C 26.2 16.5 14 23.5 14 23.5 Z"
+                fill="url(#heart520)"
+                stroke="#FFF"
+                stroke-width="0.6" />
+          <text x="14" y="13.5"
+                text-anchor="middle"
+                font-size="7.2"
+                font-weight="900"
+                font-family="'Noto Serif SC','STSong',serif"
+                fill="#FFF"
+                letter-spacing="0.2">520</text>
+        </svg>
         <span class="ftag-label">世界告白日</span>
-        <span class="ftag-desc">说出你的爱</span>
+        <span class="ftag-desc">全球IP</span>
       </button>
-      <button class="ftag-btn ftag-journey" @click="$router.push('/joyful-journey')">
+      <button class="ftag-btn ftag-journey" @click="goJourney">
         <span class="ftag-icon">⛏️</span>
         <span class="ftag-label">喜途掘金</span>
-        <span class="ftag-desc">Agent×开发者</span>
+        <span class="ftag-desc">Agent共建</span>
+      </button>
+      <button class="ftag-btn ftag-honeymoon" @click="$router.push('/honeymoon')">
+        <span class="ftag-icon">🌙</span>
+        <span class="ftag-label">蜜月宇宙</span>
+        <span class="ftag-desc">仪式延续</span>
+      </button>
+      <button class="ftag-btn ftag-planet" @click="$router.push('/planet')">
+        <span class="ftag-icon">🪐</span>
+        <span class="ftag-label">喜事星球</span>
+        <span class="ftag-desc">沉浸社区</span>
+      </button>
+      <!-- 沐燊 7/18 11:14 新增 3 大板块 · 8 大板块齐了 -->
+      <button class="ftag-btn ftag-guide" @click="$router.push('/guide')">
+        <span class="ftag-icon">📚</span>
+        <span class="ftag-label">备婚百科</span>
+        <span class="ftag-desc">全流程指南</span>
+      </button>
+      <button class="ftag-btn ftag-baby-plan" @click="$router.push('/baby-plan')">
+        <span class="ftag-icon">👶</span>
+        <span class="ftag-label">宝贝计划</span>
+        <span class="ftag-desc">孕育记录</span>
+      </button>
+      <button class="ftag-btn ftag-map" @click="$router.push('/map')">
+        <span class="ftag-icon">🗺️</span>
+        <span class="ftag-label">甜蜜地图</span>
+        <span class="ftag-desc">同城导航</span>
       </button>
     </div>
 
@@ -312,7 +356,7 @@
       <!-- 中间: 喜庆横滚日历 · 沐燊 7/7 20:36 移到甜蜜喜事 / 热销商品之间 -->
       <div class="bliss-calendar-section">
         <div class="market-section-header">
-          <div class="section-title-sm">喜庆</div>
+          <div class="section-title-sm">佳期有约</div>
           <div class="xi-section-header__more" @click="$router.push('/calendar')">更多 ›</div>
         </div>
 
@@ -358,7 +402,7 @@
       <!-- 下半: 集市商品横滚 (原 section 11 + F 横滚升级) -->
       <div class="market-cards-section">
         <div class="market-section-header">
-          <div class="section-title-sm">热销商品</div>
+          <div class="section-title-sm">喜物当相见</div>
           <div class="xi-section-header__more" @click="$router.push('/market')">更多 ›</div>
         </div>
         <div class="xi-horizontal-cards">
@@ -387,7 +431,7 @@
     <!--    Tab: 22×22 SVG + 10px 字 + 选中 3px 圆点 -->
     <!--    中央: 仅 38px 囍字 + 0 6px 20px rgba(232,86,127,0.4) + scale(0.96) -->
     <div class="bottom-nav">
-      <div class="nav-item" @click="$router.push('/')">
+      <div class="nav-item" @click="openBlissHub">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           <polyline points="9 22 9 12 15 12 15 22"/>
@@ -406,19 +450,19 @@
       <!-- 中央 5 个 tab 均分插槽 (以 anchor 位置为准·占位仅用于布局) -->
       <div class="nav-item nav-center-slot">
         <!-- 中央六边形悬浮按钮 · 下半嵌导航栏·上半悬浮·clipped polygon -->
-        <button class="nav-center-btn" @click="showFortuneDialog = true" aria-label="喜签抽签">
+        <!-- 沐燊 7/12 21:45 调整: 中央囍 → 弹喜盟抽屉（含好物发布入口） -->
+        <button class="nav-center-btn" @click="goMerchant" aria-label="喜盟枢纽">
           <span class="nav-center-btn__char">囍</span>
         </button>
       </div>
-      <div class="nav-item" @click="$router.push('/couple')">
+      <div class="nav-item" @click="$router.push('/fortune')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7"/>
-          <rect x="14" y="3" width="7" height="7"/>
-          <rect x="14" y="14" width="7" height="7"/>
-          <rect x="3" y="14" width="7" height="7"/>
+          <path d="M4 4h16v3l-2 1v3l3 3v6H3v-6l3-3V8L4 7z"/>
+          <line x1="12" y1="11" x2="12" y2="17"/>
+          <line x1="9" y1="14" x2="15" y2="14"/>
         </svg>
-        <span class="nav-label">喜阅</span>
-        <span v-if="route.path === '/couple'" class="nav-dot"></span>
+        <span class="nav-label">喜签</span>
+        <span v-if="route.path === '/fortune'" class="nav-dot"></span>
       </div>
       <div class="nav-item" @click="$router.push('/personal')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -429,6 +473,9 @@
         <span v-if="route.path === '/personal'" class="nav-dot"></span>
       </div>
     </div>
+
+    <!-- 喜盟抽屉 · 沐燊 7/12 · 7 个选项统一对接(6 子板块+返回首页) -->
+    <BlissHubSheet v-model:show="showBlissHub" />
 
     <!-- 喜签抽签弹窗 · 沐燊 7/7 中央按钮点击触发 -->
     <FortuneDialog v-model:show="showFortuneDialog" />
@@ -485,24 +532,70 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { getCities } from '../api/merchants'
+import { useCity } from '../composables/useCity'
 import { showToast, showConfirmDialog } from 'vant'
 import FortuneDialog from '../components/FortuneDialog.vue'
 import LoginDialog from '../components/LoginDialog.vue'
+import BlissHubSheet from '../components/BlissHubSheet.vue'  // 沐燊 7/12 · 喜盟抽屉(7 选项)
 
 const router = useRouter()
 const route = useRoute() // 沐燊 7/8 00:00 · nav-dot 选中判断
 
-const currentCity = ref({ name: '南阳', code: 'ny' })
-const cities = ref([])
+// 未央 2026-11-04 · 城市统一走 useCity(全国 358 条地级区划 + 旧缓存迁移)
+const { cities, currentCity, loadCities, setCity, cityColumns } = useCity()
 const showCityPicker = ref(false)
-const showFortuneDialog = ref(false) // 沐燊 7/7 加 · 中央 TabBar 点击触发
+const showFortuneDialog = ref(false) // 沐燊 7/7 加 · 原喜签弹窗（已停用，保留供后续复用）
+const showBlissHub = ref(false) // 沐燊 7/12 · 喜盟抽屉控制
+
+function openBlissHub() {
+  showBlissHub.value = true
+}
+
+// 沐燊 7/14 14:29 · 喜途掘金直接跳转 carousel 引导页（不走 Vue 路由）
+function goJourney() {
+  window.location.href = '/lab-static/carousel.html'
+}
+
+// 沐燊 7/12 · 监听抽屉"返回首页"事件 → 滚动到上方喜盟板块
+function scrollToBlissSection() {
+  // 找"喜盟"section-title 的位置
+  const titles = document.querySelectorAll('.section-title')
+  for (const t of titles) {
+    if (t.textContent && t.textContent.trim() === '喜盟') {
+      t.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      break
+    }
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('bliss-hub:scroll-to-bliss', scrollToBlissSection)
+})
 const showLoginDialog = ref(false) // 沐燊 7/7 加 · 登录弹窗控制
+
+// 沐燊 7/12 21:45: 中央囍 → 弹喜盟抽屉（含好物发布、甜蜜集市等所有入口）
+function goMerchant() {
+  showBlissHub.value = true
+}
 const noticePaused = ref(false)
 const newsUnread = ref(true)
 
-const isLoggedIn = ref(false)
-const userInfo = ref({ nickname: '落子天地间', avatar: '' })
+const isLoggedIn = ref(!!localStorage.getItem('user_token'))
+const userInfo = ref((() => {
+  try { return JSON.parse(localStorage.getItem('user_info') || '{}') } catch { return {} }
+})())
+
+// 启动时从 localStorage 恢复登录态(修刷新后 UI 显示未登录的 bug)
+function restoreLoginState() {
+  const token = localStorage.getItem('user_token')
+  if (token) {
+    isLoggedIn.value = true
+    try {
+      const info = JSON.parse(localStorage.getItem('user_info') || '{}')
+      if (info && Object.keys(info).length > 0) userInfo.value = info
+    } catch { /* ignore */ }
+  }
+}
 
 // 沐燊 7/7 · user-zone 点击处理
 // 已登录跳个人中心 / 未登录弹登录弹窗
@@ -735,9 +828,9 @@ let stack3dStartX = 0
 // 沐燊 7/7 20:44 新增轮播 · 3D 下方 210px · 原四宫位置
 const subCarouselSlides = ref([
   { id: 1, tag: '精选', title: '喜事百科', sub: '南阳首届集体婚礼 · 万人为爱发声', cover: '/assets/banner-wedding.jpg', route: '/event/group-wedding' },
-  { id: 2, tag: '热门', title: '喜帖定制季', sub: '金箔手写送专属祝福', cover: '/assets/banner-invitation.jpg', route: '/invitation' },
+  { id: 2, tag: '热门', title: '喜帖定制季', sub: '金箔手写送专属祝福', cover: '/assets/product-invitation.jpg', route: '/invitation' },
   { id: 3, tag: '推荐', title: '锦绣嫁衣专场', sub: '龙凤褂/秀禾服/明制大婚', cover: '/assets/banner-dress.jpg', route: '/wedding-dress' },
-  { id: 4, tag: '活动', title: '宝贝计划启航', sub: '记录孕育每一刻', cover: '/assets/banner-baby.jpg', route: '/baby' }
+  { id: 4, tag: '活动', title: '宝贝计划启航', sub: '记录孕育每一刻', cover: '/assets/service-baby.jpg', route: '/baby' }
 ])
 
 function onSubCarouselClick(slide) {
@@ -782,14 +875,9 @@ function onMarketItemClick(p) {
   // router.push(`/product/${p.id}`)
 }
 
-const cityColumns = computed(() =>
-  cities.value.map(c => ({ text: c.name, value: c.code }))
-)
-
 const onCityConfirm = ({ selectedOptions }) => {
-  currentCity.value = { name: selectedOptions[0].text, code: selectedOptions[0].value }
+  setCity({ name: selectedOptions[0].text, code: selectedOptions[0].value })
   showCityPicker.value = false
-  localStorage.setItem('city', JSON.stringify(currentCity.value))
 }
 
 const goNoticeDetail = () => showToast('公告详情页开发中')
@@ -832,12 +920,7 @@ const toggleBell = (evt) => {
 }
 
 onMounted(async () => {
-  const cached = localStorage.getItem('city')
-  if (cached) currentCity.value = JSON.parse(cached)
-  try {
-    const res = await getCities()
-    cities.value = res.data
-  } catch (e) {}
+  await loadCities()
 
   setInterval(() => {
     currentNoticeIndex.value = (currentNoticeIndex.value + 1) % notices.value.length
@@ -995,16 +1078,20 @@ onMounted(async () => {
 .action-btn--red:active .action-icon    { background: #D63066; color: #fff; }
 .action-btn--gold:active .action-icon   { background: #E69500; color: #fff; }
 
-/* 4b. 功能标签栏 · 沐燊 7/11 新增 */
+/* 4b. 功能标签栏 · 沐燊 7/11 新增 · 7/13 15:18 恢复 5 大板块 · 可滑动 · 世界告白日 5 字完整 */
 .function-tags {
   display: flex;
-  gap: 10px;
-  padding: 0.5rem 1rem;
+  gap: 8px;
+  padding: 0.5rem 0.6rem;
   background: #fff;
   border-top: 1px solid #f0e8e5;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
 }
+.function-tags::-webkit-scrollbar { display: none; }
 .ftag-btn {
-  flex: 1;
+  flex-shrink: 0;
+  min-width: 92px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1016,14 +1103,32 @@ onMounted(async () => {
   border: 1.5px solid #f0ece8;
   background: #fff;
   font-family: inherit;
+  scroll-snap-align: start;
 }
 .ftag-btn:active { transform: scale(0.95); }
-.ftag-icon { font-size: 24px; }
+/* 沐燊 15:28 · 统一所有 icon 容器高度为 38px（与 v5 SVG 高度一致），保证 emoji 与 SVG 视觉等大 */
+.ftag-icon {
+  font-size: 24px;
+  height: 38px;
+  line-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 2026-07-12 沐燊 · 世界告白日标签图标:心形+信封 → 520 心形边框(红→粉红渐变) */
+/* 沐燊 7/12 v5 保留 44×38px + 高度与其他 emoji 容器一致 (38px) → 主标题完美对齐 */
+.ftag-icon-heart-520 {
+  width: 44px;
+  height: 38px;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(233, 30, 99, 0.25));
+}
 .ftag-label {
   font-size: 13px;
   font-weight: 600;
   color: #333;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;    /* 沐燊 15:18：世界告白日 5 字不能换行 */
 }
 .ftag-desc {
   font-size: 10px;
@@ -1036,6 +1141,12 @@ onMounted(async () => {
 .ftag-confess .ftag-label { color: #3b82f6; }
 .ftag-journey { border-color: #fff0d0; }
 .ftag-journey .ftag-label { color: #f59e0b; }
+/* 沐燊 7/13 15:18 · 蜜月宇宙 + 喜事星球配色 */
+.ftag-honeymoon { border-color: #d0eaff; }
+.ftag-honeymoon .ftag-label { color: #0284c7; }
+.ftag-planet { border-color: #e0d0ff; }
+.ftag-planet .ftag-label { color: #6b21a8; }
+/* 沐燊 7/13 14:57 · 5 大板块入口增加蜜月宇宙 + 喜事星球 */
 
 /* 5. 活动轮播Banner区 · 沐燊 7/7 21:40 完整规范全参数调整 */
 .banner-section { padding: 0.75rem 0 0; }

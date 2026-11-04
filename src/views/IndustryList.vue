@@ -54,10 +54,12 @@ import { showToast } from 'vant'
 import MarketBanner from '../components/MarketBanner.vue'
 import MerchantBlock from '../components/MerchantBlock.vue'
 import { INDUSTRIES, MERCHANT_BLOCKS, getBlocksByIndustry, getIndustryByCode } from '../mock/industries'
+import { useCity } from '../composables/useCity'
 
 const route = useRoute()
 const router = useRouter()
-const currentCity = ref({ name: '南阳', code: 'ny' })
+// 未央 2026-11-04 · 城市统一走 useCity(全国 358 条地级区划 + 旧缓存迁移)
+const { currentCity, loadCities } = useCity()
 
 const industryCode = computed(() => route.params.code)
 const industry = computed(() => getIndustryByCode(industryCode.value))
@@ -96,8 +98,7 @@ const loadMeta = async () => {
 }
 
 onMounted(async () => {
-  const cached = localStorage.getItem('city')
-  if (cached) currentCity.value = JSON.parse(cached)
+  await loadCities()
   await loadMeta()
 })
 </script>
