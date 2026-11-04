@@ -62,6 +62,133 @@
       />
       </div><!-- 关闭 line 28 gi-upload-area -->
 
+      <!-- 未央 2026-11-04 · 修 P1 回归: 恢复 10/12 P2-4-3b 拆 ImageUploadZone 时误删的表单区
+           (标题/正文/类目/标签/内容类型/商品字段)
+           来源: git 69ecdf3^ (拆子组件前的最后一版), 逐字取回, 未改任何逻辑。
+           影响: 没有这些输入框, 发布页既不能手填标题正文, 也切不了类目/内容类型。 -->
+    <!-- 内容类型选择(未央 2026-10-03 · 闲鱼模式) -->
+    <div class="gi-section">
+      <label class="gi-label"><span class="gi-required">*</span>内容类型</label>
+      <div class="gi-type-row">
+        <button
+          class="gi-type-btn"
+          :class="{ active: form.publishType === 'product' }"
+          @click="form.publishType = 'product'"
+        >📦 商品(婚服/喜品)</button>
+        <button
+          class="gi-type-btn"
+          :class="{ active: form.publishType === 'ugc' }"
+          @click="form.publishType = 'ugc'"
+        >💕 心得分享</button>
+      </div>
+    </div>
+
+    <!-- 标题输入 -->
+    <div class="gi-section">
+      <label class="gi-label">
+        <span class="gi-required">*</span>标题
+        <span class="gi-count">{{ form.title.length }}/40</span>
+      </label>
+      <input
+        v-model="form.title"
+        class="gi-input"
+        placeholder="一句话描述你的好物..."
+        maxlength="40"
+      />
+    </div>
+
+    <!-- 商品专属字段(未央 2026-10-03 · 仅 publishType==='product' 时显示) -->
+    <template v-if="form.publishType === 'product'">
+      <div class="gi-section">
+        <label class="gi-label"><span class="gi-required">*</span>价格(元)</label>
+        <input v-model.number="form.price" class="gi-input" type="number" placeholder="套餐价格" />
+        <!-- 未央 2026-10-08 · P1-3 AI 智能定价建议 -->
+        <div v-if="pricingSuggest" class="gi-pricing-suggest">
+          <div class="gi-pricing-line">
+            <span class="gi-pricing-icon">💡</span>
+            <span class="gi-pricing-label">AI 智能定价建议:</span>
+            <span class="gi-pricing-range">{{ pricingSuggest.range_label }}</span>
+            <span class="gi-pricing-basis">（{{ pricingSuggest.category_name }} · {{ pricingSuggest.style_label }} · {{ pricingSuggest.city_label }}）</span>
+          </div>
+          <button type="button" class="gi-pricing-adopt" @click="form.price = pricingSuggest.mid">
+            采纳 ¥{{ pricingSuggest.mid.toLocaleString() }}
+          </button>
+        </div>
+        <div v-else-if="pricingLoading" class="gi-pricing-loading">AI 定价计算中...</div>
+      </div>
+      <div class="gi-section">
+        <label class="gi-label">时长</label>
+        <input v-model="form.duration" class="gi-input" placeholder="如:8小时拍摄+2天选片" />
+      </div>
+      <div class="gi-section">
+        <label class="gi-label">套餐包含</label>
+        <textarea v-model="form.package_includes" class="gi-textarea" rows="2" placeholder="如:精修50张、相册1本、底片全送..."></textarea>
+      </div>
+      <div class="gi-section">
+        <label class="gi-label">联系方式</label>
+        <input v-model="form.contact" class="gi-input" placeholder="电话或微信" />
+      </div>
+      <div class="gi-section gi-toggle-row">
+        <div class="gi-toggle-label">
+          <span class="gi-toggle-icon">📱</span>
+          <div>
+            <div class="gi-toggle-title">同步到好物社区</div>
+            <div class="gi-toggle-sub">商品内容同时分发到好物社区</div>
+          </div>
+        </div>
+        <van-switch v-model="form.syncToFeed" size="20px" />
+      </div>
+    </template>
+
+    <!-- 正文编辑器 -->
+    <div class="gi-section">
+      <label class="gi-label">
+        正文
+        <span class="gi-count">{{ form.content.length }}/500</span>
+      </label>
+      <textarea
+        v-model="form.content"
+        class="gi-textarea"
+        placeholder="详细说说你的好物心得..."
+        maxlength="500"
+        rows="6"
+      ></textarea>
+      <div class="gi-textarea-tools">
+        <button class="gi-tool-btn" @click="onInsertEmoji">😀 表情</button>
+        <button class="gi-tool-btn" @click="onInsertTopic"># 话题</button>
+        <button class="gi-tool-btn" @click="onInsertImage">🖼️ 图片</button>
+      </div>
+    </div>
+
+    <!-- 类目选择（6选1） -->
+    <div class="gi-section">
+      <label class="gi-label">
+        <span class="gi-required">*</span>类目
+      </label>
+      <div class="gi-category-row">
+        <button
+          v-for="cat in categories"
+          :key="cat.code"
+          class="gi-cat-btn"
+          :class="{ active: form.category === cat.code }"
+          @click="form.category = cat.code"
+        >
+          {{ cat.emoji }} {{ cat.name }}
+        </button>
+      </div>
+    </div>
+
+    <!-- 话题标签 · P2-4-3a: 拆为 TagInput 子组件 -->
+    <div class="gi-section">
+      <label class="gi-label">话题标签</label>
+      <TagInput
+        :tags="form.tags"
+        :suggestions="tagSuggestions"
+        @add="onAddTagHandler"
+        @remove="onRemoveTagHandler"
+      />
+    </div>
+
       <!-- P2-4 修复 · 图10 独立竖向长条区块(沐燊 7/13 00:51)
            右侧窄竖条 35% + 联盟点评 textarea + 第 10 张图 -->
       <div class="gi-zone gi-zone--solo">
