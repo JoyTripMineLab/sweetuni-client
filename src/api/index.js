@@ -144,10 +144,15 @@ export const goodItemsApi = {
   // 2026-09-23 修复:豆包 vision 实测单图生成 ~33s,全局 15s 超时必挂,单独放宽到 100s
   aiCopy: (data) => api.post('/good-items/ai-copy', data, { timeout: 100000 }),
 
+  // 未央 2026-11-04 · 结构化 AI 文案(标题/正文/联盟点评/话题标签 一次返回)
+  // 沐燊 11/04 17:47 拍板:「AI 一并输出话题标签」→ PC 端 AI 弹窗承诺的四项终于齐了
+  // 正文 400-600 字比旧版 80-120 字慢,超时 100s → 180s(nginx ai-copy location 240s)
+  aiCopyStructured: (data) => api.post('/good-items/ai-copy', { ...data, structured: true }, { timeout: 220000 }),
+
   // 未央 2026-10-29 · B 方案 Day 3: 创作者 H5 智能填充(标题/介绍/标签/类别 一次返回)
   // vision+文案实测可达 49s,双 Key 降级最坏两轮 → 130s(nginx 专用 location 150s)
   aiSmartFill: (data, opts = {}) => api.post('/good-items/ai-smart-fill', data, {
-    timeout: 130000,
+    timeout: 220000,
     signal: opts.signal,
   })
 }

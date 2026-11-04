@@ -125,9 +125,9 @@
 
       <section class="cr-card">
         <label class="cr-label">📖 作品介绍</label>
-        <textarea class="cr-textarea" v-model="generated.description" rows="5" placeholder="民俗寓意 · 创作故事 · 80-200 字"></textarea>
+        <textarea class="cr-textarea" v-model="generated.description" rows="8" placeholder="民俗寓意 · 创作故事 · 400-600 字"></textarea>
         <div class="cr-meta-row">
-          <span>{{ generated.description.length }} / 200</span>
+          <span>{{ generated.description.length }} / 700</span>
           <button class="cr-link" @click="clearField('description')">清空</button>
         </div>
       </section>

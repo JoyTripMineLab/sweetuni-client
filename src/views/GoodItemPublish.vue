@@ -144,13 +144,13 @@
     <div class="gi-section">
       <label class="gi-label">
         正文
-        <span class="gi-count">{{ form.content.length }}/500</span>
+        <span class="gi-count">{{ form.content.length }}/700</span>
       </label>
       <textarea
         v-model="form.content"
         class="gi-textarea"
         placeholder="详细说说你的好物心得..."
-        maxlength="500"
+        maxlength="700"
         rows="6"
       ></textarea>
       <div class="gi-textarea-tools">
@@ -560,14 +560,16 @@ async function onAiQuickSuggest() {
   aiMessages.value.push({ role: 'bot', text: '正在根据图片推荐标题…' })
   scrollAiBottom()
   try {
-    const res = await goodItemsApi.aiCopy({
+    // 未央 2026-11-04 · 改走结构化:新 prompt 要求 400-600 字正文,
+    //   走纯文本会白生成一整篇正文只为取标题 → 慢(110s+)且浪费配额
+    const res = await goodItemsApi.aiCopyStructured({
       image_urls: imgs,
       category_code: form.category,
-      user_input: '请只返回一个≤20字的商品标题,不要其他内容'
+      user_input: '请优先给出标题'
     })
-    if (res && res.data && res.data.text) {
-      // 未央 2026-11-04 · 去尾部标点:AI 正文首行常以逗号结尾,直接当标题会带出「...弧度，」
-      const title = res.data.text.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
+    if (res && res.data && res.data.title) {
+      // 后端已剥离尾部标点(沐燊 11/04:剔除标题末尾多余逗号),这里再兜一层
+      const title = res.data.title.replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
       form.title = title
       aiMessages.value.push({ role: 'bot', text: `推荐标题已回填 ✨\n「${title}」` })
     } else {
@@ -778,23 +780,43 @@ async function runAICopy({ auto = false } = {}) {
   aiTaskState.value = 'running'
   showLoadingToast({ message: 'AI 正在根据图片写文案…', forbidClick: true, duration: 0 })
   try {
-    const res = await goodItemsApi.aiCopy({
+    // 未央 2026-11-04 · 改走结构化输出:标题/正文/联盟点评/话题标签 四项一次到位
+    //   (沐燊 11/04:「AI 一并输出话题标签」;此前纯文本 → 标签一直是空的)
+    const res = await goodItemsApi.aiCopyStructured({
       image_urls: imgs,
       category_code: form.category,
       user_input: form.title || ''
     })
-    if (res && res.data && res.data.text) {
-      form.content = res.data.text
-      lastAutoText.value = res.data.text
-      if (!form.title) {
-        // 未央 2026-11-04 · 去尾部标点(同上)
-        const firstLine = res.data.text.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
+    const d = res && res.data
+    if (d && (d.content || d.title)) {
+      const body = d.content || ''
+      form.content = body
+      lastAutoText.value = body
+      // 标题:优先用 AI 给的(后端已去尾标点);没有则从正文首行兜底
+      if (d.title) {
+        form.title = d.title
+      } else if (!form.title && body) {
+        const firstLine = body.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
         if (firstLine.length >= 4) form.title = firstLine
       }
+      // 联盟点评:AI 给的优先,没有则从正文第二段兜底
       if (!reviewText.value) {
-        const lines = res.data.text.trim().split('\n').filter(l => l.trim().length > 10)
-        const review = lines.length > 1 ? lines[1].trim().slice(0, 80) : res.data.text.trim().slice(0, 80)
-        if (review.length >= 10) reviewText.value = review
+        if (d.review && d.review.length >= 10) {
+          reviewText.value = d.review
+        } else {
+          const lines = body.trim().split('\n').filter(l => l.trim().length > 10)
+          const review = lines.length > 1 ? lines[1].trim().slice(0, 80) : body.trim().slice(0, 80)
+          if (review.length >= 10) reviewText.value = review
+        }
+      }
+      // 话题标签:AI 一并输出(去重 + 合并已有)
+      if (Array.isArray(d.tags) && d.tags.length) {
+        const merged = [...form.tags]
+        for (const t of d.tags) {
+          const tag = String(t || '').replace(/^#+\s*/, '').trim()
+          if (tag && !merged.includes(tag) && merged.length < 10) merged.push(tag)
+        }
+        form.tags = merged
       }
       aiTaskState.value = 'done'
       showToast(auto ? 'AI 已根据图片写好文案' : 'AI 文案已填入,可继续编辑')
