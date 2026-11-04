@@ -566,7 +566,8 @@ async function onAiQuickSuggest() {
       user_input: '请只返回一个≤20字的商品标题,不要其他内容'
     })
     if (res && res.data && res.data.text) {
-      const title = res.data.text.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').slice(0, 30)
+      // 未央 2026-11-04 · 去尾部标点:AI 正文首行常以逗号结尾,直接当标题会带出「...弧度，」
+      const title = res.data.text.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
       form.title = title
       aiMessages.value.push({ role: 'bot', text: `推荐标题已回填 ✨\n「${title}」` })
     } else {
@@ -786,7 +787,8 @@ async function runAICopy({ auto = false } = {}) {
       form.content = res.data.text
       lastAutoText.value = res.data.text
       if (!form.title) {
-        const firstLine = res.data.text.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').slice(0, 30)
+        // 未央 2026-11-04 · 去尾部标点(同上)
+        const firstLine = res.data.text.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
         if (firstLine.length >= 4) form.title = firstLine
       }
       if (!reviewText.value) {
