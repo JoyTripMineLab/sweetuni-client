@@ -139,12 +139,40 @@
       </van-swipe>
     </div>
 
-    <!-- 5b. 功能标签栏 · 沐燊 7/13 15:18 恢复 5 个板块入口 · 可向左滑动 · 世界告白日 5 字完整显示 -->
+    <!-- 5b. 功能标签栏 · 2026-11-05 沐燊拍板 · 主线婚嫁业务 8 入口(横滑样式不变)
+         顺序: 甜蜜集市｜备婚百科｜甜蜜地图｜喜事星球｜蜜月宇宙｜沉浸社区｜520世界告白日｜宝贝计划
+         变更: 「喜途掘金」下架本行(迁到页面中后段「喜盟 · 生态联动」第 4 张) · 新增「沉浸社区」
+         甜蜜地图: 旧 /map 已 404(Node 下架), 改跳 Next.js SweetMap /journey -->
     <div class="function-tags">
       <button class="ftag-btn ftag-market" @click="$router.push('/market')">
         <span class="ftag-icon">🛍️</span>
         <span class="ftag-label">甜蜜集市</span>
         <span class="ftag-desc">商家创意</span>
+      </button>
+      <button class="ftag-btn ftag-guide" @click="$router.push('/guide')">
+        <span class="ftag-icon">📚</span>
+        <span class="ftag-label">备婚百科</span>
+        <span class="ftag-desc">全流程指南</span>
+      </button>
+      <button class="ftag-btn ftag-map" @click="goSweetMap">
+        <span class="ftag-icon">🗺️</span>
+        <span class="ftag-label">甜蜜地图</span>
+        <span class="ftag-desc">同城导航</span>
+      </button>
+      <button class="ftag-btn ftag-planet" @click="$router.push('/planet')">
+        <span class="ftag-icon">🪐</span>
+        <span class="ftag-label">喜事星球</span>
+        <span class="ftag-desc">喜事宇宙</span>
+      </button>
+      <button class="ftag-btn ftag-honeymoon" @click="$router.push('/honeymoon')">
+        <span class="ftag-icon">🌙</span>
+        <span class="ftag-label">蜜月宇宙</span>
+        <span class="ftag-desc">仪式延续</span>
+      </button>
+      <button class="ftag-btn ftag-community" @click="$router.push('/community')">
+        <span class="ftag-icon">👥</span>
+        <span class="ftag-label">沉浸社区</span>
+        <span class="ftag-desc">万人共喜</span>
       </button>
       <button class="ftag-btn ftag-confess" @click="$router.push('/520')">
         <svg class="ftag-icon ftag-icon-heart-520" viewBox="0 0 28 26" xmlns="http://www.w3.org/2000/svg" aria-label="520 世界告白日">
@@ -169,36 +197,10 @@
         <span class="ftag-label">世界告白日</span>
         <span class="ftag-desc">全球IP</span>
       </button>
-      <button class="ftag-btn ftag-journey" @click="goJourney">
-        <span class="ftag-icon">⛏️</span>
-        <span class="ftag-label">喜途掘金</span>
-        <span class="ftag-desc">Agent共建</span>
-      </button>
-      <button class="ftag-btn ftag-honeymoon" @click="$router.push('/honeymoon')">
-        <span class="ftag-icon">🌙</span>
-        <span class="ftag-label">蜜月宇宙</span>
-        <span class="ftag-desc">仪式延续</span>
-      </button>
-      <button class="ftag-btn ftag-planet" @click="$router.push('/planet')">
-        <span class="ftag-icon">🪐</span>
-        <span class="ftag-label">喜事星球</span>
-        <span class="ftag-desc">沉浸社区</span>
-      </button>
-      <!-- 沐燊 7/18 11:14 新增 3 大板块 · 8 大板块齐了 -->
-      <button class="ftag-btn ftag-guide" @click="$router.push('/guide')">
-        <span class="ftag-icon">📚</span>
-        <span class="ftag-label">备婚百科</span>
-        <span class="ftag-desc">全流程指南</span>
-      </button>
       <button class="ftag-btn ftag-baby-plan" @click="$router.push('/baby-plan')">
         <span class="ftag-icon">👶</span>
         <span class="ftag-label">宝贝计划</span>
         <span class="ftag-desc">孕育记录</span>
-      </button>
-      <button class="ftag-btn ftag-map" @click="$router.push('/map')">
-        <span class="ftag-icon">🗺️</span>
-        <span class="ftag-label">甜蜜地图</span>
-        <span class="ftag-desc">同城导航</span>
       </button>
     </div>
 
@@ -330,24 +332,35 @@
 
     <div class="bliss-section">
       <div class="section-header">
-        <div class="section-title">喜盟</div>
-        <div class="xi-section-header__more">更多 ›</div>
+        <div class="section-title">喜盟 · 生态联动</div>
+        <div class="xi-section-header__more" @click="onEcoMore">更多 ›</div>
       </div>
 
-      <!-- 上半: 6 大服务入口 (原 section 6 整合 · 设计稿 service-card 横滚) -->
+      <!-- 2026-11-05 沐燊拍板 · 喜盟 = 生态联动品牌区(增值拓展服务) · 横滑卡片样式保留
+           原 6 张服务卡下架: 「世界告白 / 头条情侣」迁到【沉浸社区】(/community)
+                           「甜蜜集市 / 宝贝计划」走 banner 下方主线入口
+                           「匿名情书 / 白首契约」保留在甜蜜服务 3D 轮播
+           「喜途掘金」从 banner 横滑区迁入本区第 4 张 -->
+      <p class="bliss-eco__lead">跨域品牌协力，为婚约文化拓展更多浪漫可能，解锁人设、数字藏品、创意传播等特色服务。</p>
+
       <div class="xi-horizontal-cards">
         <div class="xi-horizontal-cards__track">
           <div
-            v-for="s in blissServices"
-            :key="s.id"
-            class="service-card"
-            @click="onServiceClick(s)"
+            v-for="b in ecoBrands"
+            :key="b.id"
+            class="eco-card"
+            @click="onEcoClick(b)"
           >
-            <img :src="s.cover" :alt="s.title" loading="lazy" class="service-card__img" />
-            <div class="service-overlay">
-              <h4 class="service-overlay__title">{{ s.title }}</h4>
-              <p class="service-overlay__sub">{{ s.sub }}</p>
-              <span class="service-tag">{{ s.tag }}</span>
+            <div class="eco-card__cover" :style="{ '--eco-accent': b.gradient }">
+              <img v-if="b.cover" :src="b.cover" :alt="b.title" class="eco-card__logo" loading="lazy" />
+              <span v-else class="eco-card__seal">{{ b.seal }}</span>
+            </div>
+            <div class="eco-card__body">
+              <div class="eco-card__head">
+                <div class="eco-card__title">{{ b.title }}</div>
+                <span class="eco-card__badge">{{ b.badge }}</span>
+              </div>
+              <div class="eco-card__sub">{{ b.sub }}</div>
             </div>
           </div>
         </div>
@@ -537,6 +550,8 @@ import { showToast, showConfirmDialog } from 'vant'
 import FortuneDialog from '../components/FortuneDialog.vue'
 import LoginDialog from '../components/LoginDialog.vue'
 import BlissHubSheet from '../components/BlissHubSheet.vue'  // 沐燊 7/12 · 喜盟抽屉(7 选项)
+import { ecoBrands as ecoBrandsStatic } from '../data/ecoBrands'  // 2026-11-05 · 喜盟·生态联动品牌(静态兜底)
+import { ecoBrandsApi } from '../api'  // 2026-11-05 · Day 3：品牌卡走后端 eco_brands
 
 const router = useRouter()
 const route = useRoute() // 沐燊 7/8 00:00 · nav-dot 选中判断
@@ -554,6 +569,11 @@ function openBlissHub() {
 // 沐燊 7/14 14:29 · 喜途掘金直接跳转 carousel 引导页（不走 Vue 路由）
 function goJourney() {
   window.location.href = '/lab-static/carousel.html'
+}
+
+// 2026-11-05 · 甜蜜地图: 旧 /map 已 404(Node 下架), SweetMap 实际跑在 Next.js /journey
+function goSweetMap() {
+  window.location.href = '/journey'
 }
 
 // 沐燊 7/12 · 监听抽屉"返回首页"事件 → 滚动到上方喜盟板块
@@ -765,14 +785,49 @@ eventList.value.forEach(e => { e.daysLeft = daysLeftOf(e.date) })
 eventList.value.sort((a, b) => a.daysLeft - b.daysLeft)
 
 // 沐燊 7/7 · 甜蜜喜事 · 6 大服务入口 (复刻设计稿 section 6 service-card · 整合原 section 6 6 个 emoji 入口)
-const blissServices = ref([
-  { id: 1, title: '甜蜜集市', sub: '婚庆好物一站购齐', tag: '热门', cover: '/assets/service-market.jpg', route: '/market' },
-  { id: 2, title: '世界告白', sub: '与万人一起为爱发声', tag: '浪漫', cover: '/assets/service-confess.jpg', route: '/confession' },
-  { id: 3, title: '头条情侣', sub: '分享你们的甜蜜故事', tag: '社区', cover: '/assets/service-couple.jpg', route: '/couple' },
-  { id: 4, title: '匿名情书', sub: '写给心里的那个人', tag: '私密', cover: '/assets/service-letter.jpg', route: '/letter' },
-  { id: 5, title: '宝贝计划', sub: '孕育新生记录点滴', tag: '孕育', cover: '/assets/service-baby.jpg', route: '/baby' },
-  { id: 6, title: '白首契约', sub: '订立婚书见证终身', tag: '仪式', cover: '/assets/service-promise.jpg', route: '/vow' }
-])
+// 2026-11-05 沐燊拍板 · 喜盟 · 生态联动(5 张横滑卡片 · 增值拓展品牌)
+// 原 blissServices 6 卡拆分: 世界告白 + 头条情侣 → 沉浸社区(/community);
+// 甜蜜集市 / 宝贝计划 → banner 下方主线入口; 匿名情书 / 白首契约 → 保留甜蜜服务 3D 轮播
+// ecoBrands 已抽到 src/data/ecoBrands.js（首页与占位详情页共用同一份数据）
+
+// 未央 2026-11-05 · Day 3：先用静态数据渲染首屏，接口成功后用后端 eco_brands 覆盖
+const ecoBrands = ref(ecoBrandsStatic.slice())
+const ecoLoaded = ref(false)
+async function loadEcoBrands() {
+  if (ecoLoaded.value) return
+  try {
+    const env = await ecoBrandsApi.list()
+    if (env && Array.isArray(env.data) && env.data.length) {
+      ecoBrands.value = env.data
+      ecoLoaded.value = true
+    }
+  } catch (e) {
+    console.warn('[home] 生态品牌后端不可用，保持静态数据', e && e.message)
+  }
+}
+
+function onEcoClick(b) {
+  // 沐燊 2026-11-05 19:01 · 喜途掘金已有完整版块(/lab-static/)，点卡片直接进完整版块，不做占位详情页
+  if (b && b.direct) {
+    window.location.href = b.direct
+    return
+  }
+  // 2026-11-05 19:48 · 520.baby 喜事文化甜蜜经济产业联盟是主办方本身，不是加盟商，不进占位页
+  if (b && b.noDetail) {
+    showToast(`${b.title} · ${b.sub}`)
+    return
+  }
+  // 其余 4 张生态卡进占位详情页 /eco/:slug（外链放在详情页里给）
+  if (b && b.slug) {
+    router.push(`/eco/${b.slug}`)
+    return
+  }
+  showToast(`${b && b.title ? b.title : '生态伙伴'} · 敬请期待`)
+}
+
+function onEcoMore() {
+  showToast('生态联动 · 敬请期待')
+}
 
 function onServiceClick(s) {
   showToast(`进入 ${s.title}`)
@@ -921,6 +976,7 @@ const toggleBell = (evt) => {
 
 onMounted(async () => {
   await loadCities()
+  loadEcoBrands()  // 不阻塞首屏：静态数据已在模板里
 
   setInterval(() => {
     currentNoticeIndex.value = (currentNoticeIndex.value + 1) % notices.value.length
@@ -1146,6 +1202,15 @@ onMounted(async () => {
 .ftag-honeymoon .ftag-label { color: #0284c7; }
 .ftag-planet { border-color: #e0d0ff; }
 .ftag-planet .ftag-label { color: #6b21a8; }
+/* 2026-11-05 · 主线 8 入口新增配色: 备婚百科 / 甜蜜地图 / 沉浸社区 / 宝贝计划 */
+.ftag-guide { border-color: #e6f0e0; }
+.ftag-guide .ftag-label { color: #4b7c2f; }
+.ftag-map { border-color: #cfe8e2; }
+.ftag-map .ftag-label { color: #0f766e; }
+.ftag-community { border-color: #ffe2ea; }
+.ftag-community .ftag-label { color: #be123c; }
+.ftag-baby-plan { border-color: #fde8f3; }
+.ftag-baby-plan .ftag-label { color: #d1478c; }
 /* 沐燊 7/13 14:57 · 5 大板块入口增加蜜月宇宙 + 喜事星球 */
 
 /* 5. 活动轮播Banner区 · 沐燊 7/7 21:40 完整规范全参数调整 */
@@ -1655,6 +1720,101 @@ onMounted(async () => {
   font-weight: 600;
   border-radius: var(--xi-radius-xs, 4px);
   backdrop-filter: blur(4px);
+}
+/* 2026-11-05 · 喜盟 · 生态联动 · 5 张横滑卡片(无实拍图, 用品牌色块 + 印章字) */
+.bliss-eco__lead {
+  margin: 0 1rem var(--xi-gap-sm, 6px);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #8a7a78;
+  letter-spacing: 0.2px;
+}
+.eco-card {
+  flex: 0 0 156px;
+  border-radius: var(--xi-radius-lg, 12px);
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+  scroll-snap-align: start;
+  box-shadow: var(--xi-shadow-sm, 0 1px 3px rgba(232,71,124,0.10));
+  border: 1px solid #f4ece9;
+  transition: transform 0.2s ease;
+}
+.eco-card:active { transform: scale(0.97); }
+.eco-card__cover {
+  position: relative;
+  /* 2026-11-05 19:35 沐燊反馈"没之前好看" -> 回退到首版画法：
+     封面区 88px + logo 完整不裁剪 + 各张填满同一 600x360 画布
+     (画布一致 => 5 张卡视觉中轴线一致, 但不靠压小 logo 来做等高) */
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  overflow: hidden;
+}
+/* 品牌 logo 封面：合作方提供图，脚本统一为 600x360 白底画布 */
+.eco-card__logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  padding: 8px 8px 9px;
+  box-sizing: border-box;
+}
+/* 底部品牌色条：用 gradient 字段做视觉系属区分 */
+.eco-card__cover::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: var(--eco-accent, #f0d9df);
+}
+.eco-card__seal {
+  font-family: 'Noto Serif SC', 'STSong', serif;
+  font-size: 34px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.95);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  letter-spacing: 2px;
+}
+/* 角标移到卡片正文行, 不再压在 logo 上(2026-11-05 19:48) */
+.eco-card__badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #fdf0f4;
+  color: #a45a72;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.eco-card__body { padding: 8px 10px 10px; }
+.eco-card__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+.eco-card__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2a2224;
+  letter-spacing: 0.4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eco-card__sub {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #9a8b88;
+  height: 32px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 /* 10b. 甜蜜集市商品横滚 · 设计稿 section 11 + F 横滚升级 */

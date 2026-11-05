@@ -6,6 +6,8 @@ import { showToast } from 'vant'
 import Home from '../views/Home.vue'
 
 const routes = [
+  // 沐燊 2026-09-23 · 正式登录页(密码/验证码/注册),不再用弹窗占位
+  { path: '/login', component: () => import('../views/LoginView.vue'), meta: { title: '登录' } },
   // 现有路由（保留 5/25-5/26 沐燊已实现的）
   { path: '/', component: Home, meta: { title: '520.baby' } },
   { path: '/personal', component: () => import('../views/PersonalCenter.vue') },
@@ -14,12 +16,35 @@ const routes = [
   // 沐燊 7/11 19:34 · 商家详情 / 商品详情 共用同一模板 ProductDetail.vue
   // 由 path 决定 mode: /market/:code/:id = merchant, /product/:id = product
   { path: '/market/:code/:id', component: () => import('../views/ProductDetail.vue'), meta: { title: '商家详情' } },
+  { path: '/product/preview', component: () => import('../views/ProductDetail.vue'), props: { previewMode: true }, meta: { title: '好物预览' } },
   { path: '/product/:id', component: () => import('../views/ProductDetail.vue'), meta: { title: '商品详情' } },
-  { path: '/joyful-journey', component: () => import('../views/JoyfulJourney.vue'), meta: { title: '喜途掘金' } },
+  // 沐燊 7/14 14:29 · 喜途掘金直接跳转 carousel.html / lab-static/，不走 Vue 路由包裹
+  // 删除原 /joyful-journey 和 /joyful-journey-lab 路由 (Vue 骨架 / iframe 包装已废弃)
+  // 沐燊 7/13 13:43 · 5 大板块架构 · S1 /520 世界告白日 (先上这个)
+  { path: '/520', component: () => import('../views/WorldTellLoveDay.vue'), meta: { title: '520 世界告白日' } },
+  // 沐燊 7/13 14:14 · S3 /honeymoon 蜜月宇宙 (沐燊 7/13 14:14 "蜜月" + "明确告诉用户是蜜月旅行")
+  { path: '/honeymoon', component: () => import('../views/HoneymoonUniverse.vue'), meta: { title: '蜜月宇宙' } },
+  // 沐燊 7/13 14:14 · S6 /booklet 订婚书 (3 字工具 "挑喜服 / 择吉日 / 发喜帖 / 订婚书")
+  { path: '/booklet', component: () => import('../views/Booklet.vue'), meta: { title: '订婚书' } },
+  // 沐燊 7/13 13:43 · S2 /planet 喜事星球 (沐燊 5 板块架构 · 沉浸式社区)
+  { path: '/planet', component: () => import('../views/JoyPlanet.vue'), meta: { title: '喜事星球' } },
+  // 沐燊 7/13 13:43 · 5 大板块架构 · S2 /planet 喜事星球 (S2-S5 待后续)
+  // { path: '/planet', component: () => import('../views/JoyPlanet.vue'), meta: { title: '喜事星球' } },
+  // 沐燊 7/12 20:20 好物发布页(设计稿 v1 用户模式完整链路)
+  { path: '/good-item-publish', component: () => import('../views/GoodItemPublish.vue'), meta: { title: '好物发布', requiresAuth: true } },
+  // 未央 B 方案 Day 1 · 2026-10-21 · 创作者端移动 H5 发布页(市级颗粒度 + AI 4 类内容)
+  { path: '/creator/publish', component: () => import('../views/creator/Publish.vue'), meta: { title: '发布作品', requiresAuth: true } },
+  { path: '/good-item-preview', component: () => import('../views/GoodItemPreview.vue'), meta: { title: '好物预览' } },
+  // 沐燊 7/12 22:05 优先级 D：草稿箱页面(2026-09-23 加 requiresAuth · 草稿接口需登录)
+  { path: '/good-item-drafts', component: () => import('../views/GoodItemDrafts.vue'), meta: { title: '草稿箱', requiresAuth: true } },
   { path: '/booking/:id', component: () => import('../views/Booking.vue') },
   { path: '/city', component: () => import('../views/CityList.vue') },
   { path: '/order', component: () => import('../views/OrderQuery.vue') },
   { path: '/confession', component: () => import('../views/Confession.vue') },
+  // 2026-11-05 沐燊主页改版 · 沉浸社区(承接原首页喜盟的「世界告白」「头条情侣」)
+  { path: '/community', component: () => import('../views/Community.vue'), meta: { title: '沉浸社区' } },
+  // 2026-11-05 沐燊拍板 · 喜盟·生态联动 5 个合作品牌的占位详情页
+  { path: '/eco/:slug', component: () => import('../views/EcoDetail.vue'), meta: { title: '喜盟 · 生态联动' } },
   { path: '/couple', component: () => import('../views/Couple.vue') },
   { path: '/letter', component: () => import('../views/Letter.vue') },
   { path: '/baby', component: () => import('../views/Baby.vue') },
@@ -47,10 +72,18 @@ const routes = [
   // 🎉 喜事宇宙新增路由（未央 6/29 火力全开上线 · 一个一个上）
   { path: '/news',         component: () => import('../views/News.vue'), meta: { title: '喜讯' } },
   { path: '/works',        component: () => import('../views/Works.vue'), meta: { devOnly: true, title: '喜阅' } },
-  { path: '/calendar',     component: () => import('../views/Calendar.vue'), meta: { devOnly: true, title: '喜庆' } },
+  { path: '/calendar',     component: () => import('../views/Calendar.vue'), meta: { devOnly: true, title: '佳期有约' } },
   { path: '/fortune',      component: () => import('../views/Fortune.vue'), meta: { devOnly: true, title: '喜签' } },
   { path: '/profile/album', component: () => import('../views/Album.vue'), meta: { devOnly: true, title: '我的喜册' } },
-  { path: '/event/group-wedding', component: () => import('../views/GroupWedding.vue'), meta: { devOnly: true, title: '集体婚礼' } }
+
+  // 沐燊 7/18 11:14 · 8 大板块新增 3 个(备婚百科 / 宝贝计划 / 甜蜜地图)
+  // 沐燊 7/21 12:01 B 方案 · /map 路由下线 · nginx location /map/ alias 到 dist/sweet-map/ 独立站
+  { path: '/guide', component: () => import('../views/Guide.vue'), meta: { title: '备婚百科' } },
+  { path: '/baby-plan', component: () => import('../views/BabyPlan.vue'), meta: { title: '宝贝计划' } },
+  // /map 路由已下线（沐燊 7/21 12:01 B 方案）— Map.vue 保留作为回滚备份
+
+  { path: '/event/group-wedding', component: () => import('../views/GroupWedding.vue'), meta: { devOnly: true, title: '集体婚礼' } },
+  { path: '/demo/color', component: () => import('../components/ColorExtractDemo.vue'), meta: { title: '图片取色演示', devOnly: true } },
 ]
 
 const router = createRouter({
@@ -69,17 +102,16 @@ router.beforeEach((to, from, next) => {
     next()
     return
   }
-  // 喜事宇宙需要登录的页面
+  // 需要登录的页面
   if (to.meta && to.meta.requiresAuth) {
     const token = localStorage.getItem('user_token')
     if (!token) {
       setTimeout(() => {
         showToast({ message: '请先登录', duration: 1500 })
       }, 0)
-      // 暂存到 localStorage 让用户登录后跳回
+      // 暂存目标页,登录成功后由 LoginView 消费并跳回
       localStorage.setItem('redirect_after_login', to.fullPath)
-      // 跳到登录占位（沐燊可以后续接入）
-      next('/personal')
+      next('/login')
       return
     }
   }

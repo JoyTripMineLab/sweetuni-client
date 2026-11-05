@@ -175,4 +175,12 @@ export const pricingApi = {
   factors: () => api.get('/pricing/factors'),
 }
 
+// 未央 2026-11-05 · 喜盟生态联动 Day 3:品牌卡数据 + 上线提醒/咨询合作留资
+// 数据源 eco_brands(后端),失败时视图回落 src/data/ecoBrands.js 静态数据
+export const ecoBrandsApi = {
+  list: () => api.get('/eco-brands', { timeout: 8000 }),
+  detail: (slug) => api.get(`/eco-brands/${encodeURIComponent(slug)}`, { timeout: 8000 }),
+  lead: (slug, data) => api.post(`/eco-brands/${encodeURIComponent(slug)}/leads`, data, { timeout: 15000 }),
+}
+
 export default api
