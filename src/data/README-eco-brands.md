@@ -82,3 +82,27 @@ import { ecoBrands, findEcoBrand } from '../data/ecoBrands'
 - 喜途掘金：已有完整版块，点击直进 `/lab-static/carousel.html`
 - 520.baby：主办方（喜事文化甜蜜经济产业联盟），点击只提示全称
 - 鲸起未泱：品牌名 2026-11-05 20:04 由「鲸起未央」正名（末字改泱），logo 一并换新
+
+## 六、Day 3 真实后端（2026-11-05 22:20 上线）
+
+**数据源已从纯前端改为后端表**，`src/data/ecoBrands.js` 降级为「首屏 + 接口失败兜底」。
+
+| 层 | 位置 |
+|---|---|
+| 表 | `eco_brands`（品牌卡，含 intro/services JSON、direct/no_detail/status/sort_order/is_active）· `eco_leads`（留资） |
+| 建表/种子 | `api/sql/2026-11-05-eco-brands.sql` · `api/scripts/seed-eco-brands.js` |
+| 接口 | `GET /api/eco-brands` · `GET /api/eco-brands/:slug` · `POST /api/eco-brands/:slug/leads` |
+| 前端 | `src/api/index.js` 的 `ecoBrandsApi`；Home 首屏静态 + 接口覆盖；EcoDetail 详情 + 留资弹层 |
+
+**运营改文案改库即可**，不用重新构建前端；改完刷新页面生效（列表无缓存）。
+
+**新增合作方上线流程（Day 3 之后）**：
+
+```
+1. 图 → client/public/eco-brands/<slug>.jpg
+2. 插库：INSERT INTO eco_brands (...)  （或先加进 ecoBrands.js 再跑一次 seed，已存在 slug 会 skip）
+3. 若希望不构建也能上线 → 只做第 2 步；静态文件若也新增图，图要随构建发布
+4. 校验：GET /api/eco-brands 里有该 slug；/eco/<slug> 200
+```
+
+**留资注意**：`kind` 只接受 `notify` / `consult`；`contact` 3~128 字符；同 IP + 品牌 + kind 60 秒内只落一条（防连点）；查询用 `SELECT * FROM eco_leads ORDER BY id DESC`。
