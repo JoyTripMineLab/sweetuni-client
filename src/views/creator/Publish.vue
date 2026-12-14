@@ -36,6 +36,25 @@
         <p class="cr-hint">同城匹配 · 作品按城市展示给本地访客</p>
       </section>
 
+      <!-- P2 · 社区渠道分流（喜事星球 / 蜜月宇宙 / 宝贝计划 / 备婚百科） -->
+      <section v-if="channels.length" class="cr-card">
+        <label class="cr-label">🪐 发布到哪个版块</label>
+        <div class="cr-channels">
+          <button
+            v-for="ch in channels"
+            :key="ch.code"
+            type="button"
+            class="cr-channel"
+            :class="{ 'is-active': community === ch.code }"
+            @click="community = ch.code"
+          >
+            <span class="cr-channel__emoji">{{ channelEmoji(ch.code) }}</span>
+            <span class="cr-channel__label">{{ ch.label }}</span>
+          </button>
+        </div>
+        <p class="cr-hint">{{ channelHint }}</p>
+      </section>
+
       <!-- Step 2 · 素材上传(9 图位分区) -->
       <section class="cr-card">
         <div class="cr-label-row">
@@ -161,9 +180,10 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { showToast, showLoadingToast, closeToast } from 'vant'
 import { publishApi } from '../../api'
+import { getPublishOptions } from '../../utils/publishHandler'
 import { getCities } from '../../api/merchants'
 import { DEFAULT_CITY } from '../../composables/useCity'
 import { usePublishStyle } from '../../composables/usePublishStyle'
@@ -172,6 +192,47 @@ import { usePublishDraft } from '../../composables/usePublishDraft'
 import { usePublishMedia, SLOTS, GROUP_LABEL } from '../../composables/usePublishMedia'
 
 const router = useRouter()
+const route = useRoute()
+
+// P1（2026-11-06）：模板由服务端 /api/publish/options 下发，前端不硬编码能力边界
+const templateCode = ref('')
+const templateLabel = ref('')
+const reviewPolicy = ref('auto')
+
+// P2（2026-11-06）：社区渠道分流，渠道清单由 /api/publish/options 权威下发
+const channels = ref([])
+const community = ref('xishi')
+const CHANNEL_EMOJI = { xishi: '🪐', moon: '🌙', baby: '👶', knowledge: '📚' }
+const channelEmoji = (code) => CHANNEL_EMOJI[code] || '✨'
+const channelHint = computed(() => {
+  const ch = channels.value.find((c) => c.code === community.value)
+  return ch ? `${ch.desc} · 发布后展示在「${ch.label}」` : '发布后展示在所选版块'
+})
+
+onMounted(async () => {
+  const opts = await getPublishOptions()
+  const own = opts?.templates?.find(t => t.code === 'user.story')
+  const wish = String(route.query.template || '')
+  // 渠道清单（服务端下发；不可用时给四个默认渠道，保持可用）
+  channels.value = Array.isArray(opts?.channels) && opts.channels.length
+    ? opts.channels
+    : [
+        { code: 'xishi', label: '喜事星球', desc: '婚礼筹备、喜事记录、好物心得' },
+        { code: 'moon', label: '蜜月宇宙', desc: '蜜月行程、目的地攻略、旅途故事' },
+        { code: 'baby', label: '宝贝计划', desc: '备孕、孕期、育儿经验与清单' },
+        { code: 'knowledge', label: '备婚百科', desc: '备婚流程、避坑指南、专业问答' },
+      ]
+  const want = String(route.query.community || opts?.default_channel || 'xishi')
+  if (channels.value.some((c) => c.code === want)) community.value = want
+  if (own) {
+    templateCode.value = own.code
+    templateLabel.value = own.label
+    reviewPolicy.value = own.review || 'auto'
+  } else if (wish === 'user.story') {
+    // options 暂不可用但服务端入口指定了模板：仍可提交，服务端会兜底判权
+    templateCode.value = 'user.story'
+  }
+})
 
 // ---- 城市选择:全国地级区划(沐燊 2026-11-04 13:21 拍板:底层库一次性收录全部,南阳做示范起点) ----
 // 未央 2026-11-04:原硬编码 6 个城市,且区划码全错位(无锡写成 320500=苏州码)→ 改为拉 /api/cities
@@ -347,7 +408,8 @@ async function onSubmit() {
   showLoadingToast({ message: '正在发布…', forbidClick: true, duration: 0 })
   try {
     const res = await publishApi.create({
-      type: 'ugc',
+      // P1：优先走 template_code（服务端唯一判权），老字段 type 保留兼容
+      ...(templateCode.value ? { template_code: templateCode.value } : { type: 'ugc' }),
       title: generated.value.title.trim(),
       content: generated.value.description || '',
       images,
@@ -355,9 +417,19 @@ async function onSubmit() {
       tags: generated.value.tags || [],
       city_code: city.value.code,
       city_name: city.value.name,
+      community: community.value || null,
     })
     closeToast()
     const newId = res?.data?.id
+
+    // P1：需人工审核的模板返回 status=pending（无 id），提示待审并回列表
+    if (res?.data?.status === 'pending') {
+      clear()
+      showToast({ message: '已提交审核，通过后自动发布', duration: 2200 })
+      setTimeout(() => router.back(), 800)
+      return
+    }
+
     // 发布成功: 清草稿, 跳详情(replace 防止返回又回到填了一半的表单)
     clear()
     showToast({ message: '🎉 作品已发布', duration: 1800 })
@@ -391,6 +463,14 @@ watchDraft(() => draftPayload())
 .cr-body { padding: 12px 16px 96px; }
 .cr-card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
 .cr-label { font-size: 14px; font-weight: 600; color: #333; }
+.cr-channels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.cr-channel {
+  display: flex; align-items: center; gap: 6px; justify-content: center;
+  padding: 10px 8px; border: 1px solid #eee; border-radius: 10px;
+  background: #fff; font-size: 13px; color: #555; cursor: pointer;
+}
+.cr-channel.is-active { border-color: #ff4d7d; color: #ff4d7d; background: #fff5f8; font-weight: 600; }
+.cr-channel__emoji { font-size: 15px; }
 .cr-label-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .cr-sub { font-style: normal; font-size: 11px; color: #999; font-weight: 400; }
 .cr-count { font-size: 12px; color: #999; }
