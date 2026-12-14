@@ -71,11 +71,12 @@ export const ecoBrands = [
     intro: [],
     services: [],
     gradient: 'linear-gradient(135deg, #f3d79c 0%, #bd8f3f 100%)',
-    // 沐燊 2026-11-05 19:01：喜途掘金已有完整版块（/lab-static/），不做占位详情页
+    // 沐燊 2026-11-05 19:01：喜途掘金已有完整版块，不做占位详情页
+    // 未央 2026-12-01 16:xx A 方案：实验舱迁到 xitujuejin.com 自持，卡片直指新域名首页
     // 首页卡片点击 → 直接进完整版块，不经过 /eco/xitu 占位页
-    direct: '/lab-static/carousel.html',
+    direct: 'https://xitujuejin.com/carousel.html',
     status: '已上线',
-    link: '/lab-static/carousel.html'
+    link: 'https://xitujuejin.com/carousel.html'
   },
   {
     id: 4,
