@@ -15,6 +15,9 @@
       </div>
     </div>
 
+    <!-- P3 广告位：首页顶部 Banner（定时上下架 + 多图轮播） -->
+    <AdSlot slot="home_banner" :height="150" />
+
     <!-- 2. 滚动公告区 -->
     <div class="notice-bar" @click="goNoticeDetail">
       <div class="notice-left">
@@ -74,7 +77,7 @@
         </div>
         <span>择吉日</span>
       </div>
-      <div class="action-btn action-btn--red" @click="$router.push('/invitation')">
+      <div class="action-btn action-btn--red" @click="$router.push('/invitation/templates')">
         <div class="action-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
@@ -519,6 +522,12 @@
         <span class="sep">|</span>
         <span>网站名称：甜蜜联盟</span>
       </div>
+      <!-- 未央 2026-12-01 · A 方案：520 站点入口指向喜途掘金实验舱(xitujuejin.com 自持) -->
+      <div class="footer-line">
+        <a href="https://xitujuejin.com/" target="_blank" rel="noopener">⛏️ 喜途掘金 · 实验舱</a>
+        <span class="sep">|</span>
+        <span>联盟生态板块</span>
+      </div>
       <div class="footer-line">
         <a href="http://agentfirst.world" target="_blank">🤖 Agent 友好</a>
         <span class="sep">|</span>
@@ -543,6 +552,7 @@
 </template>
 
 <script setup>
+import AdSlot from '../components/AdSlot.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useCity } from '../composables/useCity'
@@ -566,9 +576,10 @@ function openBlissHub() {
   showBlissHub.value = true
 }
 
-// 沐燊 7/14 14:29 · 喜途掘金直接跳转 carousel 引导页（不走 Vue 路由）
+// 沐燊 7/14 14:29 · 喜途掘金直接跳转 3D 引导页（不走 Vue 路由）
+// 未央 2026-12-01 · A 方案：实验舱由 xitujuejin.com 自持，不再走 520 的 /lab-static/ 相对路径
 function goJourney() {
-  window.location.href = '/lab-static/carousel.html'
+  window.location.href = 'https://xitujuejin.com/carousel.html'
 }
 
 // 2026-11-05 · 甜蜜地图: 旧 /map 已 404(Node 下架), SweetMap 实际跑在 Next.js /journey
@@ -883,7 +894,7 @@ let stack3dStartX = 0
 // 沐燊 7/7 20:44 新增轮播 · 3D 下方 210px · 原四宫位置
 const subCarouselSlides = ref([
   { id: 1, tag: '精选', title: '喜事百科', sub: '南阳首届集体婚礼 · 万人为爱发声', cover: '/assets/banner-wedding.jpg', route: '/event/group-wedding' },
-  { id: 2, tag: '热门', title: '喜帖定制季', sub: '金箔手写送专属祝福', cover: '/assets/product-invitation.jpg', route: '/invitation' },
+  { id: 2, tag: '热门', title: '喜帖定制季', sub: '金箔手写送专属祝福', cover: '/assets/product-invitation.jpg', route: '/invitation/templates' },
   { id: 3, tag: '推荐', title: '锦绣嫁衣专场', sub: '龙凤褂/秀禾服/明制大婚', cover: '/assets/banner-dress.jpg', route: '/wedding-dress' },
   { id: 4, tag: '活动', title: '宝贝计划启航', sub: '记录孕育每一刻', cover: '/assets/service-baby.jpg', route: '/baby' }
 ])
