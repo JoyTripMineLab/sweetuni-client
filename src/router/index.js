@@ -12,6 +12,8 @@ const routes = [
   { path: '/', component: Home, meta: { title: '520.baby' } },
   { path: '/personal', component: () => import('../views/PersonalCenter.vue') },
   { path: '/market', component: () => import('../views/MarketIndex.vue') },
+  // P4 · 2026-11-06 甜蜜集市主题合集详情（必须放在 /market/:code/:id 之前）
+  { path: '/market/theme/:id', component: () => import('../views/ThemeDetail.vue'), meta: { title: '主题合集' } },
   { path: '/market/:code', component: () => import('../views/IndustryList.vue') },
   // 沐燊 7/11 19:34 · 商家详情 / 商品详情 共用同一模板 ProductDetail.vue
   // 由 path 决定 mode: /market/:code/:id = merchant, /product/:id = product
@@ -37,6 +39,8 @@ const routes = [
   { path: '/good-item-preview', component: () => import('../views/GoodItemPreview.vue'), meta: { title: '好物预览' } },
   // 沐燊 7/12 22:05 优先级 D：草稿箱页面(2026-09-23 加 requiresAuth · 草稿接口需登录)
   { path: '/good-item-drafts', component: () => import('../views/GoodItemDrafts.vue'), meta: { title: '草稿箱', requiresAuth: true } },
+  // P2（2026-11-06）：我的发布 + 审核通知（驳回原因、重投）
+  { path: '/my-posts', component: () => import('../views/MyPublish.vue'), meta: { title: '我的发布', requiresAuth: true } },
   { path: '/booking/:id', component: () => import('../views/Booking.vue') },
   { path: '/city', component: () => import('../views/CityList.vue') },
   { path: '/order', component: () => import('../views/OrderQuery.vue') },
@@ -53,6 +57,11 @@ const routes = [
   { path: '/wedding-dress', component: () => import('../views/WeddingDress.vue'), meta: { title: '挑喜服' } },
   { path: '/dress/:tag', component: () => import('../views/WeddingDress.vue'), meta: { title: '挑喜服' } },
   { path: '/invitation', component: () => import('../views/Invitation.vue'), meta: { title: '发喜帖' } },
+  // 未央 2026-12-04 · 发喜帖一期：模板推荐页（复刻婚贝四段式 + 共创预留）
+  { path: '/invitation/templates', component: () => import('../views/InvitationTemplates.vue'), meta: { title: '喜帖模板' } },
+  { path: '/invitation/templates/list', component: () => import('../views/InvitationTemplateList.vue'), meta: { title: '模板列表' } },
+  // 未央 2026-12-04 · 我的喜帖：我发出的喜帖 + 我创建的模板
+  { path: '/invitation/mine', component: () => import('../views/MyInvitations.vue'), meta: { title: '我的喜帖' } },
   // 原婚嫁喜帖编辑器(沐燊 7/9 场景升级后保留)· 从 /invitation/wedding 进入
   { path: '/invitation/wedding', component: () => import('../views/WeddingInvitation.vue'), meta: { title: '电子喜帖 · 婚嫁' } },
   // 5 大非婚嫁场景 + 邀请函详情(沐燊 7/9 14:28 PRD 第一阶段)
