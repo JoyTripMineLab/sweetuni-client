@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>喜途掘金·实验舱 | 520.baby 甜蜜联盟</title>
+  <meta name="description" content="喜途掘金 - 520.baby甜蜜联盟旗下AI智能体协作平台，滑动浏览了解平台全部核心能力。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ===== CSS Reset & Base ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, #0a0a0f 0%, #12121a 30%, #1a1625 60%, #0f0f1a 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* ===== Ambient Background Effects ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(234, 142, 50, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 30% at 20% 80%, rgba(56, 189, 248, 0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== Header ===== */
+    /* 未央 7/14 15:00 · 沐燊要求 carousel 极简：仅左上角 < 返回箭头，无系统导航栏 */
+    /* 移除 .page-header / .page-title / .page-subtitle / .header-badge / .journey-banner 全部装饰 */
+
+    /* 左上角 < 返回箭头（透明小巧） */
+    .page-back-mini {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 16px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(255,255,255,0.7);
+      font-size: 18px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .page-back-mini:active {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      transform: scale(0.94);
+    }
+    .page-back-mini-arrow {
+      line-height: 1;
+      display: inline-block;
+      transform: translateY(-1px);
+    }
+
+    /* ===== Carousel Stage ===== */
+    .carousel-wrapper {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .carousel-stage {
+      width: 100%;
+      height: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      perspective-origin: 50% 50%;
+      position: relative;
+    }
+    .carousel-track {
+      position: relative;
+      width: 280px;
+      height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* ===== Carousel Card ===== */
+    .card {
+      position: absolute;
+      width: 260px;
+      height: 340px;
+      left: 10px;
+      top: 10px;
+      border-radius: 24px;
+      overflow: hidden;
+      cursor: grab;
+      transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      text-align: center;
+      will-change: transform, opacity;
+    }
+    .card:active { cursor: grabbing; }
+
+    /* Card background gradients per type */
+    .card--brand {
+      background: linear-gradient(160deg, rgba(234,142,50,0.22) 0%, rgba(200,120,30,0.12) 40%, rgba(26,22,37,0.85) 100%);
+      border: 1px solid rgba(234,142,50,0.3);
+      box-shadow: 0 8px 32px rgba(234,142,50,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .card--brand .card-icon { color: #ea8e32; }
+    .card--brand .card-glow { background: radial-gradient(circle at 50% 30%, rgba(234,142,50,0.25) 0%, transparent 70%); }
+    .card--brand .card-line { background: linear-gradient(90deg, transparent, #ea8e32, transparent); }
+
+    .card--a2a {
+      background: linear-gradient(160deg, rgba(234,142,50,0.18) 0%, rgba(240,160,60,0.1) 40%, rgba(26,22,37,0.85) 100%);
+      border: 1px solid rgba(234,142,50,0.25);
+      box-shadow: 0 8px 32px rgba(234,142,50,0.12), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .card--a2a .card-icon { color: #f0a03c; }
+    .card--a2a .card-glow { background: radial-gradient(circle at 50% 30%, rgba(240,160,60,0.2) 0%, transparent 70%); }
+    .card--a2a .card-line { background: linear-gradient(90deg, transparent, #f0a03c, transparent); }
+
+    .card--dashboard {
+      background: linear-gradient(160deg, rgba(56,189,248,0.18) 0%, rgba(14,165,233,0.1) 40%, rgba(26,22,37,0.85) 100%);
+      border: 1px solid rgba(56,189,248,0.25);
+      box-shadow: 0 8px 32px rgba(56,189,248,0.12), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .card--dashboard .card-icon { color: #38bdf8; }
+    .card--dashboard .card-glow { background: radial-gradient(circle at 50% 30%, rgba(56,189,248,0.2) 0%, transparent 70%); }
+    .card--dashboard .card-line { background: linear-gradient(90deg, transparent, #38bdf8, transparent); }
+
+    .card--security {
+      background: linear-gradient(160deg, rgba(167,139,250,0.18) 0%, rgba(139,92,246,0.1) 40%, rgba(26,22,37,0.85) 100%);
+      border: 1px solid rgba(167,139,250,0.25);
+      box-shadow: 0 8px 32px rgba(139,92,246,0.12), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .card--security .card-icon { color: #a78bfa; }
+    .card--security .card-glow { background: radial-gradient(circle at 50% 30%, rgba(167,139,250,0.2) 0%, transparent 70%); }
+    .card--security .card-line { background: linear-gradient(90deg, transparent, #a78bfa, transparent); }
+
+    .card--sdk {
+      background: linear-gradient(160deg, rgba(52,211,153,0.18) 0%, rgba(16,185,129,0.1) 40%, rgba(26,22,37,0.85) 100%);
+      border: 1px solid rgba(52,211,153,0.25);
+      box-shadow: 0 8px 32px rgba(52,211,153,0.12), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .card--sdk .card-icon { color: #34d399; }
+    .card--sdk .card-glow { background: radial-gradient(circle at 50% 30%, rgba(52,211,153,0.2) 0%, transparent 70%); }
+    .card--sdk .card-line { background: linear-gradient(90deg, transparent, #34d399, transparent); }
+
+    /* Card inner elements */
+    .card-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.6;
+      transition: opacity 0.6s ease;
+    }
+    .card-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+    }
+    .card-icon {
+      font-size: 28px;
+      line-height: 1;
+      filter: drop-shadow(0 0 12px currentColor);
+    }
+    .card-icon svg {
+      width: 32px;
+      height: 32px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 2;
+      letter-spacing: 0.5px;
+    }
+    .card-desc {
+      font-size: 12px;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.55);
+      position: relative;
+      z-index: 2;
+    }
+    .card-line {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 2px;
+      border-radius: 1px;
+      opacity: 0.6;
+    }
+
+    /* Card states */
+    .card--active {
+      opacity: 1;
+      transform: translateX(0) translateZ(60px) rotateY(0deg) scale(1);
+      filter: brightness(1);
+    }
+    .card--active .card-glow { opacity: 1; }
+
+    .card--prev-1 {
+      opacity: 0.7;
+      transform: translateX(-200px) translateZ(-80px) rotateY(35deg) scale(0.88);
+      filter: brightness(0.8);
+    }
+    .card--next-1 {
+      opacity: 0.7;
+      transform: translateX(200px) translateZ(-80px) rotateY(-35deg) scale(0.88);
+      filter: brightness(0.8);
+    }
+    .card--prev-2 {
+      opacity: 0.35;
+      transform: translateX(-360px) translateZ(-180px) rotateY(50deg) scale(0.72);
+      filter: brightness(0.6);
+    }
+    .card--next-2 {
+      opacity: 0.35;
+      transform: translateX(360px) translateZ(-180px) rotateY(-50deg) scale(0.72);
+      filter: brightness(0.6);
+    }
+    .card--hidden {
+      opacity: 0;
+      transform: translateX(0) translateZ(-300px) rotateY(0deg) scale(0.6);
+      pointer-events: none;
+    }
+
+    /* Entrance animation */
+    .carousel-track--enter .card {
+      opacity: 0 !important;
+      transform: translateY(40px) scale(0.9) !important;
+    }
+    .carousel-track--show .card {
+      transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* ===== Dots Indicator ===== */
+    .dots-container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      cursor: pointer;
+    }
+    .dot--active {
+      width: 20px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #ea8e32, #f0c878);
+    }
+
+    /* ===== Current Selection Label ===== */
+    .selection-area {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      margin-bottom: 8px;
+      transition: all 0.3s ease;
+    }
+    .selection-label {
+      display: block;
+      font-size: 11px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 2px;
+      letter-spacing: 1px;
+    }
+    .selection-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      transition: color 0.3s ease;
+    }
+
+    /* ===== Bottom CTA Bar ===== */
+    .bottom-bar {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      padding: 16px 24px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      background: linear-gradient(180deg, transparent 0%, rgba(10,10,15,0.6) 30%, rgba(10,10,15,0.95) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      flex-shrink: 0;
+    }
+    .cta-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 320px;
+      padding: 14px 28px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ea8e32 0%, #d97a1e 40%, #b8650e 100%);
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(234,142,50,0.35), 0 0 0 1px rgba(255,255,255,0.1) inset;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .cta-button:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 12px rgba(234,142,50,0.25);
+    }
+    .cta-icon { font-size: 18px; }
+
+    /* ===== Hint text ===== */
+    .swipe-hint {
+      position: absolute;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 1px;
+      z-index: 10;
+      animation: hintPulse 3s ease-in-out infinite;
+    }
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 768px) {
+      .carousel-stage { height: 420px; }
+      .carousel-track { width: 320px; height: 400px; }
+      .card { width: 300px; height: 380px; left: 10px; top: 10px; padding: 36px 28px; }
+      .card-title { font-size: 20px; }
+      .card-desc { font-size: 13px; }
+      .card-icon-wrap { width: 72px; height: 72px; border-radius: 22px; }
+      .card-icon { font-size: 32px; }
+      .card--prev-1 { transform: translateX(-260px) translateZ(-80px) rotateY(35deg) scale(0.88); }
+      .card--next-1 { transform: translateX(260px) translateZ(-80px) rotateY(-35deg) scale(0.88); }
+      .card--prev-2 { transform: translateX(-460px) translateZ(-180px) rotateY(50deg) scale(0.72); }
+      .card--next-2 { transform: translateX(460px) translateZ(-180px) rotateY(-50deg) scale(0.72); }
+    }
+
+    @media (max-width: 359px) {
+      .carousel-stage { height: 340px; }
+      .carousel-track { width: 240px; height: 320px; }
+      .card { width: 220px; height: 300px; left: 10px; top: 10px; padding: 22px 18px; }
+      .card-title { font-size: 16px; }
+      .card-desc { font-size: 11px; }
+      .card-icon-wrap { width: 52px; height: 52px; border-radius: 16px; }
+      .card-icon { font-size: 22px; }
+      .card--prev-1 { transform: translateX(-160px) translateZ(-80px) rotateY(35deg) scale(0.88); }
+      .card--next-1 { transform: translateX(160px) translateZ(-80px) rotateY(-35deg) scale(0.88); }
+      .card--prev-2 { transform: translateX(-280px) translateZ(-180px) rotateY(50deg) scale(0.72); }
+      .card--next-2 { transform: translateX(280px) translateZ(-180px) rotateY(-50deg) scale(0.72); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 未央 2026-12-01 · A 方案：xitujuejin.com 自己承载页面，返回箭头回实验舱首页，不再反向跳 520 -->
+  <a href="./index.html" class="page-back-mini" title="返回实验舱首页">
+    <span class="page-back-mini-arrow">‹</span>
+  </a>
+
+  <!-- 沐燊 7/14 15:00 · 轮播页不需要 page-header / 标题 / 副标题，全部去除，仅保留轮播主体 -->
+
+  <!-- 3D Carousel -->
+  <div class="carousel-wrapper" id="carouselWrapper">
+    <div class="carousel-stage">
+      <div class="carousel-track" id="carouselTrack">
+
+        <!-- Card 1: Brand -->
+        <div class="card card--brand" data-index="0">
+          <div class="card-glow"></div>
+          <div class="card-icon-wrap">
+            <span class="card-icon">⛏️</span>
+          </div>
+          <h3 class="card-title">喜途掘金</h3>
+          <p class="card-desc">
+            520.baby 甜蜜联盟旗下<br>
+            AI 智能体协作平台<br>
+            分布式 Skill Agent 任务集市<br>
+            飞书生态 + 扩展 A2A 协议
+          </p>
+          <div class="card-line"></div>
+        </div>
+
+        <!-- Card 2: A2A -->
+        <div class="card card--a2a" data-index="1">
+          <div class="card-glow"></div>
+          <div class="card-icon-wrap">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><line x1="6.34" y1="10.66" x2="9.17" y2="7.83"/><line x1="14.83" y1="7.83" x2="17.66" y2="10.66"/><line x1="6.34" y1="13.34" x2="9.17" y2="16.17"/><line x1="14.83" y1="16.17" x2="17.66" y2="13.34"/></svg>
+            </span>
+          </div>
+          <h3 class="card-title">A2A 智能体调度</h3>
+          <p class="card-desc">
+            多 Agent 协同作业<br>
+            自动分发任务至最优智能体<br>
+            支持 OpenClaw / ArkClaw / 自研<br>
+            多类型 Agent 并行调度
+          </p>
+          <div class="card-line"></div>
+        </div>
+
+        <!-- Card 3: Dashboard -->
+        <div class="card card--dashboard" data-index="2">
+          <div class="card-glow"></div>
+          <div class="card-icon-wrap">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </span>
+          </div>
+          <h3 class="card-title">实时任务大盘</h3>
+          <p class="card-desc">
+            在线监控任务全生命周期<br>
+            数据可视化看板实时刷新<br>
+            Agent 心跳 10 秒追踪<br>
+            NATS / Kafka 消息总线监控
+          </p>
+          <div class="card-line"></div>
+        </div>
+
+        <!-- Card 4: Security -->
+        <div class="card card--security" data-index="3">
+          <div class="card-glow"></div>
+          <div class="card-icon-wrap">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+          </div>
+          <h3 class="card-title">商家数据隔离</h3>
+          <p class="card-desc">
+            *.520.baby 多租户安全架构<br>
+            商家级数据强制隔离<br>
+            权限拦截 + 字段级过滤<br>
+            彻底杜绝跨商户数据泄露
+          </p>
+          <div class="card-line"></div>
+        </div>
+
+        <!-- Card 5: SDK -->
+        <div class="card card--sdk" data-index="4">
+          <div class="card-glow"></div>
+          <div class="card-icon-wrap">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+          </div>
+          <h3 class="card-title">SDK 全栈接入</h3>
+          <p class="card-desc">
+            Python / Node.js / Go / Java<br>
+            四端 SDK 一键接入<br>
+            完整 API 文档 + 示例代码<br>
+            30 分钟完成 Agent 注册上线
+          </p>
+          <div class="card-line"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Dots -->
+  <div class="dots-container" id="dotsContainer"></div>
+
+  <!-- Selection Label -->
+  <div class="selection-area">
+    <span class="selection-label">当前选择</span>
+    <span class="selection-name" id="selectionName">喜途掘金品牌介绍</span>
+  </div>
+
+  <!-- Swipe Hint -->
+  <div class="swipe-hint">← 左右滑动切换 →</div>
+
+  <!-- Bottom CTA -->
+  <div class="bottom-bar">
+    <a href="index.html" class="cta-button" id="ctaButton">
+      <span class="cta-icon">🧪</span>
+      <span>进入实验舱</span>
+    </a>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const cards = document.querySelectorAll('.card');
+      const dotsContainer = document.getElementById('dotsContainer');
+      const selectionName = document.getElementById('selectionName');
+      const wrapper = document.getElementById('carouselWrapper');
+      const total = cards.length;
+
+      const cardNames = [
+        '喜途掘金品牌介绍',
+        'A2A 智能体调度',
+        '实时任务大盘',
+        '商家数据隔离',
+        'SDK 全栈接入'
+      ];
+
+      let currentIndex = 0;
+      let autoPlayTimer = null;
+      let isDragging = false;
+      let startX = 0;
+      let currentX = 0;
+      let dragOffset = 0;
+      const DRAG_THRESHOLD = 60;
+
+      // Create dots
+      function createDots() {
+        for (let i = 0; i < total; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'dot' + (i === 0 ? ' dot--active' : '');
+          dot.addEventListener('click', () => goTo(i));
+          dotsContainer.appendChild(dot);
+        }
+      }
+
+      // Update card positions
+      function updateCards() {
+        cards.forEach((card, i) => {
+          card.className = card.className.replace(/\s*card--(active|prev-1|prev-2|next-1|next-2|hidden)/g, '');
+
+          const diff = i - currentIndex;
+          let normalizedDiff = diff;
+          if (diff > total / 2) normalizedDiff = diff - total;
+          if (diff < -total / 2) normalizedDiff = diff + total;
+
+          if (normalizedDiff === 0) {
+            card.classList.add('card--active');
+          } else if (normalizedDiff === -1) {
+            card.classList.add('card--prev-1');
+          } else if (normalizedDiff === 1) {
+            card.classList.add('card--next-1');
+          } else if (normalizedDiff === -2) {
+            card.classList.add('card--prev-2');
+          } else if (normalizedDiff === 2) {
+            card.classList.add('card--next-2');
+          } else {
+            card.classList.add('card--hidden');
+          }
+        });
+
+        // Update dots
+        document.querySelectorAll('.dot').forEach((dot, i) => {
+          dot.classList.toggle('dot--active', i === currentIndex);
+        });
+
+        // Update selection name
+        selectionName.textContent = cardNames[currentIndex];
+        selectionName.style.opacity = '0';
+        setTimeout(() => {
+          selectionName.style.opacity = '1';
+        }, 50);
+      }
+
+      // Navigate
+      function goTo(index) {
+        currentIndex = ((index % total) + total) % total;
+        updateCards();
+        resetAutoPlay();
+      }
+
+      function next() {
+        goTo(currentIndex + 1);
+      }
+
+      function prev() {
+        goTo(currentIndex - 1);
+      }
+
+      // Auto play
+      function startAutoPlay() {
+        if (autoPlayTimer) clearInterval(autoPlayTimer);
+        autoPlayTimer = setInterval(next, 4500);
+      }
+
+      function resetAutoPlay() {
+        if (autoPlayTimer) clearInterval(autoPlayTimer);
+        startAutoPlay();
+      }
+
+      function stopAutoPlay() {
+        if (autoPlayTimer) clearInterval(autoPlayTimer);
+      }
+
+      // Touch events
+      wrapper.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        startX = e.touches[0].clientX;
+        currentX = startX;
+        stopAutoPlay();
+      }, { passive: true });
+
+      wrapper.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        currentX = e.touches[0].clientX;
+        dragOffset = currentX - startX;
+      }, { passive: true });
+
+      wrapper.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (dragOffset < -DRAG_THRESHOLD) {
+          next();
+        } else if (dragOffset > DRAG_THRESHOLD) {
+          prev();
+        }
+        dragOffset = 0;
+        startAutoPlay();
+      });
+
+      // Mouse events (desktop)
+      wrapper.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        currentX = startX;
+        stopAutoPlay();
+      });
+
+      wrapper.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        currentX = e.clientX;
+        dragOffset = currentX - startX;
+      });
+
+      wrapper.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (dragOffset < -DRAG_THRESHOLD) {
+          next();
+        } else if (dragOffset > DRAG_THRESHOLD) {
+          prev();
+        }
+        dragOffset = 0;
+        startAutoPlay();
+      });
+
+      wrapper.addEventListener('mouseleave', () => {
+        if (isDragging) {
+          isDragging = false;
+          dragOffset = 0;
+          startAutoPlay();
+        }
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { prev(); resetAutoPlay(); }
+        if (e.key === 'ArrowRight') { next(); resetAutoPlay(); }
+      });
+
+      // Visibility change
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopAutoPlay();
+        } else {
+          startAutoPlay();
+        }
+      });
+
+      // Initialize
+      const track = document.getElementById('carouselTrack');
+      track.classList.add('carousel-track--enter');
+      createDots();
+      updateCards();
+
+      // Entrance animation: fade in with stagger
+      setTimeout(() => {
+        track.classList.add('carousel-track--show');
+        track.classList.remove('carousel-track--enter');
+        startAutoPlay();
+      }, 150);
+
+    })();
+  </script>
+</body>
+</html>
