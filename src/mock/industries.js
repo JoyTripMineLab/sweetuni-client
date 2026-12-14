@@ -3,7 +3,7 @@
 // 行业 code：photo/hotel/flower/master/wedding/gifts/jewelry/furniture/honeymoon/travel/companion
 
 // ========== 11 大分类（Tab 用） ==========
-export const TAB_LABELS = ['影楼', '酒店', '花店', '司仪', '礼服', '喜品', '珠宝', '家居', '蜜月', '旅行', '伴手礼']
+export const TAB_LABELS = ['影楼', '酒店', '花店', '司仪', '礼服', '喜品', '珠宝', '婚房布景', '蜜月旅行', '踏青', '伴手礼']
 
 // ========== INDUSTRIES · 行业 code 与分类映射 ==========
 export const INDUSTRIES = [
@@ -14,15 +14,15 @@ export const INDUSTRIES = [
   { code: 'wedding',   tabName: '礼服',   name: '锦绣嫁衣', desc: '婚纱礼服·秀禾服·西装定制',     bgColor: '#7c3aed', emoji: '👗' },
   { code: 'gifts',     tabName: '喜品',   name: '喜糖喜饼', desc: '喜糖礼盒·喜饼套装',           bgColor: '#ea580c', emoji: '🍬' },
   { code: 'jewelry',   tabName: '珠宝',   name: '金玉满堂', desc: '婚嫁珠宝·钻戒·三金饰品',       bgColor: '#d4af37', emoji: '💍' },
-  { code: 'furniture', tabName: '家居',   name: '爱溢满屋', desc: '婚房床品·家居配套',           bgColor: '#16a34a', emoji: '🏠' },
-  { code: 'honeymoon', tabName: '蜜月',   name: '蜜月度假', desc: '海岛蜜月·海外婚礼',           bgColor: '#0284c7', emoji: '🏝️' },
-  { code: 'travel',    tabName: '旅行',   name: '甜蜜地图', desc: '情侣出游·旅拍',               bgColor: '#9333ea', emoji: '✈️' },
+  { code: 'furniture', tabName: '婚房布景', name: '爱溢满屋', desc: '婚房床品·喜事软装·配套',     bgColor: '#16a34a', emoji: '🏠' },
+  { code: 'honeymoon', tabName: '蜜月旅行', name: '蜜月度假', desc: '海岛蜜月·海外婚礼·仪式延续', bgColor: '#0284c7', emoji: '🏝️' },
+  { code: 'travel',    tabName: '踏青',    name: '甜蜜地图', desc: '情侣出游·短途路线',           bgColor: '#9333ea', emoji: '🌸' },
   { code: 'companion', tabName: '伴手礼', name: '伴手定制', desc: '定制喜糖·礼盒·心意传递',       bgColor: '#dc2626', emoji: '🎁' }
 ]
 
 // ========== 商品生成助手 ==========
 // 设计稿 v3 商品字段：name, price, icon, tag
-// 注意：当前卡片不显示价格/标签（规范 1.1 内容种草优先），但 mock 保留以备未来详情页
+// 注意：当前卡片不显示价格/标签（规范 1.1 内容好物优先），但 mock 保留以备未来详情页
 
 // ========== MARKET_BLOCKS · 23 家 × ~175 商品 ==========
 // 严格采用设计稿 v3 数据（沐燊 7/11 19:14 发稿）
@@ -35,6 +35,14 @@ export const MARKET_BLOCKS = {
       productColor: '#f0e6ff',
       tagColor: '#7c3aed',
       tagBg: '#ede9fe',
+      bannerImage: '/test-images/purple.png',
+      themeOverride: {
+      bannerBg: 'linear-gradient(160deg, #1a0a2e 0%, #2d1b4e 25%, #4F357C 50%, #9b7bd8 80%, #e0d4ff 100%)',
+      productColor: '#f0e6ff',
+      tagColor: '#7c3aed',
+      tagBg: '#ede9fe',
+      textColor: '#b3b3b3'
+    },
       decoEmoji: ['📷', '🎞️', '✨'],
       products: [
         { name: '韩式极简套餐', price: '¥5,999', icon: '📷', tag: '热销' },
@@ -66,6 +74,14 @@ export const MARKET_BLOCKS = {
       productColor: '#d1fae5',
       tagColor: '#059669',
       tagBg: '#d1fae5',
+      bannerImage: '/test-images/green.png',
+      themeOverride: {
+      bannerBg: 'linear-gradient(160deg, #14532D 0%, #166534 25%, #22c55e 50%, #86efac 80%, #dcfce7 100%)',
+      productColor: '#dcfce7',
+      tagColor: '#16a34a',
+      tagBg: '#dcfce7',
+      textColor: '#ffffff'
+    },
       decoEmoji: ['🏝️', '✈️', '🌅'],
       products: [
         { name: '三亚海景套餐', price: '¥8,888', icon: '🏝️', tag: '热门' },
@@ -86,6 +102,14 @@ export const MARKET_BLOCKS = {
       productColor: '#fee2e2',
       tagColor: '#dc2626',
       tagBg: '#fee2e2',
+      bannerImage: '/test-images/gold.png',
+      themeOverride: {
+      bannerBg: 'linear-gradient(160deg, #3f1818 0%, #6b2424 25%, #B45353 50%, #e07a7a 80%, #f4a4a4 100%)',
+      productColor: '#fee2e2',
+      tagColor: '#dc2626',
+      tagBg: '#fee2e2',
+      textColor: '#ffffff'
+    },
       decoEmoji: ['🏨', '🍷', '🕯️'],
       products: [
         { name: '豪华宴会厅', price: '¥3,888/桌', icon: '🏨', tag: '五星' },
@@ -269,7 +293,7 @@ export const MARKET_BLOCKS = {
         { name: '签到台布置', price: '¥128', icon: '📖', tag: '' },
         { name: '花瓣雨道具', price: '¥68', icon: '🌸', tag: '' },
         { name: '礼炮彩带筒', price: '¥15/个', icon: '🎉', tag: '' },
-        { name: '婚房布置套装', price: '¥168', icon: '🛏️', tag: '全套' }
+        { name: '婚房布景套装', price: '¥168', icon: '🛏️', tag: '全套' }
       ]
     }
   ],

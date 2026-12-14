@@ -13,7 +13,7 @@
   <div class="section-block">
     <!-- ========== Layer 1: 全屏主题 Banner ========== -->
     <div class="section-banner">
-      <div class="section-banner-img" :style="{ background: block.bannerBg }">
+      <div class="section-banner-img" :style="{ background: effectiveTheme.bannerBg }">
         <!-- 装饰 emoji: 设计稿 Math.random() 随机分布 -->
         <span
           v-for="(d, idx) in decoPositions"
@@ -35,8 +35,8 @@
 
         <!-- 居中标题区（在 overlay 内，22px/700） -->
         <div class="section-title-wrap" @click="$emit('merchant-click', block.merchant)">
-          <h3 class="section-title">{{ block.merchant.name }}</h3>
-          <p class="section-subtitle">{{ block.merchant.subtitle }}</p>
+          <h3 class="section-title" :style="{ color: effectiveTheme.textColor || '#ffffff' }">{{ block.merchant.name }}</h3>
+          <p class="section-subtitle" :style="{ color: effectiveTheme.textColor || '#ffffff' }">{{ block.merchant.subtitle }}</p>
         </div>
 
         <!-- Layer 3: 商品横滚 -->
@@ -73,6 +73,13 @@ const props = defineProps({
   block: { type: Object, required: true }
 })
 defineEmits(['merchant-click', 'product-click'])
+
+// 沐燊 7/12 12:30: themeOverride 优先于原字段(自动取色结果)
+const effectiveTheme = computed(() => {
+  const o = props.block.themeOverride
+  if (o) return { ...props.block, ...o }
+  return props.block
+})
 
 // ========== Deco emoji 随机分布（设计稿公式） ==========
 // 设计稿公式: top = 15 + i*25 + rand*10
@@ -201,14 +208,21 @@ const toggleFav = (idx) => {
   color: #fff;
   line-height: 1.3;
   text-align: center;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  /* 沐燊 7/12 16:45 方案A：双层 text-shadow 兜底，深色字底加深阴影、浅色字底加亮边 */
+  text-shadow:
+    0 0 2px rgba(0,0,0,0.95),       /* 近景硬边 - 深底托 */
+    0 2px 6px rgba(0,0,0,0.55),     /* 中景柔光 */
+    0 0 1px rgba(255,255,255,0.4);  /* 远景亮边 - 浅底托 */
 }
 .section-subtitle {
   font-size: 13px;
-  color: rgba(255,255,255,0.85);
+  color: rgba(255,255,255,0.92);
   margin-top: 6px;
   text-align: center;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  text-shadow:
+    0 0 2px rgba(0,0,0,0.9),
+    0 1px 3px rgba(0,0,0,0.5),
+    0 0 1px rgba(255,255,255,0.3);
 }
 
 /* ========== 3.5 Layer 3: 商品横滚 (设计稿 v3: 100px / 0 圆角) ========== */

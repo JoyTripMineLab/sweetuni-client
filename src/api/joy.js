@@ -29,6 +29,9 @@ joyApi.interceptors.response.use(
 // ============================================================
 export function userRegister(data) { return joyApi.post('/users/register', data) }
 export function userLogin(data) { return joyApi.post('/users/login', data) }
+// 手机号 + 验证码 登录（沐燊 7/18 08:15 拍板）
+export function sendPhoneCode(data) { return joyApi.post('/auth/send-code', data) }
+export function loginByPhone(data) { return joyApi.post('/users/login-phone', data) }
 export function getUserMe() { return joyApi.get('/users/me') }
 export function updateUserMe(data) { return joyApi.put('/users/me', data) }
 export function getUserProfile(id) { return joyApi.get(`/users/${id}`) }

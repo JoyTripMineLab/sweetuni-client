@@ -159,13 +159,29 @@ export const goodItemsApi = {
 
 // 统一发布(未央 2026-10-03 · 闲鱼模式 · 商品/UGC 分流 + 同步分发)
 export const publishApi = {
-  create: (data) => api.post('/publish', data, { timeout: 100000 })
+  create: (data) => api.post('/publish', data, { timeout: 100000 }),
+
+  // P2（2026-11-06）：发布能力 / 渠道 / 落地页
+  options: () => api.get('/publish/options'),
+  // 我的发布记录（含 draft/pending/approved/published/rejected）
+  drafts: (params) => api.get('/publish/drafts', { params }),
+  draftStats: () => api.get('/publish/drafts/stats'),
+  // 驳回后重投（可带改过的 payload）
+  resubmit: (id, payload) => api.post(`/publish/drafts/${id}/resubmit`, { payload }),
+  // 审核结果通知
+  notifications: (params) => api.get('/publish/notifications', { params }),
+  readNotification: (id) => api.post(`/publish/notifications/${id}/read`),
+  readAllNotifications: () => api.post('/publish/notifications/read-all')
 }
 
 // 甜蜜集市真实数据(未央 2026-10-03 · 发布 → merchant_products → 甜蜜集市展示)
 export const marketApi = {
   tabs: () => api.get('/market/tabs'),
   blocks: (params) => api.get('/market/blocks', { params }),
+  // P4 · 2026-11-06 甜蜜集市主题合集（瀑布流主题卡片）
+  themes: (params) => api.get('/market/themes', { params }),
+  theme: (id) => api.get(`/market/themes/${id}`),
+  favoriteTheme: (id) => api.post(`/market/themes/${id}/favorite`),
 }
 
 // 未央 2026-10-08 · P1-3 AI 智能定价(行业基准)

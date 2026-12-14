@@ -5,10 +5,27 @@
  *   - 顶部用户区小头像点击
  *   - 进入需登录子页面(路由守卫拦截)
  * 未央主理 · 2026-07-07
+ *
+ * 7/18 08:15 · 增加"验证码登录"模式(沐燊拍板产品决策)
+ *  5 条铁律: 10min 有效 / 沿用生效中 / 60s 间隔 / 1h≤5 / 1d≤20 / 错3锁30min
+ *  同时修复: 原 userLogin `if (res.token)` 错误改为 `if (res.code === 0 && res.data?.token)`
  */
-import { ref, computed } from 'vue'
-import { userLogin, userRegister } from '../api/joy.js'
+import { ref, computed, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { userLogin, userRegister, sendPhoneCode, loginByPhone } from '../api/joy.js'
 import { showToast, showSuccessToast } from 'vant'
+
+const router = useRouter()
+
+// 2026-09-23 · 登录成功后回跳:路由守卫拦截时存了 redirect_after_login,
+// 之前只存不消费,登录完停在个人页,现在登录成功即跳回原页面
+function redirectAfterLogin() {
+  const target = localStorage.getItem('redirect_after_login')
+  localStorage.removeItem('redirect_after_login')
+  if (target && target !== '/personal') {
+    router.replace(target)
+  }
+}
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -22,24 +39,44 @@ const visible = computed({
 })
 
 const tab = ref(props.defaultTab) // 'login' | 'register'
+const loginMode = ref('password')  // 'password' | 'code' (仅 login tab 内部)
 const submitting = ref(false)
+const sendCooldown = ref(0)        // 发送验证码按钮倒计时(s), 0 = 可发送
+let cooldownTimer = null
 
 const loginForm = ref({ phone: '', password: '' })
+const codeForm = ref({ phone: '', code: '' })
 const registerForm = ref({ phone: '', password: '', nickname: '' })
 
 function resetForms() {
   loginForm.value = { phone: '', password: '' }
+  codeForm.value = { phone: '', code: '' }
   registerForm.value = { phone: '', password: '', nickname: '' }
+}
+
+function clearCooldown() {
+  if (cooldownTimer) {
+    clearInterval(cooldownTimer)
+    cooldownTimer = null
+  }
+  sendCooldown.value = 0
 }
 
 function onClose() {
   visible.value = false
+  clearCooldown()
   resetForms()
   emit('close')
 }
 
 function switchTab(t) {
   tab.value = t
+  clearCooldown()
+}
+
+function switchLoginMode(m) {
+  loginMode.value = m
+  clearCooldown()
 }
 
 function validatePhone(phone) {
@@ -58,13 +95,77 @@ async function doLogin() {
   submitting.value = true
   try {
     const res = await userLogin({ phone: loginForm.value.phone, password: loginForm.value.password })
-    if (res.token) {
-      localStorage.setItem('user_token', res.token)
-      localStorage.setItem('user_info', JSON.stringify(res.user || {}))
+    if (res.code === 0 && res.data?.token) {
+      localStorage.setItem('user_token', res.data.token)
+      localStorage.setItem('user_info', JSON.stringify(res.data.user || {}))
       showSuccessToast('登录成功')
       visible.value = false
       resetForms()
-      emit('success', res.user)
+      emit('success', res.data.user)
+      redirectAfterLogin()
+    } else {
+      showToast(res.message || '登录失败')
+    }
+  } catch (e) {
+    showToast(e.response?.data?.message || e.message || '登录失败')
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function doSendCode() {
+  if (!validatePhone(codeForm.value.phone)) {
+    showToast('请输入正确的手机号')
+    return
+  }
+  if (sendCooldown.value > 0) return
+  submitting.value = true
+  try {
+    const res = await sendPhoneCode({ phone: codeForm.value.phone })
+    if (res.code === 0) {
+      const reused = res.data?.reused
+      const ttl = res.data?.expires_in_seconds || 600
+      showSuccessToast(reused ? '验证码仍在有效期内' : '验证码已发送')
+      // 限频 60s, 但实际有效期 600s. 倒计时取 min(60, ttl)
+      sendCooldown.value = Math.min(60, ttl)
+      clearCooldown()
+      cooldownTimer = setInterval(() => {
+        sendCooldown.value -= 1
+        if (sendCooldown.value <= 0) {
+          clearInterval(cooldownTimer)
+          cooldownTimer = null
+        }
+      }, 1000)
+    } else {
+      showToast(res.message || '发送失败')
+    }
+  } catch (e) {
+    showToast(e.response?.data?.message || e.message || '发送失败')
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function doLoginByCode() {
+  if (!validatePhone(codeForm.value.phone)) {
+    showToast('请输入正确的手机号')
+    return
+  }
+  if (!/^\d{6}$/.test(codeForm.value.code)) {
+    showToast('验证码必须是 6 位')
+    return
+  }
+  submitting.value = true
+  try {
+    const res = await loginByPhone({ phone: codeForm.value.phone, code: codeForm.value.code })
+    if (res.code === 0 && res.data?.token) {
+      localStorage.setItem('user_token', res.data.token)
+      localStorage.setItem('user_info', JSON.stringify(res.data.user || {}))
+      showSuccessToast('登录成功')
+      visible.value = false
+      resetForms()
+      emit('success', res.data.user)
+      redirectAfterLogin()
     } else {
       showToast(res.message || '登录失败')
     }
@@ -95,6 +196,7 @@ async function doRegister() {
       showSuccessToast('注册成功,请登录')
       // 自动切到登录 tab 填好手机号
       loginForm.value.phone = registerForm.value.phone
+      codeForm.value.phone = registerForm.value.phone
       tab.value = 'login'
     } else {
       showToast(res.message || '注册失败')
@@ -105,6 +207,9 @@ async function doRegister() {
     submitting.value = false
   }
 }
+
+// 弹窗关闭时清理倒计时,防止内存泄漏
+onUnmounted(clearCooldown)
 </script>
 
 <template>
@@ -133,27 +238,73 @@ async function doRegister() {
 
       <!-- 登录表单 -->
       <div v-if="tab === 'login'" class="form-area">
-        <van-field
-          v-model="loginForm.phone"
-          label="手机号"
-          type="tel"
-          placeholder="请输入手机号"
-          maxlength="11"
-          clearable
-        />
-        <van-field
-          v-model="loginForm.password"
-          label="密码"
-          type="password"
-          placeholder="请输入密码"
-          clearable
-        />
-        <van-button type="primary" block round :loading="submitting" @click="doLogin" class="submit-btn">
-          登录
-        </van-button>
-        <div class="form-tip">
-          💡 测试账号: <code>13800138000 / test123</code>
+        <!-- 登录内部模式切换: 密码登录 / 验证码登录 -->
+        <div class="mode-switch">
+          <div :class="['mode-tab', { active: loginMode === 'password' }]" @click="switchLoginMode('password')">密码登录</div>
+          <div :class="['mode-tab', { active: loginMode === 'code' }]" @click="switchLoginMode('code')">验证码登录</div>
         </div>
+
+        <!-- 密码登录 -->
+        <template v-if="loginMode === 'password'">
+          <van-field
+            v-model="loginForm.phone"
+            label="手机号"
+            type="tel"
+            placeholder="请输入手机号"
+            maxlength="11"
+            clearable
+          />
+          <van-field
+            v-model="loginForm.password"
+            label="密码"
+            type="password"
+            placeholder="请输入密码"
+            clearable
+          />
+          <van-button type="primary" block round :loading="submitting" :disabled="submitting" @click="doLogin" class="submit-btn">
+            登录
+          </van-button>
+          <div class="form-tip">
+            💡 测试账号: <code>13800138000 / test123</code>
+          </div>
+        </template>
+
+        <!-- 验证码登录 -->
+        <template v-else>
+          <van-field
+            v-model="codeForm.phone"
+            label="手机号"
+            type="tel"
+            placeholder="请输入手机号"
+            maxlength="11"
+            clearable
+          />
+          <div class="code-row">
+            <van-field
+              v-model="codeForm.code"
+              type="digit"
+              placeholder="验证码"
+              maxlength="6"
+              clearable
+              class="code-input"
+            />
+            <van-button
+              :type="sendCooldown > 0 ? 'default' : 'primary'"
+              :disabled="sendCooldown > 0 || submitting"
+              :loading="submitting"
+              @click="doSendCode"
+              class="send-btn"
+            >
+              {{ sendCooldown > 0 ? `${sendCooldown}s 重发` : '获取验证码' }}
+            </van-button>
+          </div>
+          <van-button type="primary" block round :loading="submitting" :disabled="submitting" @click="doLoginByCode" class="submit-btn">
+            登录
+          </van-button>
+          <div class="form-tip">
+            💡 新注册用户先用"注册"tab,验证码登录仅限已注册用户
+          </div>
+        </template>
       </div>
 
       <!-- 注册表单 -->
@@ -179,7 +330,7 @@ async function doRegister() {
           placeholder="请输入密码(至少6位)"
           clearable
         />
-        <van-button type="primary" block round :loading="submitting" @click="doRegister" class="submit-btn">
+        <van-button type="primary" block round :loading="submitting" :disabled="submitting" @click="doRegister" class="submit-btn">
           注册并登录
         </van-button>
       </div>
@@ -235,7 +386,7 @@ async function doRegister() {
   background: var(--bg, #F7F5F3);
   border-radius: 10px;
   padding: 4px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .tab-item {
   flex: 1;
@@ -254,6 +405,26 @@ async function doRegister() {
   box-shadow: 0 1px 4px rgba(232, 86, 127, 0.12);
 }
 
+/* 登录内部模式切换: 密码 / 验证码 */
+.mode-switch {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.mode-tab {
+  color: var(--muted, #9B9490);
+  cursor: pointer;
+  padding: 2px 0;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.mode-tab.active {
+  color: var(--primary, #E8567F);
+  border-bottom-color: var(--primary, #E8567F);
+  font-weight: 600;
+}
+
 /* 表单 */
 .form-area {
   display: flex;
@@ -270,6 +441,29 @@ async function doRegister() {
   color: var(--ink, #2D2926);
   font-size: 14px;
 }
+
+/* 验证码行:输入框 + 发送按钮(横排) */
+.code-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.code-row .code-input {
+  flex: 1;
+  min-width: 0;
+}
+.code-row .code-input :deep(.van-field__label) {
+  display: none;
+}
+.code-row .send-btn {
+  flex-shrink: 0;
+  width: 96px;
+  height: auto;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 6px;
+}
+
 .submit-btn {
   margin-top: 12px;
   height: 44px;

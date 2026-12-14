@@ -239,3 +239,145 @@ export function debugLogFourColorSystem(themeHex, label = '') {
   })
   return sys
 }
+
+// ========== 撞色文字算法（沐燊 7/12 11:55 拍板，7/12 12:05 升级） ==========
+// 12 阶灰阶表 - 用于撞色文字选择 (L 为 WCAG 相对亮度)
+const GRAY_SCALE = [
+  { L: 0.000, hex: '#000000' },  // 纯黑
+  { L: 0.030, hex: '#080808' },
+  { L: 0.060, hex: '#0f0f0f' },
+  { L: 0.100, hex: '#1a1a1a' },  // 近黑深灰
+  { L: 0.150, hex: '#262626' },
+  { L: 0.200, hex: '#333333' },
+  { L: 0.300, hex: '#4d4d4d' },
+  { L: 0.400, hex: '#666666' },
+  { L: 0.500, hex: '#808080' },  // 中灰
+  { L: 0.600, hex: '#999999' },
+  { L: 0.700, hex: '#b3b3b3' },
+  { L: 0.800, hex: '#cccccc' },
+  { L: 0.900, hex: '#e6e6e6' },  // 近白浅灰
+  { L: 0.940, hex: '#f0f0f0' },
+  { L: 0.970, hex: '#f8f8f8' },
+  { L: 1.000, hex: '#ffffff' }   // 纯白
+]
+
+/**
+ * 根据背景色自动选取高对比文字色（撞色 · 智能版）
+ * 原理: WCAG 相对亮度 + 灰阶表推导
+ *   背景 L_bg 越高 → 文字需越深
+ *   背景 L_bg 越低 → 文字需越浅
+ *   选「刚好能达到 4.5 对比度」的最浅/最深的灰阶
+ *
+ * @param {string} bgHex - 背景色 (例如 '#5A3C8C')
+ * @returns {{ text, contrast, isAA, L_bg, mode }}
+ *   - text: 推荐文字色 hex
+ *   - contrast: 对比度数值
+ *   - isAA: 是否达到 WCAG AA 4.5
+ *   - mode: 'light-bg' | 'dark-bg' | 'fallback'
+ */
+export function pickContrastText(bgHex) {
+  const L_bg = relativeLuminance(bgHex)
+  const yiq = getYiq(bgHex)
+
+  // 遍历灰阶表，实测每个灰阶与背景的对比度
+  // 浅背景 → 选最浅但仍达标的深色字（L 最小但仍达标 → 反过来说就是 L 最大但仍达标）
+  // 深背景 → 选最深但仍达标的浅色字
+  if (L_bg > 0.18) {
+    // 背景偏浅 → 文字需深
+    const candidatesLight = GRAY_SCALE
+      .filter(g => wcagContrast(g.hex, bgHex) >= 4.5)
+      .sort((a, b) => b.L - a.L) // L 最大的（最浅但仍可读）
+    if (candidatesLight.length > 0) {
+      const best = candidatesLight[0]
+      return {
+        text: best.hex,
+        contrast: Number(wcagContrast(best.hex, bgHex).toFixed(2)),
+        isAA: true,
+        L_bg: Number(L_bg.toFixed(3)),
+        yiq: Math.round(yiq),
+        mode: 'light-bg'
+      }
+    }
+  } else {
+    // 背景偏深 → 文字需浅
+    const candidatesDark = GRAY_SCALE
+      .filter(g => wcagContrast(g.hex, bgHex) >= 4.5)
+      .sort((a, b) => a.L - b.L) // L 最小的（最深但仍可读）
+    if (candidatesDark.length > 0) {
+      const best = candidatesDark[0]
+      return {
+        text: best.hex,
+        contrast: Number(wcagContrast(best.hex, bgHex).toFixed(2)),
+        isAA: true,
+        L_bg: Number(L_bg.toFixed(3)),
+        yiq: Math.round(yiq),
+        mode: 'dark-bg'
+      }
+    }
+  }
+
+  // 兑底（极少见）：用纯黑/纯白
+  const fallback = L_bg > 0.5 ? '#000000' : '#ffffff'
+  return {
+    text: fallback,
+    contrast: Number(wcagContrast(fallback, bgHex).toFixed(2)),
+    isAA: wcagContrast(fallback, bgHex) >= 4.5,
+    L_bg: Number(L_bg.toFixed(3)),
+    yiq: Math.round(yiq),
+    mode: 'fallback'
+  }
+}
+
+/**
+ * 撞色文字 + WCAG 校验（兼容沐燊 7/12 11:55 老接口）
+ * @param {string} bgHex
+ * @returns {{ text, safeBgHex, contrast, isAA }}
+ */
+export function safeContrastText(bgHex) {
+  const r = pickContrastText(bgHex)
+  return {
+    text: r.text,
+    bgHex,
+    safeBgHex: bgHex,
+    contrast: r.contrast,
+    isAA: r.isAA
+  }
+}
+
+/**
+ * YIQ 感知亮度 (0-255) - 用于快速判断背景明暗
+ */
+function getYiq(hex) {
+  const m = hex.replace('#', '')
+  const r = parseInt(m.substr(0, 2), 16)
+  const g = parseInt(m.substr(2, 2), 16)
+  const b = parseInt(m.substr(4, 2), 16)
+  return (r * 299 + g * 587 + b * 114) / 1000
+}
+
+/**
+ * WCAG 对比度计算（沐燊 7/12 11:55 - 撞色文字配套）
+ * @param {string} hex1
+ * @param {string} hex2
+ * @returns {number} 对比度, 范围 1-21
+ *   - ≥ 4.5: AA 级正文
+ *   - ≥ 7:   AAA 级正文
+ */
+export function wcagContrast(hex1, hex2) {
+  const l1 = relativeLuminance(hex1)
+  const l2 = relativeLuminance(hex2)
+  const lighter = Math.max(l1, l2)
+  const darker = Math.min(l1, l2)
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
+function relativeLuminance(hex) {
+  const m = hex.replace('#', '')
+  const r = parseInt(m.substr(0, 2), 16) / 255
+  const g = parseInt(m.substr(2, 2), 16) / 255
+  const b = parseInt(m.substr(4, 2), 16) / 255
+  const linear = [r, g, b].map((c) =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  )
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+}
