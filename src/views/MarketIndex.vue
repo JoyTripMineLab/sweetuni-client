@@ -11,7 +11,7 @@
         <div class="deco-badge">新上线</div>
       </div>
       <div class="banner-nav">
-        <button class="nav-btn back-btn" @click="$router.back()">
+        <button class="nav-btn back-btn" @click="safeBack(router)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
@@ -61,6 +61,9 @@
       </button>
     </div>
 
+    <!-- P3 广告位：甜蜜集市顶部 -->
+    <AdSlot slot="market_top" :height="120" />
+
     <!-- ========== 滚动层（3D 透视 · 包含 tabs + 商家 block） ========== -->
     <div id="scroll-container" ref="scrollRef" @scroll="onScroll" :style="scrollTransform">
       <div id="scroll-spacer"></div>
@@ -68,7 +71,7 @@
       <!-- 分类 tabs · sticky -->
       <div id="tabs-container" :class="{ sticky: tabsSticky }">
         <button
-          v-for="tab in TAB_LABELS"
+          v-for="tab in tabLabels"
           :key="tab"
           class="tab-item"
           :class="{ active: currentTab === tab }"
@@ -78,6 +81,13 @@
 
       <!-- 商家 block 瀑布流 -->
       <div id="waterfall-content">
+        <!-- P4 · 2026-11-06 主题合集卡片（瀑布流首屏 · 商家主题入口） -->
+        <ThemeBlock
+          v-for="t in themes"
+          :key="'theme-' + t.id"
+          :theme="t"
+          @product-click="onThemeProductClick"
+        />
         <MerchantBlock
           v-for="block in currentBlocks"
           :key="block.merchant.id"
@@ -85,7 +95,7 @@
           @merchant-click="onMerchantOpen"
           @product-click="onProductClick"
         />
-        <div v-if="!currentBlocks.length" class="empty-state">
+        <div v-if="!currentBlocks.length && !themes.length" class="empty-state">
           <div class="empty-state-icon">📭</div>
           <div class="empty-state-text">该分类暂无商家</div>
         </div>
@@ -118,12 +128,19 @@
 </template>
 
 <script setup>
+import AdSlot from '../components/AdSlot.vue'
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { TAB_LABELS, MARKET_BLOCKS, INDUSTRIES } from '../mock/industries'
+// 未央 2026-10-03 · 沐燊拍板: 甜蜜集市从 mock 切换到真实数据(merchant_products)
+import { marketApi } from '../api'
 import MerchantBlock from '../components/MerchantBlock.vue'
+// P4 · 2026-11-06 集市主题合集卡片（毛玻璃自动取色 + 商品横滚）
+import ThemeBlock from '../components/ThemeBlock.vue'
 import MarketStyleModal from '../components/MarketStyleModal.vue'
 
+import { safeBack } from '../utils/safeStorage'
+import { publishHandler } from '../utils/publishHandler'
+import { MARKET_BLOCKS } from '../mock/industries'
 const router = useRouter()
 
 // ========== 布局常量 ==========
@@ -132,7 +149,13 @@ const TOOLBAR_H = 56
 const SPACER_H = BANNER_H + TOOLBAR_H
 
 // ========== 状态 ==========
-const currentTab = ref(TAB_LABELS[0])
+// 未央 2026-10-03 · 甜蜜集市真实数据状态
+const tabs = ref([])               // 11 业态分类(从 API 拉取)
+const blocks = ref([])             // 当前业态的商家+商品(从 API 拉取)
+const blocksLoading = ref(false)   // blocks 加载中
+const themes = ref([])             // 主题合集（P4）
+const themesLoading = ref(false)
+const currentTab = ref('')         // 当前选中的业态 tab
 const scrollTop = ref(0)
 const bannerOpacity = ref(1)
 const tabsSticky = ref(false)
@@ -148,17 +171,17 @@ let toastTimer = null
 const STYLE_OPTIONS = ['全部', '中式婚礼', '西式婚礼', '户外草坪', '海岛婚礼', '复古民国', '森系清新', '韩系简约', '星空主题', '童话梦幻', '欧式宫廷', '新中式']
 const SORT_OPTIONS = ['综合推荐', '最新发布', '最多收藏', '最多点赞', '价格从低到高', '价格从高到低']
 
+// 业态分类标签（来自后端 /api/market/tabs；此前误用已删除的 mock TAB_LABELS，导致 tabs 一栏空白）
+const tabLabels = computed(() => tabs.value.map(t => t.name))
+
 // 当前 tab 对应的 industry code
 const currentIndustryCode = computed(() => {
-  const ind = INDUSTRIES.find(i => i.tabName === currentTab.value)
-  return ind ? ind.code : ''
+  const tab = tabs.value.find(t => t.name === currentTab.value)
+  return tab ? tab.code : ''
 })
 
-// 当前 tab 的商家 block 列表
-const currentBlocks = computed(() => {
-  const code = currentIndustryCode.value
-  return MARKET_BLOCKS[code] || []
-})
+// 当前 tab 的商家 block 列表(真实数据,从 API 拉取后映射为 MerchantBlock 格式)
+const currentBlocks = computed(() => blocks.value)
 
 // 滚动层 transform（视差效果）
 const scrollTransform = computed(() => {
@@ -186,13 +209,14 @@ const onScroll = () => {
 }
 
 // ========== 交互 ==========
-const switchTab = (tab) => {
+const switchTab = async (tab) => {
   currentTab.value = tab
   // 重置滚动位置到分类 tabs 区线,避免被前一个分类的滚动位置干扰
   nextTick(() => {
     if (scrollRef.value) scrollRef.value.scrollTop = SPACER_H
   })
   showToast(`切换到: ${tab}`)
+  await fetchBlocks(currentIndustryCode.value)
 }
 
 const openStyleModal = () => { showStyleModal.value = true }
@@ -204,10 +228,18 @@ const selectStyle = (style) => {
   showToast(`风格: ${style}`)
 }
 
-const selectSort = (sort) => {
+const SORT_MAP = {
+  '综合推荐': 'composite',
+  '最新发布': 'newest',
+  '最多收藏': 'hot',
+}
+
+const selectSort = async (sort) => {
   selectedSort.value = sort
   showSortModal.value = false
   showToast(`排序: ${sort}`)
+  // 排序直接作用于主题合集（综合 = 权重 + 收藏热度）
+  await fetchThemes()
 }
 
 const toggleCollectMode = () => {
@@ -219,15 +251,25 @@ const onSearch = () => showToast('搜索功能筹备中')
 const onCardHot = () => showToast('爆款店铺筛选')
 const onCardStyle = () => openStyleModal()
 const onCompare = () => showToast('对比功能筹备中')
-const onPublish = () => showToast('发布功能筹备中')
+const onPublish = () => publishHandler(router)
 
 const onMerchantOpen = (merchant) => {
   // 跳商家详情（沿用现有 /market/:code/:id 路由）
   router.push(`/market/${merchant.code}/${merchant.id}`)
 }
 
+// 主题卡片里的商品：带真实商品 id，直接进商品详情
+const onThemeProductClick = (p) => {
+  // 2026-11-07：商品卡走商家商品详情（?src=mp），与好物社区 id 空间区分
+  if (p && p.id) router.push(`/product/${p.id}?src=mp`)
+}
+
 const onProductClick = (data) => {
-  // 沐燊 7/11 19:34 接起商品详情页 · 路由 /product/:id
+  // 2026-11-07：带真实商品 id 时进商家商品详情；老 mock 数据才回落拼串
+  if (data && data.product && data.product.id) {
+    router.push(`/product/${data.product.id}?src=mp`)
+    return
+  }
   const productId = `${data.merchantName}_${data.productName}`.replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g, '_')
   router.push(`/product/${productId}`)
 }
@@ -238,6 +280,116 @@ const showToast = (msg) => {
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => { toastShow.value = false }, 1500)
 }
+
+// 沐燊 7/12 12:30: 自动取色 - 给所有有 bannerImage 的商家异步取色覆盖 theme
+const themeOverrides = ref({})
+async function applyAutoColors() {
+  const codes = Object.keys(MARKET_BLOCKS)
+  for (const code of codes) {
+    const blocks = MARKET_BLOCKS[code] || []
+    for (let i = 0; i < blocks.length; i++) {
+      const block = blocks[i]
+      if (block.bannerImage && !block.themeOverride) {
+        try {
+          const r = await extractAndDerive(block.bannerImage)
+          const key = `${code}_${i}`
+          themeOverrides.value[key] = {
+            bannerBg: r.theme.gradient,
+            productColor: r.theme.productColor,
+            tagColor: r.theme.tagColor,
+            tagBg: r.theme.tagBg,
+            textColor: r.theme.textColor
+          }
+        } catch (e) {
+          console.warn(`[MarketIndex] 取色失败 ${code}_${i}:`, e)
+        }
+      }
+    }
+  }
+}
+
+// 未央 2026-10-03 · 甜蜜集市真实数据拉取
+async function fetchTabs() {
+  try {
+    const res = await marketApi.tabs()
+    if (res && res.data) {
+      tabs.value = res.data
+      // 默认选中第一个业态
+      if (!currentTab.value && tabs.value.length) {
+        currentTab.value = tabs.value[0].name
+      }
+      // 拉取当前业态的商家+商品
+      await fetchBlocks(currentIndustryCode.value)
+    }
+  } catch (e) {
+    console.error('[market tabs]', e)
+  }
+}
+
+async function fetchBlocks(industryCode) {
+  if (!industryCode) return
+  blocksLoading.value = true
+  try {
+    const res = await marketApi.blocks({ industry: industryCode })
+    if (res && res.data) {
+      // 映射真实数据为 MerchantBlock 格式
+      blocks.value = res.data.map((block) => ({
+        merchant: {
+          id: block.merchant.id,
+          code: industryCode,
+          name: block.merchant.name,
+          subtitle: block.merchant.description || '',
+        },
+        // 主题色: 用 industries_meta 的 default_bg_color 或默认渐变
+        bannerBg: block.merchant.default_bg_color
+          ? `linear-gradient(160deg, ${block.merchant.default_bg_color} 0%, ${block.merchant.default_bg_color} 100%)`
+          : 'linear-gradient(160deg, #1a0a2e 0%, #2d1b4e 30%, #5e3a8c 60%, #9b7bd8 100%)',
+        productColor: '#f0e6ff',
+        tagColor: '#7c3aed',
+        tagBg: '#ede9fe',
+        decoEmoji: [block.merchant.emoji || '📦'],
+        products: (block.products || []).map((p) => ({
+          name: p.name,
+          price: p.price ? `¥${p.price}` : '',
+          icon: block.merchant.emoji || '📦',
+          tag: (p.tags && p.tags[0]) || '',
+          description: p.description,
+          images: p.images || [],
+          cover_image_url: p.cover_image_url,
+        })),
+      }))
+    }
+  } catch (e) {
+    console.error('[market blocks]', e)
+    blocks.value = []
+  } finally {
+    blocksLoading.value = false
+  }
+}
+
+// P4 · 2026-11-06 主题合集：只取复核通过、已上架的主题
+async function fetchThemes() {
+  themesLoading.value = true
+  try {
+    const res = await marketApi.themes({
+      sort: SORT_MAP[selectedSort.value] || 'composite',
+      limit: 20,
+    })
+    const d = (res && res.data) || {}
+    themes.value = d.items || []
+  } catch (e) {
+    console.error('[market themes]', e)
+    themes.value = []
+  } finally {
+    themesLoading.value = false
+  }
+}
+
+onMounted(() => {
+  fetchTabs()
+  fetchThemes()
+  applyAutoColors()
+})
 
 onUnmounted(() => clearTimeout(toastTimer))
 </script>
@@ -449,38 +601,53 @@ onUnmounted(() => clearTimeout(toastTimer))
   top: 0;
   z-index: 3;
   height: 48px;
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: stretch;
   background: #fff;
   pointer-events: auto;
   transition: box-shadow 0.3s ease;
-  padding: 0 12px;
+  padding: 0 4px;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  /* 参考香水时代商城「风格分类」：底部一条极细分隔线 */
+  border-bottom: 1px solid #f2f2f2;
 }
 #tabs-container::-webkit-scrollbar { display: none; }
 #tabs-container.sticky {
   box-shadow: 0 1px 8px rgba(0,0,0,0.08);
 }
 .tab-item {
-  padding: 6px 18px;
-  border-radius: 12px;
-  font-size: 14px; font-weight: 500;
-  color: #888;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 400;
+  color: #555;
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: color 0.2s ease;
   font-family: inherit;
-  position: relative;
   flex-shrink: 0;
   white-space: nowrap;
 }
-.tab-item:active { transform: scale(0.95); }
+.tab-item:active { opacity: 0.6; }
+/* 选中态：加粗深色 + 文字下方短下划线（参考图版式，去掉粉色胶囊底） */
 .tab-item.active {
-  background: #FFF0F3;
-  color: #C41E3A;
-  font-weight: 600;
+  color: #1a1a1a;
+  font-weight: 700;
+}
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background: #1a1a1a;
 }
 
 /* ========== Waterfall Content ========== */
