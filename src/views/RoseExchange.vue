@@ -2,7 +2,7 @@
 <!-- 1 玫瑰 = 1 次朋友圈广告曝光（0.1元） -->
 <template>
   <div class="rose-page">
-    <van-nav-bar title="玫瑰兑换广告" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="玫瑰兑换广告" left-arrow @click-left="safeBack(router)" />
 
     <div class="balance-card">
       <div class="balance-icon">🌹</div>
@@ -68,9 +68,12 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showSuccessToast, showToast } from 'vant'
 import { getRoseBalance, redeemRoseAd } from '../api/joy.js'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 const balance = ref({ rose: 0 })
 const quantity = ref(100)
 const adContent = ref('')

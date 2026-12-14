@@ -1,8 +1,20 @@
 <template>
   <div class="booking-page">
-    <van-nav-bar title="立即预约" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="立即预约" left-arrow @click-left="safeBack(router)" />
 
-    <div class="form-card" v-if="merchant">
+    <!-- 加载商家信息时骨架屏(2026-07-09 未央加) -->
+    <div v-if="!merchant && !loadError" class="form-card skeleton-card">
+      <div class="merchant-info">
+        <div class="logo skeleton-block"></div>
+        <div class="skeleton-text-group">
+          <div class="skeleton-block skeleton-line w60"></div>
+          <div class="skeleton-block skeleton-line w40"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 商家信息 -->
+    <div class="form-card" v-else-if="merchant">
       <div class="merchant-info">
         <div class="logo">{{ merchant.brand_name?.[0] }}</div>
         <div>
@@ -12,19 +24,70 @@
       </div>
     </div>
 
-    <van-form @submit="onSubmit" class="booking-form">
+    <!-- 加载失败 -->
+    <div v-else class="form-card error-card">
+      <van-empty description="商家信息加载失败">
+        <van-button round type="primary" size="small" @click="loadMerchant">重试</van-button>
+      </van-empty>
+    </div>
+
+    <van-form @submit="onSubmit" class="booking-form" v-if="merchant">
       <van-cell-group inset>
-        <van-field v-model="form.customer_name" label="姓名" placeholder="请输入您的姓名" required />
-        <van-field v-model="form.customer_phone" label="电话" placeholder="请输入手机号" type="tel" required />
-        <van-field v-model="form.booking_date" label="预约日期" placeholder="选择日期" type="date" />
-        <van-field v-model="form.booking_count" label="人数" placeholder="请输入人数" type="number" />
-        <van-field v-model="form.remark" label="备注" placeholder="其他要求" type="textarea" rows="2" />
+        <van-field
+          v-model="form.customer_name"
+          label="姓名"
+          placeholder="请输入您的姓名"
+          maxlength="20"
+          required
+          :rules="[
+            { required: true, message: '请输入姓名' },
+            { pattern: /^[\u4e00-\u9fa5·a-zA-Z\s]{2,20}$/, message: '姓名需 2-20 字' }
+          ]"
+        />
+        <van-field
+          v-model="form.customer_phone"
+          label="电话"
+          placeholder="请输入手机号"
+          type="tel"
+          maxlength="11"
+          required
+          :rules="[
+            { required: true, message: '请输入手机号' },
+            { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号' }
+          ]"
+        />
+        <van-field
+          v-model="form.booking_date"
+          label="预约日期"
+          placeholder="选择日期"
+          type="date"
+          :min-date="new Date()"
+        />
+        <van-field
+          v-model.number="form.booking_count"
+          label="人数"
+          placeholder="请输入人数"
+          type="number"
+          :rules="[{ pattern: /^[1-9]\d{0,2}$/, message: '1-999 人的整数' }]"
+        />
+        <van-field
+          v-model="form.remark"
+          label="备注"
+          placeholder="其他要求(选填)"
+          type="textarea"
+          rows="2"
+          maxlength="200"
+          show-word-limit
+        />
       </van-cell-group>
 
       <!-- 定金设置提示 -->
-      <div class="deposit-tip" v-if="merchant?.deposit_amount > 0">
+      <div class="deposit-tip" v-if="merchant.deposit_amount > 0">
         <van-icon name="info-o" />
-        该商家定金金额：<strong>¥{{ merchant.deposit_amount }}</strong>，线下付款即可
+        <span>
+          该商家定金金额：<strong class="deposit-amount">¥{{ merchant.deposit_amount }}</strong>
+          <span class="deposit-hint">· 线下付款即可</span>
+        </span>
       </div>
 
       <div class="submit-btn">
@@ -46,13 +109,15 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getMerchantDetail } from '../api/merchants'
 import { createOrder } from '../api/orders'
-import { showToast, showSuccessToast } from 'vant'
+import { showToast, showSuccessToast, showDialog } from 'vant'
 
+import { safeBack } from '../utils/safeStorage'
 const route = useRoute()
 const router = useRouter()
 const merchantId = route.params.merchantId
 const merchant = ref(null)
 const submitting = ref(false)
+const loadError = ref(false)
 
 const form = ref({
   customer_name: '',
@@ -62,7 +127,32 @@ const form = ref({
   remark: ''
 })
 
-onMounted(async () => {
+// 自动保存草稿(2026-07-09 未央加:输了一半退出回来还在)
+function saveDraft() {
+  try {
+    localStorage.setItem('booking_draft', JSON.stringify({
+      merchantId, form: form.value, ts: Date.now()
+    }))
+  } catch (e) { /* 忽略 quota 错误 */ }
+}
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem('booking_draft')
+    if (!raw) return
+    const draft = JSON.parse(raw)
+    // 仅当草稿是同一个商家时恢复
+    if (draft.merchantId === merchantId && draft.form) {
+      form.value = { ...form.value, ...draft.form }
+      showToast({ message: '已恢复上次填写', duration: 1500 })
+    }
+  } catch (e) { /* ignore */ }
+}
+function clearDraft() {
+  localStorage.removeItem('booking_draft')
+}
+
+async function loadMerchant() {
+  loadError.value = false
   try {
     const res = await getMerchantDetail(merchantId)
     merchant.value = res.data
@@ -73,15 +163,18 @@ onMounted(async () => {
       if (userInfo.nickname) form.value.customer_name = userInfo.nickname
     }
   } catch (e) {
-    showToast('加载商家信息失败')
+    loadError.value = true
   }
+}
+
+onMounted(() => {
+  loadDraft()
+  loadMerchant()
+  // 监听表单变化自动存草稿
+  setInterval(saveDraft, 3000)
 })
 
 const onSubmit = async () => {
-  if (!form.value.customer_name || !form.value.customer_phone) {
-    showToast('请填写姓名和电话')
-    return
-  }
   submitting.value = true
   try {
     await createOrder({
@@ -89,14 +182,25 @@ const onSubmit = async () => {
       city_id: merchant.value?.city_id,
       ...form.value
     })
-    showSuccessToast('预约成功')
+    clearDraft()
+    showSuccessToast({ message: '预约成功', duration: 1000 })
     // 跳订单页:登录态→ 我的订单详情/列表;未登录态→ 订单详情
     setTimeout(() => {
       const isLoggedIn = !!localStorage.getItem('user_token')
-      router.replace({ path: '/order', query: isLoggedIn ? { from: 'booking' } : { phone: form.value.customer_phone } })
-    }, 1200)
+      router.replace({
+        path: '/order',
+        query: isLoggedIn
+          ? { from: 'booking' }
+          : { phone: form.value.customer_phone }
+      })
+    }, 800)
   } catch (e) {
-    showToast('提交失败，请重试')
+    showDialog({
+      title: '提交失败',
+      message: e?.message || '请稍后重试',
+      showCancelButton: true,
+      confirmButtonText: '重试'
+    }).catch(() => {})
   } finally {
     submitting.value = false
   }
@@ -113,15 +217,43 @@ const onSubmit = async () => {
   width: 48px; height: 48px; border-radius: 8px;
   background: #e85d75; color: #fff; font-size: 20px;
   display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
 }
 .merchant-info h3 { font-size: 15px; margin: 0 0 4px; color: #333; }
 .merchant-info p { font-size: 13px; color: #666; margin: 0; }
+
+/* 骨架屏 */
+.skeleton-card .skeleton-block {
+  background: linear-gradient(90deg, #f2f2f2 25%, #e8e8e8 50%, #f2f2f2 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 6px;
+}
+.skeleton-card .logo { background: #f2f2f2; color: transparent; }
+.skeleton-text-group { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.skeleton-line { height: 14px; }
+.skeleton-line.w60 { width: 60%; }
+.skeleton-line.w40 { width: 40%; height: 12px; }
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.error-card { background: transparent; box-shadow: none; }
+
 .booking-form { padding: 0 16px; }
 .deposit-tip {
   display: flex; align-items: center; gap: 6px;
   margin: 12px 0; padding: 10px 14px; background: #fff7e6;
   border-radius: 8px; font-size: 13px; color: #99500;
 }
+.deposit-amount {
+  color: #e85d75;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.deposit-hint { color: #999; font-size: 12px; }
 .submit-btn { margin: 20px 0 10px; }
 .disclaimer {
   font-size: 11px; color: #bbb; text-align: center; padding: 0 20px;

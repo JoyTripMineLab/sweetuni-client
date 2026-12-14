@@ -1,8 +1,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import api, { unwrapData } from '../api'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 // 2026-07-06 未央 · “近期喜事”接 /api/joy-events?sort=latest
 const recentJoy = ref([])
 async function fetchRecentJoy() {
@@ -145,14 +148,14 @@ function clickDay(c) {
 }
 
 onMounted(() => {
-  document.title = '喜庆日历 · 甜蜜联盟'
+  document.title = '佳期有约 · 甜蜜联盟'
   fetchRecentJoy()
 })
 </script>
 
 <template>
   <div class="calendar-page">
-    <van-nav-bar title="喜庆日历" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="佳期有约" left-arrow @click-left="safeBack(router)" />
 
     <!-- 月份切换 -->
     <div class="month-bar">

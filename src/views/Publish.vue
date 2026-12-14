@@ -2,7 +2,7 @@
 <!-- 大小喜事皆可记录 · 0 防控 · 统一激励 +1 喜糖 -->
 <template>
   <div class="publish-page">
-    <van-nav-bar title="发布喜事" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="发布喜事" left-arrow @click-left="safeBack(router)" />
     <div class="publish-hero">
       <div class="hero-icon">囍</div>
       <div class="hero-title">记录你生命中的喜事</div>
@@ -95,6 +95,7 @@ import { useRouter } from 'vue-router'
 import { showToast, showSuccessToast } from 'vant'
 import { publishJoyEvent, getUserMe, JOY_TYPES } from '../api/joy.js'
 
+import { safeBack } from '../utils/safeStorage'
 const router = useRouter()
 const loading = ref(false)
 const showDatePicker = ref(false)

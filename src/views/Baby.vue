@@ -1,8 +1,12 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { getJoyEvents } from '../api/joy.js'
+import { getBabyExperts, getBabyTimeline, getBabyMerchants, postBabyConsultation } from '../api/baby.js'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 // 宝贝计划 · 备孕/育儿知识 · 阶段节点提醒
 
 const STORAGE_KEY = 'baby_plan_v1'
@@ -16,6 +20,46 @@ async function fetchBabyFeed() {
 }
 
 const phases = ref([])
+
+// 板块 7.4+7.5 增补 · 未央 2026-07-17 23:13
+const activeMainTab = ref('plan')
+const experts = ref([])
+const babyMerchants = ref([])
+const showConsultationPopup = ref(false)
+const consultationTarget = ref(null)
+const consultationForm = ref({ message: '', contact: '' })
+
+async function fetchExperts() {
+  try {
+    const r = await getBabyExperts()
+    if (r.code === 0) experts.value = r.data.list
+  } catch (e) { console.warn('experts fetch fail:', e.message) }
+}
+async function fetchBabyMerchants() {
+  try {
+    const r = await getBabyMerchants()
+    if (r.code === 0) babyMerchants.value = r.data.list
+  } catch (e) { console.warn('baby merchants fetch fail:', e.message) }
+}
+function openConsultation(expert) {
+  consultationTarget.value = expert
+  consultationForm.value = { message: '', contact: '' }
+  showConsultationPopup.value = true
+}
+async function submitConsultation() {
+  if (!consultationTarget.value || !consultationForm.value.message) {
+    showToast('请填写咨询内容'); return
+  }
+  try {
+    await postBabyConsultation({
+      expert_id: consultationTarget.value.id,
+      message: consultationForm.value.message,
+      contact: consultationForm.value.contact
+    })
+    showSuccessToast('已提交,专家会联系您')
+    showConsultationPopup.value = false
+  } catch (e) { showToast('提交失败') }
+}
 
 async function fetchFromApi() {
   try {
@@ -141,7 +185,7 @@ function delMilestone(m) {
   saveMilestones()
 }
 
-onMounted(async () => { const apiOk = await fetchFromApi(); if (!apiOk) load(); fetchBabyFeed()
+onMounted(async () => { const apiOk = await fetchFromApi(); if (!apiOk) load(); fetchBabyFeed(); fetchExperts(); fetchBabyMerchants()
   load()
   if (myMilestones.value.length === 0) {
     myMilestones.value = seedMilestones()
@@ -155,9 +199,32 @@ onMounted(async () => { const apiOk = await fetchFromApi(); if (!apiOk) load(); 
 
 <template>
   <div class="baby-page">
-    <van-nav-bar title="宝贝计划" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="宝贝计划" left-arrow @click-left="safeBack(router)" />
 
     <!-- 顶部进度 -->
+    <!-- 顶部 banner · 板块 7 主题突出 -->
+    <div class="baby-hero">
+      <div class="baby-hero-content">
+        <div class="baby-hero-emoji">👶</div>
+        <div class="baby-hero-title">宝贝计划</div>
+        <div class="baby-hero-sub">从备孕到 3 岁,一站式科学陪伴</div>
+        <div class="baby-hero-tags">
+          <span class="baby-hero-tag">🌱 备孕</span>
+          <span class="baby-hero-tag">🤰 孕期</span>
+          <span class="baby-hero-tag">👶 新生儿</span>
+          <span class="baby-hero-tag">🧒 幼儿</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 板块 7 主 tab 切换 -->
+    <div class="baby-main-tabs">
+      <div class="baby-main-tab" :class="{active: activeMainTab === 'plan'}" @click="activeMainTab = 'plan'">📋 备孕计划</div>
+      <div class="baby-main-tab" :class="{active: activeMainTab === 'experts'}" @click="activeMainTab = 'experts'">👩‍⚕️ 专家 ({{ experts.length }})</div>
+      <div class="baby-main-tab" :class="{active: activeMainTab === 'merchants'}" @click="activeMainTab = 'merchants'">🏪 商家 ({{ babyMerchants.length }})</div>
+    </div>
+
+    <div v-if="activeMainTab === 'plan'">
     <div class="progress-card">
       <div class="progress-icon">🌱</div>
       <div class="progress-info">
@@ -257,6 +324,46 @@ onMounted(async () => { const apiOk = await fetchFromApi(); if (!apiOk) load(); 
   </van-popup>
 
     <div class="float-publish" @click="$router.push('/publish')">📝 我也要记录</div>
+
+    </div>
+
+    <!-- 板块 7.4 · 专家咨询 -->
+    <div v-if="activeMainTab === 'experts'" class="baby-tab-pane experts-pane">
+      <div v-if="experts.length === 0" class="empty-state">正在加载专家...</div>
+      <div v-for="e in experts" :key="e.id" class="expert-card" @click="openConsultation(e)">
+        <div class="expert-avatar">{{ e.name[0] }}</div>
+        <div class="expert-info">
+          <div class="expert-name">{{ e.name }}<span class="expert-price" v-if="e.price_per_session > 0">¥{{ e.price_per_session }}/次</span><span class="expert-price free" v-else>免费</span></div>
+          <div class="expert-title">{{ e.title }}</div>
+          <div class="expert-intro">{{ e.intro }}</div>
+          <div class="expert-tags">
+            <span v-for="(s, idx) in (e.specialties || '').split(',')" :key="idx" class="expert-tag">{{ s }}</span>
+          </div>
+        </div>
+      </div>
+      <van-popup v-model:show="showConsultationPopup" round position="bottom" :style="{ padding: '20px' }">
+        <div v-if="consultationTarget" class="consult-popup">
+          <div class="consult-title">咨询 {{ consultationTarget.name }}</div>
+          <van-field v-model="consultationForm.message" type="textarea" rows="4" placeholder="请描述您的问题..." />
+          <van-field v-model="consultationForm.contact" placeholder="微信号或手机号(选填)" />
+          <div class="consult-actions">
+            <van-button @click="showConsultationPopup = false">取消</van-button>
+            <van-button type="primary" @click="submitConsultation">提交咨询</van-button>
+          </div>
+        </div>
+      </van-popup>
+    </div>
+
+    <!-- 板块 7.5 · 母婴商家 -->
+    <div v-if="activeMainTab === 'merchants'" class="baby-tab-pane">
+      <div v-if="babyMerchants.length === 0" class="empty-state">暂未入驻母婴商家<br><span class="empty-hint">商家可在甜蜜集市 industry=beauty 入驻</span></div>
+      <div v-for="m in babyMerchants" :key="m.id" class="baby-merchant-card" @click="$router.push('/market/' + (m.subdomain || m.id))">
+        <div class="merchant-name">{{ m.brand_name }}</div>
+        <div class="merchant-intro">{{ m.intro || '暂未填写' }}</div>
+        <div class="merchant-meta">{{ m.industry }} · {{ m.contact_phone || '电话未公开' }}</div>
+      </div>
+    </div>
+
 </template>
 
 <style scoped>

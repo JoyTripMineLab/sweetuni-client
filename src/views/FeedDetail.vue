@@ -2,7 +2,7 @@
 <!-- 喜事详情 + 互动 + 举报 -->
 <template>
   <div class="detail-page">
-    <van-nav-bar title="喜事详情" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="喜事详情" left-arrow @click-left="safeBack(router)" />
 
     <div v-if="event" class="event-detail">
       <div class="event-header">
@@ -116,6 +116,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { showToast, showSuccessToast } from 'vant'
 import { getJoyEvent, interactJoyEvent, getJoyEventInteractions, reportJoyEvent, JOY_TYPES } from '../api/joy.js'
 
+import { safeBack } from '../utils/safeStorage'
 const route = useRoute()
 const router = useRouter()
 const event = ref(null)

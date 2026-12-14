@@ -1,8 +1,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import api, { unwrapData } from '../api'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 // 2026-07-06 未央 · “喜事贴士”接 /api/knowledge?category=tradition (phase 5 婚事禁忌)
 const tips = ref([])
 async function fetchTips() {
@@ -80,10 +83,13 @@ function seededRandom(seed) {
 const todayFortune = ref(null)
 const current = ref(null)
 const drawing = ref(false)
+// 2026-07-12 沐燊 · 抽→解连续流程:抽签后默认只显示签诗,revealed=true 时才展开解签
+const revealed = ref(false)
 
 function drawFortune() {
   if (drawing.value) return
   drawing.value = true
+  revealed.value = false // 重抽时收起解签
   // 摇签动画 1.5s
   setTimeout(() => {
     const seed = dateSeed()
@@ -103,6 +109,10 @@ function drawFortune() {
     todayFortune.value = q
     drawing.value = false
   }, 1500)
+}
+
+function revealFortune() {
+  revealed.value = true
 }
 
 // 今日运势计算（基于日期）
@@ -146,7 +156,7 @@ onMounted(() => {
 
 <template>
   <div class="fortune-page">
-    <van-nav-bar title="喜签 · 每日一签" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="喜签 · 每日一签" left-arrow @click-left="safeBack(router)" />
 
     <!-- 今日运势 -->
     <div class="daily-card">
@@ -183,13 +193,23 @@ onMounted(() => {
       <div class="draw-hint">每日一签，仅限一次</div>
     </div>
 
-    <!-- 签文结果 -->
-    <div v-if="current" class="result-card">
+    <!-- 签文结果 · 沐燊 7/12 · 抽→解连续流程(同卡片内,先签诗后解签) -->
+    <div v-if="current" class="result-card" :class="{ 'result-card--revealed': revealed }">
       <div class="result-level" :style="{ background: current.color }">{{ current.level }}签</div>
       <div class="result-poem">{{ current.poem }}</div>
-      <div class="result-divider"></div>
-      <div class="result-meaning-title">解签</div>
-      <div class="result-meaning">{{ current.meaning }}</div>
+
+      <!-- 阶段 1:未解签 · 显示"解签"按钮 -->
+      <button v-if="!revealed" class="reveal-btn" @click="revealFortune">
+        <span class="reveal-btn__icon">📜</span>
+        <span>解签</span>
+      </button>
+
+      <!-- 阶段 2:已解签 · 同卡片内展开解签内容 -->
+      <div v-else class="result-meaning-block">
+        <div class="result-divider"></div>
+        <div class="result-meaning-title">解签</div>
+        <div class="result-meaning">{{ current.meaning }}</div>
+      </div>
     </div>
 
     <!-- 当日记录 -->
@@ -353,6 +373,45 @@ onMounted(() => {
   font-size: 14px;
   color: #444;
   line-height: 1.8;
+}
+
+/* 2026-07-12 沐燊 · 抽→解连续流程 · 同卡片内展开动画 */
+.reveal-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #E8567F 0%, #C2185B 100%);
+  color: white;
+  border: none;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(194,24,91,0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  animation: fadeUp 0.5s ease-out;
+}
+.reveal-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 6px rgba(194,24,91,0.3);
+}
+.reveal-btn__icon {
+  font-size: 18px;
+}
+
+.result-meaning-block {
+  animation: fadeUp 0.6s ease-out;
+  overflow: hidden;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .today-record {

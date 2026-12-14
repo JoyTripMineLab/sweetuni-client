@@ -1,7 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 // 经典情诗 / 喜文（沐燊 5/15 交付内容 · 28 首选 12 首）
 const works = ref([
   {
@@ -132,12 +135,12 @@ onMounted(() => {
 
 <template>
   <div class="works-page">
-    <van-nav-bar title="喜阅 · 经典情诗" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="喜阅 · 经典情诗" left-arrow @click-left="safeBack(router)" />
 
     <!-- 头部文案 -->
     <div class="header-poem">
       <div style="font-size: 28px;">📜</div>
-      <div style="font-size: 14px; line-height: 1.6; color: #666; margin-top: 8px;">
+      <div style="font-size: 14px; line-height: 1.6; color: var(--xi-ink-500); margin-top: 8px;">
         喜事文化，<br>从一首诗开始。
       </div>
     </div>
@@ -193,7 +196,7 @@ onMounted(() => {
   padding: 5px 12px;
   border-radius: 14px;
   font-size: 12px;
-  color: #888;
+  color: var(--xi-ink-400);
   background: #f5f0e6;
   white-space: nowrap;
   flex-shrink: 0;
@@ -212,10 +215,10 @@ onMounted(() => {
 }
 .work-card:active { transform: scale(0.98); }
 .work-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
-.work-dynasty { font-size: 11px; color: #999; }
+.work-dynasty { font-size: 11px; color: var(--xi-ink-300); }
 .hot-tag { font-size: 11px; color: #ff4757; }
 .work-title { font-size: 20px; font-weight: 700; color: #2a2a2a; margin-bottom: 4px; }
-.work-author { font-size: 13px; color: #888; margin-bottom: 10px; }
+.work-author { font-size: 13px; color: var(--xi-ink-400); margin-bottom: 10px; }
 .work-excerpt {
   font-size: 14px;
   line-height: 1.8;
@@ -249,7 +252,7 @@ onMounted(() => {
   position: relative;
   box-shadow: 0 8px 32px rgba(212,161,74,0.3);
 }
-.modal-dynasty { font-size: 12px; color: #888; text-align: center; margin-bottom: 8px; }
+.modal-dynasty { font-size: 12px; color: var(--xi-ink-400); text-align: center; margin-bottom: 8px; }
 .modal-title { font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 20px; color: #2a2a2a; }
 .modal-content {
   font-size: 18px;

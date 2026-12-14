@@ -2,14 +2,15 @@
 <!-- 双货币经济模型 · 文化锚（喜糖）+ 经济锚（玫瑰）-->
 <template>
   <div class="wallet-page">
-    <van-nav-bar title="我的喜事钱包" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="我的喜事钱包" left-arrow @click-left="safeBack(router)" />
 
     <div class="balance-cards">
       <div class="balance-card joycoin-card">
         <div class="card-icon">🍬</div>
         <div class="card-info">
           <div class="card-label">喜糖余额（文化锚）</div>
-          <div class="card-value">{{ balances.joycoin }} 🍬</div>
+          <div class="card-value" v-if="!balanceLoading">{{ balances.joycoin }} 🍬</div>
+          <div class="card-value skeleton-line" v-else>— —</div>
           <div class="card-sub">1 场喜事 = 1 喜糖</div>
         </div>
       </div>
@@ -18,7 +19,8 @@
         <div class="card-icon">🌹</div>
         <div class="card-info">
           <div class="card-label">玫瑰余额（经济锚）</div>
-          <div class="card-value">{{ balances.rose }} 🌹</div>
+          <div class="card-value" v-if="!balanceLoading">{{ balances.rose }} 🌹</div>
+          <div class="card-value skeleton-line" v-else>— —</div>
           <div class="card-sub">1 玫瑰 = 1 次广告曝光（0.1元）</div>
         </div>
       </div>
@@ -79,14 +81,20 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { getJoycoinBalance, getJoycoinLedger, getJoycoinLeaderboard, getRoseBalance, getRoseLedger } from '../api/joy.js'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 const balances = ref({ joycoin: 0, rose: 0 })
 const ledger = ref([])
 const leaderboard = ref([])
 const lbType = ref('joycoin')
 const ledgerType = ref('joycoin')
+const balanceLoading = ref(true)
+const ledgerLoading = ref(true)
+const leaderboardLoading = ref(true)
 
 const ledgerTypeName = (type, refType) => {
   if (refType === 'rose_send' || refType === 'rose_receive' || refType === 'rose_redeem_ad' || refType === 'rose_admin_grant') {
@@ -125,10 +133,13 @@ const loadBalances = async () => {
     if (rs.code === 0) balances.value.rose = rs.data.rose
   } catch (err) {
     console.error(err)
+  } finally {
+    balanceLoading.value = false
   }
 }
 
 const loadLedger = async () => {
+  ledgerLoading.value = true
   try {
     if (ledgerType.value === 'joycoin') {
       const res = await getJoycoinLedger({ limit: 50 })
@@ -139,15 +150,20 @@ const loadLedger = async () => {
     }
   } catch (err) {
     console.error(err)
+  } finally {
+    ledgerLoading.value = false
   }
 }
 
 const loadLeaderboard = async () => {
+  leaderboardLoading.value = true
   try {
     const res = await getJoycoinLeaderboard({ type: lbType.value, limit: 30 })
     if (res.code === 0) leaderboard.value = res.data.list
   } catch (err) {
     console.error(err)
+  } finally {
+    leaderboardLoading.value = false
   }
 }
 
@@ -197,6 +213,22 @@ onMounted(() => {
   font-size: 22px;
   font-weight: 700;
   color: #2a2a2a;
+  min-height: 30px;
+}
+.skeleton-line {
+  display: inline-block;
+  width: 80px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0ece8 25%, #e6e0db 50%, #f0ece8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.card-value {
   margin-bottom: 2px;
 }
 .card-sub {

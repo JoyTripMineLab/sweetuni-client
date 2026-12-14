@@ -1,7 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 // 我的喜册（收藏夹 · localStorage 持久化）
 const items = ref([])
 const activeFilter = ref('全部')
@@ -81,7 +84,7 @@ onMounted(() => {
 
 <template>
   <div class="album-page">
-    <van-nav-bar title="我的喜册" left-arrow @click-left="$router.back()">
+    <van-nav-bar title="我的喜册" left-arrow @click-left="safeBack(router)">
       <template #right>
         <span v-if="items.length" @click="clearAll" style="font-size: 13px; color: #999;">清空</span>
       </template>

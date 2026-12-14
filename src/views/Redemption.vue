@@ -2,7 +2,7 @@
 <!-- 5 类兑换：广告/优惠券/徽章/周边/API -->
 <template>
   <div class="redemption-page">
-    <van-nav-bar title="喜糖兑换" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="喜糖兑换" left-arrow @click-left="safeBack(router)" />
 
     <div class="balance-tip">
       <span class="tip-icon">🍬</span>
@@ -60,9 +60,12 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { showSuccessToast, showToast, showConfirmDialog } from 'vant'
 import { getJoycoinBalance, redeemJoycoin } from '../api/joy.js'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 const balances = ref({ joycoin: 0, rose: 0 })
 const redemptionTypes = ref([])
 const quantity = ref(1)

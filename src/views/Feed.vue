@@ -2,7 +2,7 @@
 <!-- 用户主导的喜事宇宙 · 大小喜事皆可记录 -->
 <template>
   <div class="feed-page">
-    <van-nav-bar title="喜事宇宙" left-arrow fixed @click-left="$router.back()">
+    <van-nav-bar title="喜事宇宙" left-arrow fixed @click-left="safeBack(router)">
       <template #right>
         <van-icon name="plus" size="20" @click="$router.push('/publish')" />
       </template>
@@ -71,6 +71,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getJoyEvents, JOY_TYPES } from '../api/joy.js'
 
+import { safeBack } from '../utils/safeStorage'
 const router = useRouter()
 const events = ref([])
 const loading = ref(true)

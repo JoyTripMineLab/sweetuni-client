@@ -171,12 +171,7 @@
       </div>
     </van-action-sheet>
 
-    <van-action-sheet
-      v-model:show="showPublish"
-      :actions="publishActions"
-      cancel-text="取消"
-      @select="onPublishSelect"
-    />
+    <!-- 发布按钮 7/12 方案 A：去掉 action-sheet，改由 publishHandler 身份分流 -->
   </div>
 </template>
 
@@ -185,6 +180,7 @@ import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import EmptyState from '../components/EmptyState.vue'
+import { publishHandler } from '../utils/publishHandler'
 
 const router = useRouter()
 const BASE_URL = '/api'
@@ -393,19 +389,10 @@ function startCompare() {
   showToast('对比功能开发中 · 可多选加入对比')
 }
 
-const showPublish = ref(false)
-const publishActions = [
-  { name: '发布到喜铺', subname: '仅商家账号可见' },
-  { name: '发布到喜册', subname: '所有用户可见' },
-  { name: '发布到喜文', subname: '关联话题发布' }
-]
-function openPublish() { showPublish.value = true }
+// 7/12 沐燊方案 A · 统一发布按钮身份分流
+function openPublish() { publishHandler(router) }
 function openStyle() { showFilter.value = true }
 function openSort() { showSort.value = true }
-function onPublishSelect(action) {
-  showPublish.value = false
-  showToast(`${action.name} · 即将开放`)
-}
 
 // ─── Tab 切换 ───
 function switchTab(key) {

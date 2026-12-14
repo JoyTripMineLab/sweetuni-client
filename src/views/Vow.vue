@@ -1,10 +1,13 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import api, { unwrapData } from '../api'
+import { safeJsonParse, safeJsonSet, safeBack } from '../utils/safeStorage'
 
 // 2026-07-06 未央 · 顶部精选誓言接 /api/knowledge?category=speech (item_type=sample)
 
+const router = useRouter()
 const STORAGE_KEY = 'vows_v1'
 
 // 婚誓模板
@@ -53,9 +56,9 @@ function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(userVows.value))
 }
 
-// 对某条模板点赞
-const likedTemplates = ref(new Set(JSON.parse(localStorage.getItem('vow_likes') || '[]')))
-const likeCount = ref(JSON.parse(localStorage.getItem('vow_likes_count') || '{}'))
+// 对某条模板点赞(2026-07-12 修白屏:顶层 JSON.parse 用 safeJsonParse 兜底)
+const likedTemplates = ref(new Set(safeJsonParse('vow_likes', [])))
+const likeCount = ref(safeJsonParse('vow_likes_count', {}))
 
 function toggleLike(t) {
   const s = new Set(likedTemplates.value)
@@ -69,6 +72,8 @@ function toggleLike(t) {
   }
   likedTemplates.value = s
   likeCount.value = counts
+  safeJsonSet('vow_likes', [...s])
+  safeJsonSet('vow_likes_count', counts)
   localStorage.setItem('vow_likes', JSON.stringify([...s]))
   localStorage.setItem('vow_likes_count', JSON.stringify(counts))
 }
@@ -149,7 +154,7 @@ onMounted(async () => {
 
 <template>
   <div class="vow-page">
-    <van-nav-bar title="白首契约 · 婚誓墙" left-arrow @click-left="$router.back()">
+    <van-nav-bar title="白首契约 · 婚誓墙" left-arrow @click-left="safeBack(router)">
       <template #right>
         <van-icon name="edit" size="18" @click="showComposer = true" />
       </template>

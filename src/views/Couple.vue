@@ -1,9 +1,14 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { getJoyEvents } from '../api/joy.js'
+import { safeJsonParse, safeJsonSet, safeBack } from '../utils/safeStorage'
 
 // 头条情侣 · 甜蜜联盟
 // 当前周期：每周轮换展示
+
+const router = useRouter()
 
 const thisWeek = ref({
   no: '第 12 周',
@@ -78,7 +83,8 @@ const thisWeek = ref({
   ]
 })
 
-const votedSet = ref(new Set(JSON.parse(localStorage.getItem('couple_votes') || '[]')))
+// 2026-07-12 修白屏:顶层 JSON.parse 用 safeJsonParse 兜底
+const votedSet = ref(new Set(safeJsonParse('couple_votes', [])))
 
 function vote(c) {
   const key = `${c.rank}`
@@ -93,7 +99,7 @@ function vote(c) {
     showToast({ message: `您为 ${c.names} 投了一票 💕`, duration: 1500 })
   }
   votedSet.value = s
-  localStorage.setItem('couple_votes', JSON.stringify([...s]))
+  safeJsonSet('couple_votes', [...s])
 }
 
 function fmtNum(n) {
@@ -141,7 +147,7 @@ onMounted(async () => {
 
 <template>
   <div class="couple-page">
-    <van-nav-bar title="头条情侣" left-arrow @click-left="$router.back()">
+    <van-nav-bar title="头条情侣" left-arrow @click-left="safeBack(router)">
       <template #right>
         <van-icon name="plus" size="18" @click="showNominate = true" />
       </template>

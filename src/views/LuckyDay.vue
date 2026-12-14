@@ -1,5 +1,14 @@
 <template>
   <div class="lucky-day">
+    <!-- 顶部导航(2026-07-09 未央补:返回上一页/回到主页) -->
+    <van-nav-bar
+      title="择吉日"
+      left-arrow
+      left-text="返回"
+      @click-left="onBack"
+      fixed
+      placeholder
+    />
     <!-- 顶部吉言金句 -->
     <div class="hero-banner">
       <div class="hero-inner">
@@ -89,24 +98,27 @@
       </div>
     </div>
 
-    <!-- 底部导航 -->
+    <!-- 底部导航 · 沐燊 7/12 改版 · 4 Tab + 中央囍(商家发布) -->
     <div class="bottom-nav">
-      <div class="nav-item" @click="$router.push('/')">
+      <div class="nav-item" @click="openBlissHub">
         <span class="nav-label">喜盟</span>
       </div>
       <div class="nav-item" @click="$router.push('/market')">
         <span class="nav-label">喜铺</span>
       </div>
       <div class="nav-item-center">
-        <TabBarCenter to="/personal" />
-      </div>
-      <div class="nav-item" @click="$router.push('/couple')">
-        <span class="nav-label">喜事</span>
+        <TabBarCenter to="/merchant/" />
       </div>
       <div class="nav-item" @click="$router.push('/fortune')">
         <span class="nav-label">喜签</span>
       </div>
+      <div class="nav-item" @click="$router.push('/personal')">
+        <span class="nav-label">我的</span>
+      </div>
     </div>
+
+    <!-- 喜盟抽屉 · 沐燊 7/12 · 7 个选项统一对接(6 子板块+返回首页) -->
+    <BlissHubSheet v-model:show="showBlissHub" />
 
     <!-- 吉神详解弹窗 -->
     <van-popup v-model:show="showDeityPopup" round position="bottom" :style="{ maxHeight: '60vh' }">
@@ -132,9 +144,30 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const showBlissHub = ref(false)
+function openBlissHub() { showBlissHub.value = true }
+const canGoBack = ref(false)
+
+function onBack() {
+  // 浏览器栈有历史 + 同站 referrer → 真正 back;否则强制回主页
+  if (canGoBack.value && document.referrer && document.referrer.includes(window.location.host)) {
+    router.back()
+  } else {
+    router.replace('/')
+  }
+}
+
+// 进入页面时检测能不能 back
+onMounted(() => {
+  canGoBack.value = window.history.length > 1
+})
 import { showToast } from 'vant'
 import { calendar } from 'lunar-calendar'
 import TabBarCenter from '../components/TabBarCenter.vue'
+import BlissHubSheet from '../components/BlissHubSheet.vue'
 import api, { unwrapData } from '../api'
 
 // 2026-07-06 未央 · “近期宜嫁娶吉日”接 /api/knowledge?category=tradition

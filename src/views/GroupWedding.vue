@@ -1,7 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 // 集体婚礼活动详情
 const activity = {
   title: '南阳首届集体婚礼',
@@ -63,7 +66,7 @@ onMounted(() => {
 
 <template>
   <div class="gw-page">
-    <van-nav-bar title="集体婚礼" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="集体婚礼" left-arrow @click-left="safeBack(router)" />
 
     <!-- 顶部 Hero -->
     <div class="hero">

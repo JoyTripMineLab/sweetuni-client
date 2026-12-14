@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getMyOrders, getMyOrderDetail, getOrderDetail } from '../api/orders'
 import { showToast, showSuccessToast } from 'vant'
 
+import { safeBack } from '../utils/safeStorage'
 const route = useRoute()
 const router = useRouter()
 
@@ -184,7 +185,7 @@ onMounted(async () => {
     <van-nav-bar
       :title="view === 'detail' ? '订单详情' : '订单查询'"
       left-arrow
-      @click-left="view === 'detail' ? switchToList() : $router.back()"
+      @click-left="view === 'detail' ? switchToList() : safeBack(router)"
     >
       <template #right>
         <span v-if="userToken && view === 'list'" class="nav-action" @click="switchToManual">手动查询</span>
@@ -198,7 +199,14 @@ onMounted(async () => {
         <van-tab v-for="t in tabs" :key="t.name" :title="t.label" :name="t.name" />
       </van-tabs>
 
-      <van-loading v-if="loading" class="loading-center">加载中…</van-loading>
+      <!-- 骨架屏(2026-07-09 未央加:加载中时显示假数据) -->
+      <div v-if="loading" class="skeleton-list">
+        <div v-for="i in 4" :key="'sk'+i" class="skeleton-card">
+          <div class="skeleton-line w70"></div>
+          <div class="skeleton-line w40"></div>
+          <div class="skeleton-line w50"></div>
+        </div>
+      </div>
 
       <div v-else-if="list.length === 0" class="empty-card">
         <div style="font-size: 64px; opacity: 0.5;">📋</div>
@@ -370,6 +378,31 @@ onMounted(async () => {
 .order-query-page { background: #faf7f5; min-height: 100vh; padding-bottom: 40px; }
 .nav-action { font-size: 13px; color: #1989fa; cursor: pointer; }
 .loading-center { display: flex; justify-content: center; padding: 40px; color: #999; }
+
+/* 骨架屏样式(2026-07-09 未央加) */
+.skeleton-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+.skeleton-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.skeleton-line {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f2f2f2 25%, #e8e8e8 50%, #f2f2f2 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+.skeleton-line.w70 { width: 70%; }
+.skeleton-line.w50 { width: 50%; }
+.skeleton-line.w40 { width: 40%; }
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
 
 /* ===== 列表 ===== */
 .list { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }

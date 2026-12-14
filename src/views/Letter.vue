@@ -1,7 +1,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { getJoyEvents } from '../api/joy.js'
+import { safeBack } from '../utils/safeStorage'
 
+const router = useRouter()
 const STORAGE_KEY = 'letters_v1'
 
 // 收件箱 + 发件箱
@@ -118,7 +122,7 @@ onMounted(async () => {
 
 <template>
   <div class="letter-page">
-    <van-nav-bar title="匿名情书" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="匿名情书" left-arrow @click-left="safeBack(router)" />
 
     <!-- 模式切换 -->
     <div class="mode-switch">

@@ -5,9 +5,12 @@
  * 原 mock 数据保留作为 fallback,API 失败时降级显示
  */
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import api, { unwrapData } from '../api'
 
+import { safeBack } from '../utils/safeStorage'
+const router = useRouter()
 // ============================================================
 // 数据源:精选喜事 → 喜事头条
 // ============================================================
@@ -106,7 +109,7 @@ onMounted(() => {
 
 <template>
   <div class="news-page">
-    <van-nav-bar title="喜讯 · 喜事头条" left-arrow @click-left="$router.back()" />
+    <van-nav-bar title="喜讯 · 喜事头条" left-arrow @click-left="safeBack(router)" />
 
     <!-- 标签栏 -->
     <div class="tag-bar">

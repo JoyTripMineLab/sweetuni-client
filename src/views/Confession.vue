@@ -1,9 +1,14 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { getJoyEvents } from '../api/joy.js'
+import { safeJsonParse, safeJsonSet, safeBack } from '../utils/safeStorage'
 
 // 世界告白墙 · 520.baby 核心场景
 // 存储在 localStorage，key: `confessions_v1`
+
+const router = useRouter()
 
 const STORAGE_KEY = 'confessions_v1'
 
@@ -45,7 +50,8 @@ const moods = [
   { label: '仪式', icon: '🏯' }, { label: '日常', icon: '☕' }
 ]
 
-const likedSet = ref(new Set(JSON.parse(localStorage.getItem('confession_likes') || '[]')))
+// 2026-07-12 修白屏:顶层 JSON.parse 用 safeJsonParse 兜底,localStorage 污染不再 SyntaxError
+const likedSet = ref(new Set(safeJsonParse('confession_likes', [])))
 
 function toggleLike(item) {
   const key = `${item.id}`
@@ -58,7 +64,7 @@ function toggleLike(item) {
     item.likes++
   }
   likedSet.value = s
-  localStorage.setItem('confession_likes', JSON.stringify([...s]))
+  safeJsonSet('confession_likes', [...s])
 }
 
 function publish() {
@@ -123,7 +129,7 @@ onMounted(async () => {
 
 <template>
   <div class="confession-page">
-    <van-nav-bar title="世界告白墙" left-arrow @click-left="$router.back()">
+    <van-nav-bar title="世界告白墙" left-arrow @click-left="safeBack(router)">
       <template #right>
         <van-icon name="edit" size="18" @click="showComposer = true" />
       </template>
@@ -136,7 +142,13 @@ onMounted(async () => {
     </div>
 
     <!-- 告白卡片 -->
-    <div class="card-list">
+    <div v-if="sortedConfessions.length === 0" class="empty-confession">
+      <div class="empty-icon">💌</div>
+      <div class="empty-title">还没人告白</div>
+      <div class="empty-tip">写下第一句，让世界听见你</div>
+      <van-button round type="primary" size="small" @click="showComposer = true">大胆告白</van-button>
+    </div>
+    <div v-else class="card-list">
       <div v-for="c in sortedConfessions" :key="c.id" class="confession-card">
         <div class="card-top">
           <div class="mood-badge">{{ c.icon }} {{ c.mood }}</div>
@@ -317,3 +329,13 @@ onMounted(async () => {
 .mood-icon { font-size: 24px; margin-bottom: 4px; }
 .mood-name { font-size: 11px; color: #666; }
 </style>
+
+/* 空态样式(2026-07-09 未央加) */
+.empty-confession {
+  text-align: center;
+  padding: 60px 20px;
+  color: #888;
+}
+.empty-confession .empty-icon { font-size: 72px; opacity: 0.6; margin-bottom: 12px; }
+.empty-confession .empty-title { font-size: 16px; color: #555; margin-bottom: 6px; }
+.empty-confession .empty-tip { font-size: 13px; color: #999; margin-bottom: 16px; }
