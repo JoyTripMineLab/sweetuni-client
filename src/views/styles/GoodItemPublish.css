@@ -405,6 +405,7 @@
   background: rgba(0,0,0,0.5);
   width: 100%;
 }
+.gi-preview-thumbs { scrollbar-width: none; -ms-overflow-style: none; }
 .gi-preview-thumbs::-webkit-scrollbar { display: none; }
 .gi-preview-thumb {
   width: 56px;
@@ -733,6 +734,7 @@
   overflow-y: auto;
   margin-bottom: 8px;
 }
+.gi-ai-chat { scrollbar-width: none; -ms-overflow-style: none; }
 .gi-ai-chat::-webkit-scrollbar { display: none; }
 .gi-ai-empty {
   text-align: center;
@@ -904,6 +906,11 @@
   flex: 1;
   background: linear-gradient(135deg, var(--gi-pink-xm), var(--xi-rose-500));
   color: var(--xi-bg-pure);
+}
+/* G3 发布中态（未央 2026-11-27）：禁用期间降透明度，尺寸不变避免底部栏跳动 */
+.gi-bar-publish:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 /* 发布成功动画 */
@@ -1192,4 +1199,100 @@ body.dark-mode {
   font-size: 11px; color: var(--xi-ink-300); margin-top: 4px;
   padding: 8px; background: var(--xi-bg-soft, #FFF8F5); border-radius: 6px;
   line-height: 16px;
+}
+
+/* ============================================================
+ * 2D 试衣间素材（沐燊 2026-11-08 拍板：AI 生成 / 实拍上传二选一）
+ * ============================================================ */
+.gi-tryon-hint { font-size: 11px; color: #b08d6a; font-weight: 400; }
+.gi-tryon-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.gi-tryon-mode {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  padding: 10px 10px 11px; border: 1px solid #ece4dc; border-radius: 10px;
+  background: #fffdfb; cursor: pointer; transition: border-color .18s, box-shadow .18s;
+}
+.gi-tryon-mode.active {
+  border-color: #C41E3A; box-shadow: 0 0 0 1px #C41E3A inset; background: #FFF8F9;
+}
+.gi-tryon-mode-title { font-size: 13px; font-weight: 600; color: #33241c; }
+.gi-tryon-mode-sub { font-size: 11px; line-height: 1.5; color: #948273; }
+
+.gi-tryon-frames { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+.gi-tryon-slot {
+  position: relative; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
+  border: 1px dashed #d8c9ba; background: #fdf8f3; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.gi-tryon-slot.filled { border-style: solid; border-color: #e6d8c8; }
+.gi-tryon-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gi-tryon-plus { font-size: 16px; color: #c9b6a4; line-height: 1; }
+.gi-tryon-slot-label { font-size: 10px; color: #948273; text-align: center; padding: 0 2px; }
+.gi-tryon-slot-label em { font-style: normal; color: #C41E3A; margin-left: 2px; }
+.gi-tryon-frame-del {
+  position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
+  border: none; background: rgba(0,0,0,.45); color: #fff; font-size: 13px; line-height: 18px;
+  padding: 0; cursor: pointer;
+}
+.gi-tryon-tip { margin-top: 8px; font-size: 11px; line-height: 1.6; color: #948273; }
+
+/* 常见问答（沐燊 2026-11-08 迭代确认 ①） */
+.gi-faq-hint {
+  font-size: 11px;
+  color: #9b9186;
+  font-weight: 400;
+}
+.gi-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.gi-faq-item {
+  background: #fdfaf5;
+  border: 1px solid #f0e7d9;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gi-faq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #a08c6d;
+  font-weight: 600;
+}
+.gi-faq-del {
+  border: none;
+  background: transparent;
+  color: #c08a8a;
+  font-size: 12px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.gi-faq-item input.gi-input {
+  background: #fff;
+}
+.gi-faq-a {
+  background: #fff;
+  resize: vertical;
+  line-height: 1.5;
+  min-height: 56px;
+}
+.gi-faq-add {
+  margin-top: 10px;
+  width: 100%;
+  height: 40px;
+  border: 1px dashed #e0cfb4;
+  border-radius: 10px;
+  background: #fffdf9;
+  color: #a0805a;
+  font-size: 13px;
+  cursor: pointer;
+}
+.gi-faq-add:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

@@ -70,7 +70,10 @@
     <div class="gi-section">
       <label class="gi-label"><span class="gi-required">*</span>内容类型</label>
       <div class="gi-type-row">
+        <!-- P1（2026-11-06）：商品发布能力由服务端 /api/publish/options 下发，
+             普通用户不再显示（否则点了提交必被 403 拦） -->
         <button
+          v-if="canPublishProduct"
           class="gi-type-btn"
           :class="{ active: form.publishType === 'product' }"
           @click="form.publishType = 'product'"
@@ -138,6 +141,88 @@
         </div>
         <van-switch v-model="form.syncToFeed" size="20px" />
       </div>
+
+      <!-- 常见问答（沐燊 2026-11-08 迭代确认 ①） -->
+      <div class="gi-section">
+        <label class="gi-label">常见问答 <span class="gi-faq-hint">· 选填，最多 8 条</span></label>
+        <div v-if="faqs.length" class="gi-faq-list">
+          <div v-for="(f, i) in faqs" :key="'faq' + i" class="gi-faq-item">
+            <div class="gi-faq-head">
+              <span>第 {{ i + 1 }} 问</span>
+              <button type="button" class="gi-faq-del" @click="removeFaq(i)">删除</button>
+            </div>
+            <input v-model="f.q" class="gi-input" maxlength="120" placeholder="买家常问的问题，如：可以改尺码吗？" />
+            <textarea v-model="f.a" class="gi-textarea gi-faq-a" rows="2" maxlength="800" placeholder="你的回答，如：可以，下单后联系客服报三围，7 天内免费修改。"></textarea>
+          </div>
+        </div>
+        <button type="button" class="gi-faq-add" :disabled="faqs.length >= 8" @click="addFaq">
+          + 添加一条问答{{ faqs.length >= 8 ? '（已达上限）' : '' }}
+        </button>
+      </div>
+
+      <!-- 2D 试衣间素材（沐燊 2026-11-08 拍板：AI 自动生成 / 商家实拍上传，二选一） -->
+      <div class="gi-section gi-tryon-section">
+        <label class="gi-label">
+          试衣间素材
+          <span class="gi-tryon-hint">· 详情页 2D 试衣间用</span>
+        </label>
+        <div class="gi-tryon-modes">
+          <button
+            type="button"
+            class="gi-tryon-mode"
+            :class="{ active: form.tryonSource === 'ai' }"
+            @click="form.tryonSource = 'ai'"
+          >
+            <span class="gi-tryon-mode-title">✨ AI 自动生成</span>
+            <span class="gi-tryon-mode-sub">用商品主图生成 5 个角度，发布后后台异步出图，不用另外准备素材</span>
+          </button>
+          <button
+            type="button"
+            class="gi-tryon-mode"
+            :class="{ active: form.tryonSource === 'upload' }"
+            @click="form.tryonSource = 'upload'"
+          >
+            <span class="gi-tryon-mode-title">📷 上传多角度照片</span>
+            <span class="gi-tryon-mode-sub">直接传实拍角度照，发布即生效，不消耗 AI 额度</span>
+          </button>
+        </div>
+
+        <div v-if="form.tryonSource === 'upload'" class="gi-tryon-frames">
+          <div
+            v-for="slot in tryonSlots"
+            :key="slot.angle"
+            class="gi-tryon-slot"
+            :class="{ filled: !!form.tryonFrames[slot.angle] }"
+            @click="pickTryonFrame(slot.angle)"
+          >
+            <img v-if="form.tryonFrames[slot.angle]" :src="form.tryonFrames[slot.angle]" alt="" />
+            <template v-else>
+              <span class="gi-tryon-plus">+</span>
+              <span class="gi-tryon-slot-label">{{ slot.label }}<em v-if="slot.angle === 0">必填</em></span>
+            </template>
+            <button
+              v-if="form.tryonFrames[slot.angle]"
+              type="button"
+              class="gi-tryon-frame-del"
+              @click.stop="clearTryonFrame(slot.angle)"
+            >×</button>
+          </div>
+        </div>
+        <p v-if="form.tryonSource === 'upload'" class="gi-tryon-tip">
+          至少上传「正面」（试衣间以正面为基准帧），其余角度可选；建议同一位模特、同一光线、手机竖拍全身，裙摆要拍全。
+        </p>
+        <p v-else class="gi-tryon-tip">
+          发布后由 AI 用商品第 1 张图生成 5 个角度（左/左侧45°/正面/右侧45°/右），约 1-2 分钟，可在商家后台看到进度。
+        </p>
+      </div>
+
+      <input
+        ref="tryonInputRef"
+        type="file"
+        accept="image/*"
+        style="display: none"
+        @change="onTryonFileChange"
+      />
     </template>
 
     <!-- 正文编辑器 -->
@@ -245,6 +330,11 @@
       </div>
       <div v-if="showBrandInfo" class="gi-brand-info-body">
         <div class="gi-brand-info-row">
+          <label class="gi-sub-label">英文副标题</label>
+          <input v-model="form.titleEn" class="gi-input"
+            placeholder="如:Sweet Alliance Classic Selection" maxlength="200" />
+        </div>
+        <div class="gi-brand-info-row">
           <label class="gi-sub-label">品牌</label>
           <input v-model="form.brand" class="gi-input"
             placeholder="如:甜蜜联盟 / 资生堂" maxlength="100" />
@@ -299,7 +389,12 @@
       <button class="gi-bar-btn gi-bar-draft" @click="onSaveDraft">草稿</button>
       <span v-if="autoSaveState.indicator" class="gi-auto-save-indicator">{{ autoSaveState.indicator }}</span>
       <button class="gi-bar-btn gi-bar-preview" @click="onPreview">预览</button>
-      <button class="gi-bar-btn gi-bar-publish" @click="onPublish">发布</button>
+      <button
+        class="gi-bar-btn gi-bar-publish"
+        :disabled="isPublishing"
+        :aria-busy="isPublishing ? 'true' : 'false'"
+        @click="onPublish"
+      >{{ isPublishing ? '发布中…' : '发布' }}</button>
     </div>
 
     <!-- P2-4-3c: AI 智能助手面板子组件替换 -->
@@ -335,16 +430,7 @@
       </div>
     </transition>
 
-    <!-- 发布成功动画 -->
-    <transition name="gi-fade">
-      <div v-if="showSuccess" class="gi-success-overlay">
-        <div class="gi-success-card">
-          <div class="gi-success-icon">✓</div>
-          <div class="gi-success-title">发布成功</div>
-          <div class="gi-success-sub">+1 喜糖奖励已到账</div>
-        </div>
-      </div>
-    </transition>
+    <!-- G3+G4 2026-11-27：成功不再走全屏动画+固定 1.5s，改为 toast + 立即返回 -->
 
     <!-- 沐燊 7/13 01:42 全屏图片预览 Modal -->
     <transition name="gi-fade">
@@ -375,12 +461,13 @@
 <script setup>
 import { ref, reactive, computed, nextTick, watch } from 'vue'  // 沐燊 7/13 01:12 加 computed 用于模板 label
 import { useRouter, useRoute } from 'vue-router'
-import { showToast, closeToast, showLoadingToast, showConfirmDialog } from 'vant'
+import { showToast, closeToast, showLoadingToast } from 'vant'
 import { safeBack, safeJsonSet, safeJsonParse } from '../utils/safeStorage'
 import { processImageFile, pickFiles, pickMultipleFilesCompat, summarizeImages, cropToAspect, getSlotAspect } from '../utils/imageUploader'
 import { onMounted, onUnmounted } from 'vue'  // 未央 2026-10-13 · 修复 Kimi K3 时代遗留:onUnmounted 未 import
 import DraggableImage from '../components/DraggableImage.vue'  // 沐燊 7/12 23:50 拖拽图片
-import { goodItemsApi, publishApi, pricingApi } from '../api'  // 未央 2026-10-08 · P1-3 AI 智能定价
+import { goodItemsApi, publishApi, pricingApi } from '../api'
+import { getPublishOptions } from '../utils/publishHandler'  // 未央 2026-10-08 · P1-3 AI 智能定价
 import TagInput from '../components/PublishSubs/TagInput.vue'  // 未央 2026-10-12 · P2-4-3a: 标签输入子组件
 import ImageUploadZone from '../components/PublishSubs/ImageUploadZone.vue'  // 未央 2026-10-12 · P2-4-3b: 9 图上传子组件
 import AiAssistPanel from '../components/PublishSubs/AiAssistPanel.vue'  // 未央 2026-10-12 · P2-4-3c: AI 辅助子组件
@@ -461,6 +548,11 @@ const categories = [
 
 // 表单
 // P2-4X Phase 3 · 未央 2026-10-14 · 加 3 字段(基础版 · 沐燊香水时代 brand info)
+// 常见问答（沐燊 2026-11-08 迭代确认 ①）
+const faqs = ref([])
+const addFaq = () => { if (faqs.value.length < 8) faqs.value.push({ q: '', a: '' }) }
+const removeFaq = (i) => { faqs.value.splice(i, 1) }
+
 const form = reactive({
   publishType: 'ugc',        // 'product' | 'ugc' · 内容类型(沐燊 10:56 拍板)
   title: '',
@@ -474,6 +566,11 @@ const form = reactive({
   package_includes: '',
   contact: '',
   syncToFeed: true,           // 商品是否同步到好物社区
+  // 商品详情页主标题下方英文副标题(2026-11-07 改版)
+  titleEn: '',
+  // 2D 试衣间素材（沐燊 2026-11-08 拍板：AI 生成 / 实拍上传二选一）
+  tryonSource: 'ai',          // 'ai' | 'upload'
+  tryonFrames: {},            // { [angle]: dataUrl }
   // 香水时代品牌信息(沐燊 P2-4X 22:35 拍板)
   brand: '',                  // 品牌名,如 '甜蜜联盟' / '资生堂'
   designer: '',               // 设计师,如 'Caroline Sabas'
@@ -491,6 +588,58 @@ const detailTexts = reactive({ 6: '', 7: '', 8: '' })  // 图7-9 细节描述
 const watermarkEnabled = ref(true)   // 多角度实拍水印开关
 // P2-4X Phase 3 · 香水时代品牌信息折叠开关(默认展开,有数据时显示)
 const showBrandInfo = ref(true)
+
+// ============================================================
+// 2D 试衣间素材（沐燊 2026-11-08 拍板：AI 生成 / 实拍上传二选一）
+// 角度与后端 services/tryon.js 的 TRYON_ANGLES 严格一致，顺序按角度升序
+// ============================================================
+const tryonSlots = [
+  { angle: -90, label: '左侧面' },
+  { angle: -45, label: '左侧 45°' },
+  { angle: 0, label: '正面' },
+  { angle: 45, label: '右侧 45°' },
+  { angle: 90, label: '右侧面' },
+]
+const tryonInputRef = ref(null)
+const pendingTryonAngle = ref(null)
+
+function pickTryonFrame(angle) {
+  pendingTryonAngle.value = angle
+  if (tryonInputRef.value) {
+    tryonInputRef.value.value = ''
+    tryonInputRef.value.click()
+  }
+}
+function clearTryonFrame(angle) {
+  delete form.tryonFrames[angle]
+}
+async function onTryonFileChange(e) {
+  const file = e.target.files && e.target.files[0]
+  e.target.value = ''
+  const angle = pendingTryonAngle.value
+  pendingTryonAngle.value = null
+  if (!file || angle === null || angle === undefined) return
+  if (!file.type.startsWith('image/')) { showToast('请选择图片文件'); return }
+  if (file.size > 10 * 1024 * 1024) { showToast('图片不能超过 10MB'); return }
+  showLoadingToast({ message: '处理中…', duration: 0, forbidClick: true })
+  try {
+    const r = await processImageFile(file)
+    form.tryonFrames[angle] = r.dataUrl
+    closeToast()
+  } catch (err) {
+    console.error('[tryon upload]', err)
+    closeToast()
+    showToast('上传失败,请重试')
+  }
+}
+/** 实拍路线未传正面时拦在提交前，别等服务端 400 */
+function validateTryonFrames() {
+  if (form.publishType !== 'product' || form.tryonSource !== 'upload') return true
+  const hasAny = tryonSlots.some((s) => !!form.tryonFrames[s.angle])
+  if (!hasAny) { showToast('请至少上传一张试衣间照片（含正面）'); return false }
+  if (!form.tryonFrames[0]) { showToast('试衣间素材必须包含「正面」照片'); return false }
+  return true
+}
 
 // 标签输入
 // 未央 2026-10-03 · 沐燊拍板: 发布页标签建议对齐甜蜜集市 12 种风格(展示维度,不做强制绑定)
@@ -954,6 +1103,7 @@ async function onSaveDraft() {
     const payload = {
       id: currentDraftId,  // null = 新建,有值 = 更新
       title: form.title,
+      title_en: form.titleEn || undefined,
       content: form.content,
       category_code: form.category,
       tags: [...form.tags],
@@ -989,6 +1139,7 @@ async function autoSaveToBackend() {
     const payload = {
       id: currentDraftId,
       title: form.title,
+      title_en: form.titleEn || undefined,
       content: form.content,
       category_code: form.category,
       tags: [...form.tags],
@@ -1028,6 +1179,7 @@ function autoSaveToLocal() {
       const draft = {
         form: {
           title: form.title,
+          title_en: form.titleEn || undefined,
           content: form.content,
           category: form.category,
           tags: [...form.tags],
@@ -1132,6 +1284,7 @@ function onPreview() {
   // 把当前表单数据存 sessionStorage,ProductDetail.vue 预览模式读这个
   const draft = {
     title: form.title,
+    titleEn: form.titleEn,
     category: form.category,
     price: form.price,
     tags: [...form.tags],
@@ -1155,28 +1308,39 @@ function onPreview() {
 }
 
 // 发布
-const showSuccess = ref(false)
+// G3+G4（未央 2026-11-27 · 沐燊拍板）：去掉提交前确认弹窗，点击即刻进入'发布中'态；
+// 成功后不再固定等 1.5s，立即返回并用 toast 承接；失败恢复按钮可重试。
+const isPublishing = ref(false)
 async function onPublish() {
+  if (isPublishing.value) return
   if (!requireLogin()) return
+  // 同步校验（G2 待做：目前仍是串行，一次只报一个）
   if (!form.title) { showToast('请填写标题'); return }
   if (!form.content) { showToast('请填写正文'); return }
   if (form.publishType === 'product' && !form.price) { showToast('商品类请填写价格'); return }
   if (images.filter(Boolean).length === 0) { showToast('请至少上传 1 张图片'); return }
+  if (!validateTryonFrames()) return
 
   const isProduct = form.publishType === 'product'
-  const confirmMsg = isProduct
-    ? `「${form.title}」将发布到甜蜜集市${form.syncToFeed ? ',并同步到好物社区' : ''}`
-    : `「${form.title}」将发布到好物社区`
+  const tryonNote = isProduct
+    ? (form.tryonSource === 'ai' ? '，试衣间视图发布后自动生成（约 1-2 分钟）' : '')
+    : ''
+  // 原来确认弹窗里那句'发布到哪里'，改成发布中提示，信息不丢
+  const targetText = isProduct
+    ? ('甜蜜集市' + (form.syncToFeed ? ' + 好物社区' : '') + tryonNote)
+    : '好物社区'
 
-  try {
-    await showConfirmDialog({ title: '确认发布', message: confirmMsg })
-  } catch { return }
+  isPublishing.value = true
+  showToast('正在发布到' + targetText)
 
   try {
     const imgs = images.filter(Boolean)
     await publishApi.create({
+      // P1：模板由服务端能力决定，不再用前端选择当权限依据
+      template_code: isProduct ? 'merchant.product' : 'user.story',
       type: form.publishType,
       title: form.title,
+      title_en: form.titleEn || undefined,
       content: form.content,
       category_code: form.category,
       tags: form.tags,
@@ -1187,6 +1351,18 @@ async function onPublish() {
       package_includes: isProduct ? form.package_includes : undefined,
       contact: isProduct ? form.contact : undefined,
       sync_to_feed: isProduct ? form.syncToFeed : undefined,
+      // 2D 试衣间素材（沐燊 2026-11-08 拍板，二选一）
+      tryon_source: isProduct ? form.tryonSource : undefined,
+      tryon_frames: isProduct && form.tryonSource === 'upload'
+        ? tryonSlots
+            .filter((s) => !!form.tryonFrames[s.angle])
+            .sort((a, b) => a.angle - b.angle)
+            .map((s) => ({ angle: s.angle, url: form.tryonFrames[s.angle] }))
+        : undefined,
+      // 常见问答（沐燊 2026-11-08 迭代确认 ①）
+      faqs: faqs
+        .map((f) => ({ q: (f.q || '').trim(), a: (f.a || '').trim() }))
+        .filter((f) => f.q && f.a),
       // UGC 专属
       review_text: reviewText.value || undefined,
       // P2-4X Phase 3 · 香水时代品牌信息(沐燊 22:35 拍板)
@@ -1194,14 +1370,23 @@ async function onPublish() {
       designer: form.designer || undefined,
       tone: form.tone || undefined,
     })
-    showSuccess.value = true
-    setTimeout(() => {
-      showSuccess.value = false
-      safeBack(router)
-    }, 1500)
+
+    // G4：成功即刻返回，用 toast 承接；不再固定 1500ms
+    closeToast()
+    showToast('发布成功，+1 喜糖已到账')
+    // 清掉未落库的草稿痕迹，避免离开时又把已发布内容存回草稿
+    if (autoSaveBackendTimer) { clearTimeout(autoSaveBackendTimer); autoSaveBackendTimer = null }
+    if (localStorageTimer) { clearTimeout(localStorageTimer); localStorageTimer = null }
+    autoSaveState.dirty = false
+    autoSaveState.indicator = ''
+    try { localStorage.removeItem(DRAFT_LOCAL_KEY) } catch (e) {}
+    safeBack(router)
   } catch (err) {
+    closeToast()
     console.error('[publish]', err)
-    showToast((err && err.message) || '发布失败')
+    showToast((err && err.message) || '发布失败，请重试')
+  } finally {
+    isPublishing.value = false
   }
 }
 // P2-4-A · 错误兜底 state(errorCaptured 触发)
@@ -1221,7 +1406,10 @@ onErrorCaptured((err, instance, info) => {
 })
 
 // 沐燊 2026-09-23 改造:restore 改为草稿 ID（/good-item-publish?restore=<draftId>）
-onMounted(() => {
+// P1（2026-11-06）：商品发布能力必须由服务端下发；默认关闭，拉不到就不给商品入口
+const canPublishProduct = ref(false)
+
+onMounted(async () => {
   // 同步登录态(从登录页返回时)
   isLoggedIn.value = hasToken()
   if (route.query.restore) {
@@ -1241,6 +1429,19 @@ onMounted(() => {
       }
     }
   } catch (e) {}
+
+  // P1：拉服务端模板能力（失败即保持 false → 只显示"心得分享"）
+  try {
+    const opts = await getPublishOptions()
+    canPublishProduct.value = !!(opts?.templates || []).some(
+      (t) => t.code === 'merchant.product' && t.implemented
+    )
+  } catch (e) {
+    canPublishProduct.value = false
+  }
+  if (!canPublishProduct.value && form.publishType === 'product') {
+    form.publishType = 'ugc' // 兜底：无商品能力时不允许停在商品态
+  }
 })
 
 // 未央 2026-10-07 · 退出清理(移除 beforeunload + 最后一次保存)
