@@ -50,6 +50,7 @@ const routes = [
   // 2026-11-05 沐燊拍板 · 喜盟·生态联动 5 个合作品牌的占位详情页
   { path: '/eco/:slug', component: () => import('../views/EcoDetail.vue'), meta: { title: '喜盟 · 生态联动' } },
   { path: '/bliss', component: () => import('../views/BlissAlliance.vue'), meta: { title: '喜盟' } },
+  { path: '/alliance/apply', component: () => import('../views/AllianceApply.vue'), meta: { title: '加入联盟' } },
   { path: '/couple', component: () => import('../views/Couple.vue') },
   { path: '/letter', component: () => import('../views/Letter.vue') },
   { path: '/baby', component: () => import('../views/Baby.vue') },

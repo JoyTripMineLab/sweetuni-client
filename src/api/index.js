@@ -217,4 +217,9 @@ export const ecoBrandsApi = {
   lead: (slug, data) => api.post(`/eco-brands/${encodeURIComponent(slug)}/leads`, data, { timeout: 15000 }),
 }
 
+// 未央 2026-12-17 · 喜盟「加入联盟」入驻申请
+export const allianceApi = {
+  apply: (data) => api.post('/alliance-applications', data, { timeout: 15000 }),
+}
+
 export default api

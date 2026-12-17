@@ -31,14 +31,13 @@
       </div>
     </div>
 
-    <section class="quick-section">
-      <div class="quick-title">更多服务</div>
-      <div class="quick-grid">
-        <button v-for="e in quickEntries" :key="e.id" class="quick-item" @click="$router.push(e.route)">
-          <span class="quick-item__icon">{{ e.icon }}</span>
-          <span class="quick-item__label">{{ e.title }}</span>
-        </button>
+    <section class="join-card" @click="onJoin">
+      <div class="join-card__icon">🤝</div>
+      <div class="join-card__body">
+        <div class="join-card__title">加入联盟</div>
+        <div class="join-card__sub">成为喜盟生态伙伴，一起把喜事做得更有意思</div>
       </div>
+      <van-icon name="arrow" class="join-card__arrow" />
     </section>
   </div>
 </template>
@@ -84,18 +83,10 @@ function onEcoClick(b) {
   showToast(`${b && b.title ? b.title : '生态伙伴'} · 敬请期待`)
 }
 
-// 原喜盟抽屉里的快捷入口（2026-12-17 起改为本页下方展示，避免功能丢失）
-const quickEntries = [
-  { id: 'good-item',  icon: '🌱', title: '好物发布', route: '/good-item-publish' },
-  { id: 'drafts',     icon: '📭', title: '草稿箱',   route: '/good-item-drafts' },
-  { id: 'my-posts',   icon: '📮', title: '我的发布', route: '/my-posts' },
-  { id: 'market',     icon: '🏪', title: '甜蜜集市', route: '/market' },
-  { id: 'confession', icon: '💌', title: '世界告白', route: '/confession' },
-  { id: 'couple',     icon: '💑', title: '头条情侣', route: '/couple' },
-  { id: 'letter',     icon: '✉️', title: '匿名情书', route: '/letter' },
-  { id: 'baby',       icon: '👶', title: '宝贝计划', route: '/baby-plan' },
-  { id: 'vow',        icon: '💍', title: '白首契约', route: '/vow' },
-]
+// 2026-12-17 18:43 沐燊：移除「更多服务」，改为「加入联盟」入口 → 入驻申请页
+function onJoin() {
+  router.push('/alliance/apply')
+}
 
 onMounted(loadEcoBrands)
 </script>
@@ -137,11 +128,23 @@ onMounted(loadEcoBrands)
 .eco-item__badge { font-size: 10px; padding: 1px 6px; border-radius: 999px; color: #fff; background: var(--eco-accent); }
 .eco-item__sub { margin-top: 6px; font-size: 12px; color: #8c8c8c; line-height: 1.5; }
 .eco-item__arrow { color: #ccc; font-size: 14px; }
-.quick-section { margin: 20px 14px 0; padding: 14px; background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(160, 100, 90, 0.08); }
-.quick-title { font-size: 14px; font-weight: 600; color: #7a2a2a; margin-bottom: 10px; }
-.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; }
-.quick-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border: 0; background: transparent; cursor: pointer; }
-.quick-item:active { opacity: 0.7; }
-.quick-item__icon { font-size: 22px; line-height: 1; }
-.quick-item__label { font-size: 12px; color: #444; white-space: nowrap; }
+.join-card {
+  margin: 18px 14px 0;
+  padding: 16px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff1f5 0%, #ffe4ec 100%);
+  border: 1px dashed #e8a8bd;
+  box-shadow: 0 2px 12px rgba(160, 100, 90, 0.08);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.join-card:active { transform: scale(0.985); }
+.join-card__icon { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.join-card__body { flex: 1; min-width: 0; }
+.join-card__title { font-size: 16px; font-weight: 600; color: #8a2f4a; }
+.join-card__sub { margin-top: 4px; font-size: 12px; color: #a87787; line-height: 1.5; }
+.join-card__arrow { color: #d79cae; font-size: 14px; }
 </style>
