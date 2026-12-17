@@ -20,7 +20,7 @@
       <template v-if="mode === 'product'">
 
         <!-- ===== 绿色框：顶部 Banner 轮播 ===== -->
-        <section class="pd-banner">
+        <section v-if="moduleOn('M1_banner')" class="pd-banner">
           <div class="pd-slides">
             <div
               v-for="(img, i) in bannerImages"
@@ -58,7 +58,7 @@
         </section>
 
         <!-- ===== 黄色框（毛玻璃过渡层）+ 红色框（悬浮信息卡）===== -->
-        <section class="pd-frost" :style="frostStyle">
+        <section v-if="moduleOn('M2_hero')" class="pd-frost" :style="frostStyle">
           <!-- 毛玻璃嵌套渐变层：只承载 价格 / 商品名称 / 英文副标题 / 服务标签（无圆角、无白底） -->
           <div class="pd-hero-info">
             <div class="pd-price-row">
@@ -76,7 +76,7 @@
         </section>
 
         <!-- ===== 白色圆角悬浮信息卡（独立容器：Tab / 配饰 / 评价入口）===== -->
-        <section class="pd-sheet-card">
+        <section v-if="moduleOn('M3_sheet')" class="pd-sheet-card">
             <div class="pd-sheet">
               <div class="pd-tabs">
                 <div class="pd-tab" :class="{ active: tab === 'intro' }" @click="switchTab('intro')">介绍</div>
@@ -152,7 +152,7 @@
         </section>
 
         <!-- ===== 粉色框：商品实拍大图（单图 · 68vh）+ 标题在图下、四宫格上 ===== -->
-        <section class="pd-promo">
+        <section v-if="moduleOn('M4_promo')" class="pd-promo">
           <div class="pd-promo-img" :style="promoStyle">
             <div v-if="!promoImage" class="pd-promo-empty">
               <span class="pd-promo-empty-ico">📷</span>
@@ -161,12 +161,12 @@
           </div>
           <div class="pd-sec-head pd-sec-head-under">
             <span class="pd-sec-bar"></span>
-            <span class="pd-sec-title">商品实拍</span>
+            <span class="pd-sec-title">{{ moduleProp('M4_promo', 'heading', '商品实拍') }}</span>
           </div>
         </section>
 
         <!-- ===== 四宫格实拍详情（4 张 1:1）===== -->
-        <section class="pd-grid-wrap">
+        <section v-if="moduleOn('M5_grid')" class="pd-grid-wrap">
           <div class="pd-grid4">
             <div
               v-for="(img, i) in detailQuad"
@@ -181,9 +181,9 @@
         </section>
 
         <!-- ===== 商品档案（对齐参考帧 F3：大写 kicker + 中文大标题 + 参数表）===== -->
-        <section class="pd-profile">
-          <div class="pd-kicker">PRODUCT PROFILE</div>
-          <h2 class="pd-h2">商品档案</h2>
+        <section v-if="moduleOn('M6_profile') && profileRows.length" class="pd-profile">
+          <div class="pd-kicker">{{ moduleProp('M6_profile', 'kicker', 'PRODUCT PROFILE') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M6_profile', 'heading', '商品档案') }}</h2>
           <div class="pd-profile-card">
             <div v-for="r in profileRows" :key="'pf' + r.k" class="pd-profile-row">
               <span class="pd-profile-k">{{ r.k }}</span>
@@ -193,23 +193,23 @@
         </section>
 
         <!-- ===== 联盟点评（对齐参考帧 F4：左文右图 · 沐燊 2026-11-07：「官方独家点评」改名「联盟点评」）===== -->
-        <section v-if="data.featuredReview && data.featuredReview.text" class="pd-edit">
-          <div class="pd-kicker">SWEET ALLIANCE APP</div>
-          <h2 class="pd-h2">联盟点评</h2>
+        <section v-if="moduleOn('M7_review') && data.featuredReview && data.featuredReview.text" class="pd-edit">
+          <div class="pd-kicker">{{ moduleProp('M7_review', 'kicker', 'SWEET ALLIANCE APP') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M7_review', 'heading', '联盟点评') }}</h2>
           <div class="pd-edit-body">
             <div class="pd-edit-text">
               <span class="pd-quote-mark">“</span>
               <p>{{ data.featuredReview.text }}</p>
               <div class="pd-edit-sign">甜蜜联盟 APP · 联盟点评</div>
             </div>
-            <div class="pd-edit-img" :style="promoStyle"></div>
+            <div class="pd-edit-img" :style="reviewImageStyle"></div>
           </div>
         </section>
 
         <!-- ===== 常见问答（对齐参考帧 F5：Q/A 大字）===== -->
-        <section v-if="data.faqs && data.faqs.length" class="pd-faq">
-          <div class="pd-kicker">QUESTIONS</div>
-          <h2 class="pd-h2">常见问答</h2>
+        <section v-if="moduleOn('M8_faq') && data.faqs && data.faqs.length" class="pd-faq">
+          <div class="pd-kicker">{{ moduleProp('M8_faq', 'kicker', 'QUESTIONS') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M8_faq', 'heading', '常见问答') }}</h2>
           <div v-for="(f, i) in data.faqs" :key="'faq' + i" class="pd-faq-item">
             <div class="pd-faq-q"><span class="pd-faq-badge">Q:</span>{{ f.q }}</div>
             <div class="pd-faq-a"><span class="pd-faq-badge">A:</span>{{ f.a }}</div>
@@ -497,6 +497,18 @@ const goodItemsApi = {
   }
 }
 
+// 2026-12-17 · 好物详情模板化 v1（template-v1）：/api/good-items/:id/detail 是渲染器唯一数据源
+const goodItemDetailApi = {
+  detail: async (id) => {
+    const r = await fetch(`/api/good-items/${id}/detail`)
+    if (r.status === 404) throw Object.assign(new Error('NOT_FOUND'), { notFound: true })
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    const j = await r.json()
+    if (j.code !== 0) throw new Error(j.message || 'API error')
+    return j.data
+  }
+}
+
 // 2026-11-07 · 商家商品详情（甜蜜集市 / 主题合集里的商品卡）
 // 入口约定：/product/:id?src=mp ，避免与好物社区 good_items 的 id 空间冲突
 const merchantShopApi = {
@@ -617,6 +629,71 @@ function mapMerchantShop(shop) {
     youMayLike: [],
     _code: shop.subdomain || '',
     _shopProducts: products
+  }
+}
+
+// 模板 v1 detail 载荷 → ProductDetail 渲染形状（只读内容，不兜 MOCK 文案）
+function mapDetailV2(payload) {
+  if (!payload) return null
+  const c = payload.content || {}
+  const d = payload.derived || {}
+  const g = payload.goods || {}
+  const urlOf = (im) => (im && (im.orig_url || im.url)) || ''
+  const banner = (d.banner || []).map(urlOf).filter(Boolean)
+  const promo = urlOf(d.promo)
+  const grid4 = (d.grid4 || []).map(urlOf)
+  const reviewImg = urlOf(d.review)
+  const all = []
+  const pushAll = (u) => { if (u && !all.includes(u)) all.push(u) }
+  ;(c.images || []).slice().sort((a, b) => (a.sort || 0) - (b.sort || 0)).forEach((im) => pushAll(urlOf(im)))
+  banner.forEach(pushAll); pushAll(promo); grid4.forEach(pushAll); pushAll(reviewImg)
+  const prof = c.profile || {}
+  const low = c.price_low === '' || c.price_low == null ? null : Number(c.price_low)
+  const high = c.price_high === '' || c.price_high == null ? null : Number(c.price_high)
+  const negotiable = low == null && high == null
+  const tags = Array.isArray(c.tags) ? c.tags : []
+  const faqs = (Array.isArray(c.faqs) ? c.faqs : []).filter((f) => f && f.q && f.a)
+  return {
+    title: c.title || '',
+    titleEn: c.title_en || '',
+    shop: g.nickname || '',
+    priceLow: low == null ? 0 : low,
+    priceHigh: high == null ? (low == null ? 0 : low) : high,
+    priceNegotiable: negotiable,
+    priceFrom: !!c.price_from,
+    tags: tags.map((t) => ({ label: typeof t === 'string' ? t : (t.label || t.name || '') })),
+    brand: prof.brand || '',
+    designer: prof.fabric || '',
+    tone: prof.tone || '',
+    categoryLabel: prof.category || '',
+    sizeSpec: prof.size || '',
+    color: prof.color || '',
+    origin: prof.origin || '',
+    duration: prof.lead_time || '',
+    packageIncludes: prof.package || '',
+    blessCount: String(g.view_count || 0),
+    reviews: c.review_text ? [{ name: g.nickname || '甜蜜联盟点评', text: c.review_text }] : [],
+    faqs,
+    featuredReview: c.review_text
+      ? { author: g.nickname ? g.nickname + ' · 联盟点评' : '甜蜜联盟点评', text: c.review_text }
+      : null,
+    content: c.intro || '',
+    coverImage: banner[0] || all[0] || '',
+    photos: all.map((u, i) => ({ label: `图 ${i + 1}`, url: u, bg: `url(${u}) center/cover no-repeat` })),
+    specs: [],
+    detailBanners: [],
+    youMayLike: [],
+    tryonViews: [],
+    tryonSource: null,
+    _bannerUrls: banner,
+    _promoUrl: promo,
+    _quadUrls: grid4,
+    _reviewUrl: reviewImg,
+    _id: g.id,
+    _nickname: g.nickname || '',
+    _shareImageUrl: payload.share_image_url || '',
+    _templateCode: payload.template && payload.template.code,
+    _templateVersion: payload.template && payload.template.version,
   }
 }
 
@@ -778,6 +855,7 @@ const MOCK_MERCHANT_BY_NAME = {
 
 // P2-4X · 初始用 MOCK,loadData 拉真实数据后覆盖
 const data = ref(MOCK_PRODUCT)
+const pdTemplate = ref(null)      // 2026-12-17 · template-v1 schema（模块/标题/主题）
 const dataLoading = ref(false)
 const dataIsReal = ref(false)  // 标识当前 data 是否来自 API(否则是 MOCK)
 const heroEmoji = ref('🍃')
@@ -796,12 +874,17 @@ const allImages = computed(() =>
 
 // 顶部主 Banner 轮播：最多 3 张（沐燊 11/09 20:39 拍板——张数太多拖慢首屏加载）
 const BANNER_MAX = 3
-const bannerImages = computed(() => allImages.value.slice(0, BANNER_MAX))
+const bannerImages = computed(() => {
+  const d = data.value || {}
+  if (Array.isArray(d._bannerUrls)) return d._bannerUrls.slice(0, BANNER_MAX)
+  return allImages.value.slice(0, BANNER_MAX)
+})
 
 // 粉色框「商品实拍」单图：后台上传的实拍主图（cover_image_url），
 // 与 Banner 首图重合时自动取下一张，避免同一张图上下重复
 const promoImage = computed(() => {
   const d = data.value || {}
+  if (d._promoUrl !== undefined) return d._promoUrl || ''
   const imgs = allImages.value
   const cover = d.coverImage || ''
   if (cover && cover !== imgs[0]) return cover
@@ -813,6 +896,12 @@ const promoStyle = computed(() =>
 
 // 四宫格实拍详情：固定 4 张 1:1，取后台 images 第 3 张起的 4 张（跳过 Banner 首图与实拍主图）
 const detailQuad = computed(() => {
+  const d = data.value || {}
+  if (Array.isArray(d._quadUrls)) {
+    const out = []
+    for (let i = 0; i < 4; i++) out.push(d._quadUrls[i] || '')
+    return out
+  }
   const imgs = allImages.value
   const used = [imgs[0], promoImage.value]
   const rest = imgs.filter((u) => !used.includes(u))
@@ -835,12 +924,35 @@ const priceHasValue = computed(() => priceMain.value !== '面议')
 const priceFrom = computed(() => {
   const d = data.value || {}
   if (d.priceNegotiable) return false
+  if (d.priceFrom === true) return true
   const low = Number(d.priceLow || 0)
   const high = Number(d.priceHigh || 0)
   return !!low && low !== high
 })
 
 const titleEnText = computed(() => (data.value && data.value.titleEn) || '')
+
+// ===== 2026-12-17 · template-v1 模块门控 / 文案 =====
+const pdModuleMap = computed(() => {
+  const map = new Map()
+  const mods = (pdTemplate.value && Array.isArray(pdTemplate.value.modules)) ? pdTemplate.value.modules : []
+  mods.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).forEach((m) => { if (m && m.id) map.set(m.id, m) })
+  return map
+})
+// 没有模板（旧数据 / 预览 / 商家模式）时全部显示；有模板时只显示模板声明的模块
+function moduleOn(id) {
+  if (!pdTemplate.value) return true
+  return pdModuleMap.value.has(id)
+}
+function moduleProp(id, key, fallback) {
+  const m = pdModuleMap.value.get(id)
+  const v = m && m.props && m.props[key]
+  return (v === undefined || v === null || v === '') ? fallback : v
+}
+const reviewImageStyle = computed(() => {
+  const u = (data.value && data.value._reviewUrl) || ''
+  return u ? { backgroundImage: `url(${u})` } : {}
+})
 
 // 介绍正文：按空行/换行切段，纯文本渲染（不 v-html，防注入）
 const introParagraphs = computed(() => {
@@ -1370,13 +1482,28 @@ async function loadRealData() {
       }
       return
     }
+    // 2026-12-17 · 模板化 v1 优先：/api/good-items/:id/detail（template + content + derived）
+    try {
+      const payload = await goodItemDetailApi.detail(id)
+      const mapped = mapDetailV2(payload)
+      if (mapped) {
+        pdTemplate.value = payload.template || null
+        data.value = mapped
+        dataIsReal.value = true
+        console.log('[ProductDetail] v2 模板详情已加载,id=' + id + ', template=' + mapped._templateCode)
+        return
+      }
+    } catch (e2) {
+      if (!e2.notFound) console.warn('[ProductDetail] v2 detail 失败,回退旧接口:', e2.message)
+      pdTemplate.value = null
+    }
     const apiData = await goodItemsApi.fullDetail(id)
     if (apiData) {
       const mapped = mapToProductDetail(apiData)
       if (mapped) {
         data.value = mapped
         dataIsReal.value = true
-        console.log('[ProductDetail] 真实数据已加载,id=' + id)
+        console.log('[ProductDetail] 真实数据已加载(旧 full 接口),id=' + id)
       }
     }
   } catch (e) {
