@@ -66,25 +66,7 @@
            (标题/正文/类目/标签/内容类型/商品字段)
            来源: git 69ecdf3^ (拆子组件前的最后一版), 逐字取回, 未改任何逻辑。
            影响: 没有这些输入框, 发布页既不能手填标题正文, 也切不了类目/内容类型。 -->
-    <!-- 内容类型选择(未央 2026-10-03 · 闲鱼模式) -->
-    <div class="gi-section">
-      <label class="gi-label"><span class="gi-required">*</span>内容类型</label>
-      <div class="gi-type-row">
-        <!-- P1（2026-11-06）：商品发布能力由服务端 /api/publish/options 下发，
-             普通用户不再显示（否则点了提交必被 403 拦） -->
-        <button
-          v-if="canPublishProduct"
-          class="gi-type-btn"
-          :class="{ active: form.publishType === 'product' }"
-          @click="form.publishType = 'product'"
-        >📦 商品(婚服/喜品)</button>
-        <button
-          class="gi-type-btn"
-          :class="{ active: form.publishType === 'ugc' }"
-          @click="form.publishType = 'ugc'"
-        >💕 心得分享</button>
-      </div>
-    </div>
+    <!-- 2026-12-17 沐燊：商品发布/测评故事分享类旧类型暂时不做，本页统一走 v1 好物发布链路 -->
 
     <!-- 标题输入 -->
     <div class="gi-section">
@@ -466,7 +448,7 @@ import { safeBack, safeJsonSet, safeJsonParse } from '../utils/safeStorage'
 import { processImageFile, pickFiles, pickMultipleFilesCompat, summarizeImages, cropToAspect, getSlotAspect } from '../utils/imageUploader'
 import { onMounted, onUnmounted } from 'vue'  // 未央 2026-10-13 · 修复 Kimi K3 时代遗留:onUnmounted 未 import
 import DraggableImage from '../components/DraggableImage.vue'  // 沐燊 7/12 23:50 拖拽图片
-import { goodItemsApi, publishApi, pricingApi } from '../api'
+import { goodItemsApi, publishApi, pricingApi, productImagesApi, productCopyApi } from '../api'
 import { getPublishOptions } from '../utils/publishHandler'  // 未央 2026-10-08 · P1-3 AI 智能定价
 import TagInput from '../components/PublishSubs/TagInput.vue'  // 未央 2026-10-12 · P2-4-3a: 标签输入子组件
 import ImageUploadZone from '../components/PublishSubs/ImageUploadZone.vue'  // 未央 2026-10-12 · P2-4-3b: 9 图上传子组件
@@ -554,7 +536,7 @@ const addFaq = () => { if (faqs.value.length < 8) faqs.value.push({ q: '', a: ''
 const removeFaq = (i) => { faqs.value.splice(i, 1) }
 
 const form = reactive({
-  publishType: 'ugc',        // 'product' | 'ugc' · 内容类型(沐燊 10:56 拍板)
+  publishType: 'product',    // v1 统一链路：固定商品字段，不再区分旧类型
   title: '',
   content: '',
   category: 'wedding',
@@ -672,60 +654,135 @@ const pricingLoading = ref(false)       // 加载中
 let pricingDebounceTimer = null         // 类目切换防抖
 const aiChatRef = ref(null)
 
+// ============================================================
+// 2026-12-17 · v1 商品详情发布链路
+//   上传图片 → /api/upload/product-images（服务端裁切）
+//   AI 文案 → /api/ai/product-copy（只出标题/简介/标签，不含价格）
+//   发布 → /api/good-items/detail-drafts → /api/good-items/:id/publish
+// ============================================================
+const serverImages = ref([])
+let serverImagesSig = ''
+const aiUncertain = ref([])
+const v1Draft = reactive({ id: null, rev: 0 })
+
+function dataUrlToBlob(dataUrl) {
+  const parts = String(dataUrl || '').split(',')
+  if (parts.length < 2) throw new Error('图片数据无效')
+  const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg'
+  const bin = atob(parts[1])
+  const arr = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+  return new Blob([arr], { type: mime })
+}
+
+function imageSetSig(list) {
+  let s = ''
+  for (const u of list) {
+    const str = String(u)
+    let h = 0
+    for (let i = 0; i < str.length; i += 53) h = ((h << 5) - h + str.charCodeAt(i)) | 0
+    s += str.length + ':' + Math.abs(h) + '|'
+  }
+  return s
+}
+
+async function ensureServerImages() {
+  const list = images.filter(Boolean).slice(0, 9)
+  if (!list.length) throw new Error('请先上传图片')
+  const sig = imageSetSig(list)
+  if (sig === serverImagesSig && serverImages.value.length === list.length) return serverImages.value
+  const fd = new FormData()
+  list.forEach((u, i) => fd.append('images', dataUrlToBlob(u), 'image-' + (i + 1) + '.jpg'))
+  const res = await productImagesApi.upload(fd)
+  const out = (res && res.data && res.data.images) || []
+  if (!out.length) throw new Error('图片上传失败')
+  serverImages.value = out.map((im, i) => ({ ...im, sort: i }))
+  serverImagesSig = sig
+  return serverImages.value
+}
+
+function applyProductCopy(d) {
+  if (!d) return false
+  if (d.title) form.title = String(d.title).replace(/^[#\s*]+|[#\s*]+$/g, '').slice(0, 40)
+  if (d.content) {
+    form.content = d.content
+    lastAutoText.value = d.content
+  }
+  if (Array.isArray(d.tags) && d.tags.length) {
+    const merged = [...form.tags]
+    for (const t of d.tags) {
+      const tag = String(t || '').replace(/^#+\s*/, '').trim()
+      if (tag && !merged.includes(tag) && merged.length < 10) merged.push(tag)
+    }
+    form.tags = merged
+  }
+  aiUncertain.value = Array.isArray(d.uncertain) ? d.uncertain.filter(Boolean) : []
+  return !!(d.title || d.content)
+}
+
+async function requestProductCopy(hint = '') {
+  const server = await ensureServerImages()
+  const urls = server.map((im) => im.orig_url).filter(Boolean)
+  if (!urls.length) throw new Error('请先上传图片')
+  const res = await productCopyApi.copy({ image_urls: urls, hint })
+  return (res && res.data) || null
+}
+
 function scrollAiBottom() {
   nextTick(() => {
     if (aiChatRef.value) aiChatRef.value.scrollTop = aiChatRef.value.scrollHeight
   })
 }
 
-function onAiSend() {
+async function onAiSend() {
   const text = aiInput.value.trim()
   if (!text) return
+  if (!requireLogin()) return
   aiMessages.value.push({ role: 'user', text })
   aiInput.value = ''
   scrollAiBottom()
-  // mock bot 响应
-  setTimeout(() => {
-    let reply = '收到，我来帮你想想...'
-    if (text.includes('标题')) {
-      reply = '推荐标题：' + form.title + '（绝绝子！）'
-    } else if (text.includes('文案') || text.includes('内容')) {
-      reply = '已为你生成一段好物文案：' + (form.content || '这款好物真的让我心动...')
-    } else {
-      reply = '好的，我可以帮你：写文案 / 生成标签 / 优化标题'
-    }
-    aiMessages.value.push({ role: 'bot', text: reply })
+  if (aiTaskState.value === 'running') {
+    aiMessages.value.push({ role: 'bot', text: 'AI 正在生成，请稍等一下…' })
     scrollAiBottom()
-  }, 600)
+    return
+  }
+  aiTaskState.value = 'running'
+  aiMessages.value.push({ role: 'bot', text: '正在根据图片生成标题 / 简介 / 标签…' })
+  const last = aiMessages.value.length - 1
+  try {
+    const d = await requestProductCopy(text)
+    if (!applyProductCopy(d)) throw new Error('AI 没生成出来，换张图或补充描述试试')
+    const note = aiUncertain.value.length ? ('\n发布前请确认：' + aiUncertain.value.join('；')) : ''
+    aiMessages.value.splice(last, 1, { role: 'bot', text: '已更新标题 / 简介 / 标签 ✨\n「' + form.title + '」' + note })
+    aiTaskState.value = 'done'
+  } catch (e) {
+    aiTaskState.value = 'failed'
+    aiMessages.value.splice(last, 1, { role: 'bot', text: '生成失败：' + (e.message || '网络错误') })
+  }
+  scrollAiBottom()
 }
 
 async function onAiQuickSuggest() {
-  const imgs = images.filter(Boolean).slice(0, 3)
-  if (!imgs.length) {
+  const hasImg = images.filter(Boolean).length > 0
+  if (!hasImg) {
     aiMessages.value.push({ role: 'bot', text: '请先上传图片,我才能帮你推荐标题 📸' })
     scrollAiBottom()
     return
   }
+  if (!requireLogin()) return
   aiMessages.value.push({ role: 'bot', text: '正在根据图片推荐标题…' })
   scrollAiBottom()
   try {
-    // 未央 2026-11-04 · 改走结构化:新 prompt 要求 400-600 字正文,
-    //   走纯文本会白生成一整篇正文只为取标题 → 慢(110s+)且浪费配额
-    const res = await goodItemsApi.aiCopyStructured({
-      image_urls: imgs,
-      category_code: form.category,
-      user_input: '请优先给出标题'
-    })
-    if (res && res.data && res.data.title) {
-      // 后端已剥离尾部标点(沐燊 11/04:剔除标题末尾多余逗号),这里再兜一层
-      const title = res.data.title.replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
+    const d = await requestProductCopy('请优先给出标题')
+    if (d && d.title) {
+      const title = String(d.title).replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
       form.title = title
-      aiMessages.value.push({ role: 'bot', text: `推荐标题已回填 ✨\n「${title}」` })
+      aiMessages.value.push({ role: 'bot', text: '推荐标题已回填 ✨\n「' + title + '」' })
     } else {
       aiMessages.value.push({ role: 'bot', text: 'AI 没生成出来,试试换张图' })
     }
   } catch (e) {
-    aiMessages.value.push({ role: 'bot', text: `生成失败: ${e.message || '网络错误'}` })
+    aiMessages.value.push({ role: 'bot', text: '生成失败: ' + (e.message || '网络错误') })
   }
   scrollAiBottom()
 }
@@ -921,54 +978,20 @@ async function runAICopy({ auto = false } = {}) {
     if (!auto) showToast('AI 正在生成,请等待本次任务结束')
     return false
   }
-  const imgs = images.filter(Boolean).slice(0, AI_MAX_IMAGES)
-  if (imgs.length === 0) {
+  const hasImgs = images.filter(Boolean).length > 0
+  if (!hasImgs) {
     if (!auto) showToast('请先上传图片')
     return false
   }
   aiTaskState.value = 'running'
   showLoadingToast({ message: 'AI 正在根据图片写文案…', forbidClick: true, duration: 0 })
   try {
-    // 未央 2026-11-04 · 改走结构化输出:标题/正文/联盟点评/话题标签 四项一次到位
-    //   (沐燊 11/04:「AI 一并输出话题标签」;此前纯文本 → 标签一直是空的)
-    const res = await goodItemsApi.aiCopyStructured({
-      image_urls: imgs,
-      category_code: form.category,
-      user_input: form.title || ''
-    })
-    const d = res && res.data
+    // 2026-12-17 · v1：走 /api/ai/product-copy，只产出标题/简介/标签（价格人工填）
+    const d = await requestProductCopy(form.title || '')
     if (d && (d.content || d.title)) {
-      const body = d.content || ''
-      form.content = body
-      lastAutoText.value = body
-      // 标题:优先用 AI 给的(后端已去尾标点);没有则从正文首行兜底
-      if (d.title) {
-        form.title = d.title
-      } else if (!form.title && body) {
-        const firstLine = body.trim().split('\n')[0].replace(/^[#\s*]+|[#\s*]+$/g, '').replace(/[，,。.、；;：:！!？?\s]+$/, '').slice(0, 30)
-        if (firstLine.length >= 4) form.title = firstLine
-      }
-      // 联盟点评:AI 给的优先,没有则从正文第二段兜底
-      if (!reviewText.value) {
-        if (d.review && d.review.length >= 10) {
-          reviewText.value = d.review
-        } else {
-          const lines = body.trim().split('\n').filter(l => l.trim().length > 10)
-          const review = lines.length > 1 ? lines[1].trim().slice(0, 80) : body.trim().slice(0, 80)
-          if (review.length >= 10) reviewText.value = review
-        }
-      }
-      // 话题标签:AI 一并输出(去重 + 合并已有)
-      if (Array.isArray(d.tags) && d.tags.length) {
-        const merged = [...form.tags]
-        for (const t of d.tags) {
-          const tag = String(t || '').replace(/^#+\s*/, '').trim()
-          if (tag && !merged.includes(tag) && merged.length < 10) merged.push(tag)
-        }
-        form.tags = merged
-      }
+      applyProductCopy(d)
       aiTaskState.value = 'done'
-      showToast(auto ? 'AI 已根据图片写好文案' : 'AI 文案已填入,可继续编辑')
+      showToast(auto ? 'AI 已根据图片写好文案' : ('AI 文案已填入,可继续编辑' + (aiUncertain.value.length ? '（有 ' + aiUncertain.value.length + ' 项需确认）' : '')))
       return true
     }
     aiTaskState.value = 'failed'
@@ -1314,76 +1337,69 @@ const isPublishing = ref(false)
 async function onPublish() {
   if (isPublishing.value) return
   if (!requireLogin()) return
-  // 同步校验（G2 待做：目前仍是串行，一次只报一个）
   if (!form.title) { showToast('请填写标题'); return }
-  if (!form.content) { showToast('请填写正文'); return }
-  if (form.publishType === 'product' && !form.price) { showToast('商品类请填写价格'); return }
+  if (!form.price) { showToast('请填写价格（人工填写）'); return }
   if (images.filter(Boolean).length === 0) { showToast('请至少上传 1 张图片'); return }
-  if (!validateTryonFrames()) return
-
-  const isProduct = form.publishType === 'product'
-  const tryonNote = isProduct
-    ? (form.tryonSource === 'ai' ? '，试衣间视图发布后自动生成（约 1-2 分钟）' : '')
-    : ''
-  // 原来确认弹窗里那句'发布到哪里'，改成发布中提示，信息不丢
-  const targetText = isProduct
-    ? ('甜蜜集市' + (form.syncToFeed ? ' + 好物社区' : '') + tryonNote)
-    : '好物社区'
 
   isPublishing.value = true
-  showToast('正在发布到' + targetText)
+  showToast('正在发布…')
 
   try {
-    const imgs = images.filter(Boolean)
-    await publishApi.create({
-      // P1：模板由服务端能力决定，不再用前端选择当权限依据
-      template_code: isProduct ? 'merchant.product' : 'user.story',
-      type: form.publishType,
-      title: form.title,
-      title_en: form.titleEn || undefined,
-      content: form.content,
-      category_code: form.category,
+    // 1) 图片上传到服务端（裁切 / 压缩由服务端完成）
+    const server = await ensureServerImages()
+    const imgs = server.map((im, i) => ({
+      id: im.id,
+      orig_url: im.orig_url,
+      thumb_url: im.thumb_url,
+      crops: im.crops,
+      sort: i,
+    }))
+    // 2) 组装 v1 content（白名单字段，模板/布局由服务端模板控制）
+    const content = {
+      template_code: 'template-v1',
+      template_version: 1,
+      title: form.title.trim(),
+      title_en: form.titleEn || '',
+      price_low: form.price,
       tags: form.tags,
+      intro: form.content || '',
       images: imgs,
-      // 商品专属
-      price: isProduct ? form.price : undefined,
-      duration: isProduct ? form.duration : undefined,
-      package_includes: isProduct ? form.package_includes : undefined,
-      contact: isProduct ? form.contact : undefined,
-      sync_to_feed: isProduct ? form.syncToFeed : undefined,
-      // 2D 试衣间素材（沐燊 2026-11-08 拍板，二选一）
-      tryon_source: isProduct ? form.tryonSource : undefined,
-      tryon_frames: isProduct && form.tryonSource === 'upload'
-        ? tryonSlots
-            .filter((s) => !!form.tryonFrames[s.angle])
-            .sort((a, b) => a.angle - b.angle)
-            .map((s) => ({ angle: s.angle, url: form.tryonFrames[s.angle] }))
-        : undefined,
-      // 常见问答（沐燊 2026-11-08 迭代确认 ①）
+      cover_image_id: imgs[0].id,
+      review_text: reviewText.value || '',
+      profile: {
+        brand: form.brand || '',
+        fabric: form.designer || '',
+        tone: form.tone || '',
+      },
       faqs: faqs
         .map((f) => ({ q: (f.q || '').trim(), a: (f.a || '').trim() }))
         .filter((f) => f.q && f.a),
-      // UGC 专属
-      review_text: reviewText.value || undefined,
-      // P2-4X Phase 3 · 香水时代品牌信息(沐燊 22:35 拍板)
-      brand: form.brand || undefined,
-      designer: form.designer || undefined,
-      tone: form.tone || undefined,
-    })
-
-    // G4：成功即刻返回，用 toast 承接；不再固定 1500ms
+      ai: {
+        generated: aiTaskState.value === 'done',
+        uncertain: aiUncertain.value,
+      },
+    }
+    // 3) 先存草稿（detail-drafts），再发布
+    if (!v1Draft.id) {
+      const res = await goodItemsApi.detailDraft(content)
+      v1Draft.id = res.data.id
+      v1Draft.rev = res.data.rev
+    } else {
+      const res = await goodItemsApi.saveContent(v1Draft.id, content, v1Draft.rev)
+      v1Draft.rev = res.data.rev
+    }
+    const pub = await goodItemsApi.publishDetail(v1Draft.id, {})
     closeToast()
-    showToast('发布成功，+1 喜糖已到账')
-    // 清掉未落库的草稿痕迹，避免离开时又把已发布内容存回草稿
+    showToast('发布成功')
     if (autoSaveBackendTimer) { clearTimeout(autoSaveBackendTimer); autoSaveBackendTimer = null }
     if (localStorageTimer) { clearTimeout(localStorageTimer); localStorageTimer = null }
     autoSaveState.dirty = false
     autoSaveState.indicator = ''
     try { localStorage.removeItem(DRAFT_LOCAL_KEY) } catch (e) {}
-    safeBack(router)
+    router.replace('/product/' + ((pub && pub.data && pub.data.id) || v1Draft.id))
   } catch (err) {
     closeToast()
-    console.error('[publish]', err)
+    console.error('[publish v1]', err)
     showToast((err && err.message) || '发布失败，请重试')
   } finally {
     isPublishing.value = false

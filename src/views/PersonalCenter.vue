@@ -312,6 +312,10 @@
         <span class="pc-menu-icon">🔗</span>
         <span class="pc-menu-label">分享主页</span>
       </button>
+      <button v-if="mode === 'self'" class="pc-menu-item" @click="onMenuSelect('posts')">
+        <span class="pc-menu-icon">📮</span>
+        <span class="pc-menu-label">我的发布</span>
+      </button>
       <button v-if="mode === 'self'" class="pc-menu-item" @click="onMenuSelect('fav')">
         <span class="pc-menu-icon">⭐</span>
         <span class="pc-menu-label">我的收藏</span>
@@ -630,6 +634,9 @@ function onMenuSelect(action) {
     setTimeout(() => onUploadBanner(), 50)
   } else if (action === 'share') {
     onShare()
+  } else if (action === 'posts') {
+    // 2026-12-17 沐燊：我的发布移到我的主页（汉堡菜单入口）
+    router.push('/my-posts')
   } else if (action === 'fav') {
     // 我的收藏抽屉(沐燊 7/19 拍板:从瀑布流迁出,按需懒加载)
     showFavDrawer.value = true

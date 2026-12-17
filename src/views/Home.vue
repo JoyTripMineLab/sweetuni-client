@@ -466,8 +466,8 @@
       <!-- 中央 5 个 tab 均分插槽 (以 anchor 位置为准·占位仅用于布局) -->
       <div class="nav-item nav-center-slot">
         <!-- 中央六边形悬浮按钮 · 下半嵌导航栏·上半悬浮·clipped polygon -->
-        <!-- 沐燊 7/12 21:45 调整: 中央囍 → 弹喜盟抽屉（含好物发布入口） -->
-        <button class="nav-center-btn" @click="goMerchant" aria-label="喜盟枢纽">
+        <!-- 2026-12-17 调整为直接进入 v1 好物发布页 -->
+        <button class="nav-center-btn" @click="goMerchant" aria-label="发布好物">
           <span class="nav-center-btn__char">囍</span>
         </button>
       </div>
@@ -604,9 +604,9 @@ onMounted(() => {
 })
 const showLoginDialog = ref(false) // 沐燊 7/7 加 · 登录弹窗控制
 
-// 沐燊 7/12 21:45: 中央囍 → 弹喜盟抽屉（含好物发布、甜蜜集市等所有入口）
+// 2026-12-17 沐燊：中央囍按钮取消弹窗，直接进入 v1 好物发布页（商品发布链路）
 function goMerchant() {
-  showBlissHub.value = true
+  router.push('/good-item-publish')
 }
 const noticePaused = ref(false)
 const newsUnread = ref(true)

@@ -154,7 +154,25 @@ export const goodItemsApi = {
   aiSmartFill: (data, opts = {}) => api.post('/good-items/ai-smart-fill', data, {
     timeout: 220000,
     signal: opts.signal,
-  })
+  }),
+
+  // 2026-12-17 · 商品详情模板化 v1
+  detailDraft: (content_json) => api.post('/good-items/detail-drafts', { content_json }),
+  saveContent: (id, content_json, rev) => api.put(`/good-items/${id}/content`, { content_json, rev }),
+  publishDetail: (id, payload = {}) => api.post(`/good-items/${id}/publish`, payload, { timeout: 120000 }),
+  regenerateShareImage: (id) => api.post(`/good-items/${id}/share-image/regenerate`, {}, { timeout: 60000 }),
+  detailV2: (id) => api.get(`/good-items/${id}/detail`)
+}
+
+// 2026-12-17 · 商品详情模板化 v1（模板 / 图片上传 / AI 文案）
+export const detailTemplateApi = {
+  get: (code = 'template-v1') => api.get(`/product-detail-templates/${code}`)
+}
+export const productImagesApi = {
+  upload: (formData) => api.post('/upload/product-images', formData, { timeout: 120000 })
+}
+export const productCopyApi = {
+  copy: (data) => api.post('/ai/product-copy', data, { timeout: 180000 })
 }
 
 // 统一发布(未央 2026-10-03 · 闲鱼模式 · 商品/UGC 分流 + 同步分发)
