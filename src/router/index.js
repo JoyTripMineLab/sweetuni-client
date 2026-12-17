@@ -88,6 +88,7 @@ const routes = [
   // 沐燊 7/18 11:14 · 8 大板块新增 3 个(备婚百科 / 宝贝计划 / 甜蜜地图)
   // 沐燊 7/21 12:01 B 方案 · /map 路由下线 · nginx location /map/ alias 到 dist/sweet-map/ 独立站
   { path: '/guide', component: () => import('../views/Guide.vue'), meta: { title: '备婚百科' } },
+  { path: '/guide/license', component: () => import('../views/LicenseGuide.vue'), meta: { title: '领证指南' } },
   { path: '/baby-plan', component: () => import('../views/BabyPlan.vue'), meta: { title: '宝贝计划' } },
   // /map 路由已下线（沐燊 7/21 12:01 B 方案）— Map.vue 保留作为回滚备份
 

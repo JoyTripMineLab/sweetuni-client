@@ -52,52 +52,12 @@
       <van-icon name="arrow" size="14px" color="#ccc" class="user-zone-arrow" />
     </div>
 
-    <!-- 4. 一级功能按钮区 · 沐燊 7/7 20:55 还原 4 个入口(挑喜服/择吉日/发喜帖/订婚书) -->
-    <div class="primary-actions">
-      <div class="action-btn action-btn--pink" @click="$router.push('/wedding-dress')">
-        <div class="action-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10"/>
-            <path d="M22 2l-10 10"/>
-            <path d="M16 2h6v6"/>
-          </svg>
-        </div>
-        <span>挑喜服</span>
-      </div>
-      <div class="action-btn action-btn--orange" @click="$router.push('/lucky-day')">
-        <div class="action-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-            <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
-            <path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>
-          </svg>
-        </div>
-        <span>择吉日</span>
-      </div>
-      <div class="action-btn action-btn--red" @click="$router.push('/invitation/templates')">
-        <div class="action-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-            <polyline points="22,6 12,13 2,6"/>
-          </svg>
-        </div>
-        <span>发喜帖</span>
-      </div>
-      <div class="action-btn action-btn--gold" @click="$router.push('/vow')">
-        <div class="action-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-            <polyline points="10 9 9 9 8 9"/>
-          </svg>
-        </div>
-        <span>订婚书</span>
-      </div>
+    <!-- 4. 顶部喜事工具标签栏 · 2026-12-17 沐燊：择吉日/备聘礼/置嫁妆/挑喜服/发喜帖/订婚宴/制婚书 -->
+    <div class="wedding-tools">
+      <button class="wtool" v-for="t in weddingTools" :key="t.key" :class="'wtool--' + t.tone" @click="$router.push(t.to)">
+        <span class="wtool-icon">{{ t.icon }}</span>
+        <span class="wtool-label">{{ t.label }}</span>
+      </button>
     </div>
 
     <!-- 5. 活动轮播Banner区 · 沐燊 7/7 21:40 规范全参数调整 -->
@@ -564,6 +524,17 @@ import { ecoBrands as ecoBrandsStatic } from '../data/ecoBrands'  // 2026-11-05 
 import { ecoBrandsApi } from '../api'  // 2026-11-05 · Day 3：品牌卡走后端 eco_brands
 
 const router = useRouter()
+// 2026-12-17 沐燊：顶部喜事工具标签栏 7 项
+const weddingTools = [
+  { key: 'lucky',   label: '择吉日', icon: '📅', tone: 'orange', to: '/lucky-day' },
+  { key: 'betro',   label: '备聘礼', icon: '💍', tone: 'pink',   to: '/market/jewelry' },
+  { key: 'dowry',   label: '置嫁妆', icon: '🛏️', tone: 'green',  to: '/market/furniture' },
+  { key: 'dress',   label: '挑喜服', icon: '👰', tone: 'pink',   to: '/wedding-dress' },
+  { key: 'invite',  label: '发喜帖', icon: '💌', tone: 'red',    to: '/invitation/templates' },
+  { key: 'banquet', label: '订婚宴', icon: '🏨', tone: 'gold',   to: '/market/hotel' },
+  { key: 'deed',    label: '制婚书', icon: '📜', tone: 'gold',   to: '/booklet' },
+]
+
 const route = useRoute() // 沐燊 7/8 00:00 · nav-dot 选中判断
 
 // 未央 2026-11-04 · 城市统一走 useCity(全国 358 条地级区划 + 旧缓存迁移)
@@ -1101,6 +1072,51 @@ onMounted(async () => {
 .user-zone-arrow { flex-shrink: 0; opacity: 0.6; }
 
 /* 4. 一级功能按钮区 · 沐燊 7/7 20:55 还原 (挑喜服/择吉日/发喜帖/订婚书) */
+/* 2026-12-17 · 顶部喜事工具标签栏（7 项，可横滑） */
+.wedding-tools {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  background: #fff;
+  border-top: 1px solid #f0e8e5;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.wedding-tools::-webkit-scrollbar { display: none; }
+.wtool {
+  flex: 0 0 auto;
+  min-width: 3.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.35rem;
+  border: 0;
+  background: transparent;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.wtool:active { transform: scale(0.94); }
+.wtool-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  background: var(--primary-light);
+}
+.wtool--pink .wtool-icon   { background: var(--primary-light); }
+.wtool--orange .wtool-icon { background: var(--accent-light); }
+.wtool--red .wtool-icon    { background: #FEE2E8; }
+.wtool--gold .wtool-icon   { background: #FFF4E0; }
+.wtool--green .wtool-icon  { background: #E8F7EE; }
+.wtool-label { font-size: var(--xi-text-sm); color: var(--ink, #333); font-weight: 500; white-space: nowrap; }
+
 .primary-actions {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
