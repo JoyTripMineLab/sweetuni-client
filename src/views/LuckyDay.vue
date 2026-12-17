@@ -44,6 +44,20 @@
         </div>
       </div>
 
+      <!-- 建除十二神（2026-12-17 沐燊：择吉日底层参考十二建星） -->
+      <div class="jianchu-section" v-if="jcInfo">
+        <div class="jc-head">
+          <div class="jc-badge" :class="'jc-badge--' + jcInfo.tone">{{ jcInfo.name }}</div>
+          <div class="jc-title">
+            建除十二神 · {{ jcInfo.good ? '黄道吉日' : '黑道日' }}
+            <span class="jc-sub">{{ jcInfo.ganzhiDay }}日 · 月建{{ jcInfo.monthBuild }}</span>
+          </div>
+        </div>
+        <div class="jc-line jc-line--yi">宜 {{ jcInfo.yi.join('、') }}</div>
+        <div class="jc-line jc-line--ji">忌 {{ jcInfo.ji.join('、') }}</div>
+        <div class="jc-note">口诀：{{ jianchuKoujue }}</div>
+      </div>
+
       <!-- 宜忌 -->
       <div class="yiji-section">
         <div class="yiji-row yiji-yi" v-if="yiList.length">
@@ -169,6 +183,8 @@ import { calendar } from 'lunar-calendar'
 import TabBarCenter from '../components/TabBarCenter.vue'
 import BlissHubSheet from '../components/BlissHubSheet.vue'
 import api, { unwrapData } from '../api'
+// 2026-12-17 19:08 沐燊：择吉日底层参考十二建星（建除满平定执破危成收开闭）
+import { jianChuOf, luckyDaysOfMonth, JIANCHU_KOUJUE } from '../utils/jianchu'
 
 // 2026-07-06 未央 · “近期宜嫁娶吉日”接 /api/knowledge?category=tradition
 const luckyDays = ref([])
@@ -229,6 +245,14 @@ const calYear = ref(curYear)
 const calMonth = ref(curMonth)
 const selectedDate = ref({ year: curYear, month: curMonth, day })
 
+// 2026-12-17 沐燊：所选日期的建除十二神（黄道/黑道 + 宜忌 + 口诀）
+const jianchuKoujue = JIANCHU_KOUJUE
+const jcInfo = computed(() => {
+  const d = selectedDate.value
+  if (!d) return null
+  return jianChuOf(d.year, d.month + 1, d.day)
+})
+
 const calCells = computed(() => {
   const year = calYear.value
   const month = calMonth.value + 1
@@ -247,7 +271,8 @@ const calCells = computed(() => {
     const isSelected = year === selectedDate.value.year &&
                        month === selectedDate.value.month + 1 &&
                        d === selectedDate.value.day
-    const isLucky = [5, 12, 18, 20, 27].includes(d) // 模拟吉日标记
+    // 2026-12-17 沐燊：吉日标记改用十二建星判定（黄道为吉日）
+    const isLucky = luckyDaysOfMonth(year, month).has(d)
     cells.push({ day: d, isToday, isLucky, isSelected })
   }
   return cells
@@ -366,6 +391,36 @@ onMounted(() => {
   color: #999;
   margin-left: 0.25rem;
 }
+/* 2026-12-17 沐燊：建除十二神卡片 */
+.jianchu-section {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #FFF7F0 0%, #FFF1E6 100%);
+  border: 1px solid #F3E0CE;
+}
+.jc-head { display: flex; align-items: center; gap: 10px; }
+.jc-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  background: #B03A3A;
+}
+.jc-badge--good { background: linear-gradient(135deg, #E2708F 0%, #B0446A 100%); }
+.jc-badge--black { background: #8C8C8C; }
+.jc-title { font-size: 14px; font-weight: 600; color: #7A2A2A; }
+.jc-sub { margin-left: 6px; font-size: 11px; font-weight: 400; color: #A08575; }
+.jc-line { margin-top: 8px; font-size: 12.5px; line-height: 1.7; color: #555; }
+.jc-line--yi { color: #A8442F; }
+.jc-line--ji { color: #7A7A7A; }
+.jc-note { margin-top: 8px; font-size: 11px; color: #B09A88; line-height: 1.6; }
+
 .date-lunar {
   font-size: 1rem;
   color: #c92a42;

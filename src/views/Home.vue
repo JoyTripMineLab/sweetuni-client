@@ -54,8 +54,8 @@
 
     <!-- 4. 顶部喜事工具标签栏 · 2026-12-17 沐燊：择吉日/备聘礼/置嫁妆/挑喜服/发喜帖/订婚宴/制婚书 -->
     <div class="wedding-tools">
-      <button class="wtool" v-for="t in weddingTools" :key="t.key" :class="'wtool--' + t.tone" @click="$router.push(t.to)">
-        <span class="wtool-icon">{{ t.icon }}</span>
+      <button class="wtool" v-for="t in weddingTools" :key="t.key" :class="{ 'wtool--on': isToolActive(t) }" @click="$router.push(t.to)">
+        <span class="wtool-icon"><WeddingToolIcon :name="t.key" :day="todayDate" :active="isToolActive(t)" /></span>
         <span class="wtool-label">{{ t.label }}</span>
       </button>
     </div>
@@ -521,22 +521,33 @@ import { showToast, showConfirmDialog } from 'vant'
 import FortuneDialog from '../components/FortuneDialog.vue'
 import LoginDialog from '../components/LoginDialog.vue'
 import BlissHubSheet from '../components/BlissHubSheet.vue'  // 沐燊 7/12 · 喜盟抽屉(7 选项)
+import WeddingToolIcon from '../components/WeddingToolIcon.vue'  // 2026-12-17 19:03 沐燊：喜事工具栏线稿图标(镂空/选中填充)
 import { ecoBrands as ecoBrandsStatic } from '../data/ecoBrands'  // 2026-11-05 · 喜盟·生态联动品牌(静态兜底)
 import { ecoBrandsApi } from '../api'  // 2026-11-05 · Day 3：品牌卡走后端 eco_brands
 
 const router = useRouter()
 // 2026-12-17 沐燊：顶部喜事工具标签栏 7 项
 const weddingTools = [
-  { key: 'lucky',   label: '择吉日', icon: '📅', tone: 'orange', to: '/lucky-day' },
-  { key: 'betro',   label: '备聘礼', icon: '💍', tone: 'pink',   to: '/market/jewelry' },
-  { key: 'dowry',   label: '置嫁妆', icon: '🛏️', tone: 'green',  to: '/market/furniture' },
-  { key: 'dress',   label: '挑喜服', icon: '👰', tone: 'pink',   to: '/wedding-dress' },
-  { key: 'invite',  label: '发喜帖', icon: '💌', tone: 'red',    to: '/invitation/templates' },
-  { key: 'banquet', label: '订婚宴', icon: '🏨', tone: 'gold',   to: '/market/hotel' },
-  { key: 'deed',    label: '制婚书', icon: '📜', tone: 'gold',   to: '/booklet' },
-  { key: 'honeymoon', label: '度蜜月', icon: '🌴', tone: 'green', to: '/honeymoon' },
-  { key: 'souvenir',  label: '伴手礼', icon: '🎁', tone: 'red',   to: '/market/companion' },
+  { key: 'lucky',   label: '择吉日', to: '/lucky-day' },
+  { key: 'betro',   label: '备聘礼', to: '/market/jewelry' },
+  { key: 'dowry',   label: '置嫁妆', to: '/market/furniture' },
+  { key: 'dress',   label: '挑喜服', to: '/wedding-dress' },
+  { key: 'invite',  label: '发喜帖', to: '/invitation/templates' },
+  { key: 'banquet', label: '订婚宴', to: '/market/hotel' },
+  { key: 'deed',    label: '制婚书', to: '/booklet' },
+  { key: 'honeymoon', label: '度蜜月', to: '/honeymoon' },
+  { key: 'souvenir',  label: '伴手礼', to: '/market/companion' },
 ]
+
+// 2026-12-17 19:03 沐燊：择吉日图标上的数字 = 今天几号
+const todayDate = new Date().getDate()
+
+// 2026-12-17 19:03 沐燊：图标改为线稿（默认空心 / 选中实心），选中态跟随当前路由
+function isToolActive(t) {
+  if (!t || !t.to) return false
+  const p = route.path
+  return p === t.to || p.startsWith(t.to + '/')
+}
 
 const route = useRoute() // 沐燊 7/8 00:00 · nav-dot 选中判断
 
@@ -1102,23 +1113,19 @@ onMounted(async () => {
   transition: transform 0.15s ease;
 }
 .wtool:active { transform: scale(0.94); }
+/* 2026-12-17 19:03 沐燊：改为镂空线稿图标（默认空心 / 选中实心），去掉彩色底块 */
 .wtool-icon {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 0.75rem;
-  font-size: 1.25rem;
-  line-height: 1;
-  background: var(--primary-light);
+  background: transparent;
+  transition: transform 0.15s ease;
 }
-.wtool--pink .wtool-icon   { background: var(--primary-light); }
-.wtool--orange .wtool-icon { background: var(--accent-light); }
-.wtool--red .wtool-icon    { background: #FEE2E8; }
-.wtool--gold .wtool-icon   { background: #FFF4E0; }
-.wtool--green .wtool-icon  { background: #E8F7EE; }
-.wtool-label { font-size: var(--xi-text-sm); color: var(--ink, #333); font-weight: 500; white-space: nowrap; }
+.wtool-label { font-size: var(--xi-text-sm); color: var(--ink, #333); font-weight: 500; white-space: nowrap; transition: color 0.15s ease; }
+.wtool--on .wtool-label { color: var(--primary, #d2403c); font-weight: 600; }
 
 .primary-actions {
   display: grid;
