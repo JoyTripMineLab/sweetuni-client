@@ -107,34 +107,69 @@
          变更: 删除「沉浸社区」入口(不再做)；「甜蜜地图」并入蜜月宇宙；新绘 3 枚线稿图标(摆摊货架/月亮/星星) -->
     <div class="function-tags">
       <button class="ftag-btn ftag-market" @click="$router.push('/market')">
-        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 24 24" fill="none" aria-label="甜蜜集市">
-          <path d="M4 9.2 5.6 4.6h12.8L20 9.2Z" stroke="#d2403c" stroke-width="1.6" stroke-linejoin="round" />
-          <path d="M4 9.2h16" stroke="#d2403c" stroke-width="1.6" stroke-linecap="round" />
-          <path d="M6.2 12.5v7.2M17.8 12.5v7.2" stroke="#d2403c" stroke-width="1.6" stroke-linecap="round" />
-          <path d="M4.6 15.6h14.8" stroke="#c9a063" stroke-width="1.6" stroke-linecap="round" />
-          <rect x="6.8" y="11" width="3.2" height="4.4" stroke="#c9a063" stroke-width="1.4" stroke-linejoin="round" />
-          <rect x="11.6" y="12.2" width="3.6" height="3.2" stroke="#c9a063" stroke-width="1.4" stroke-linejoin="round" />
+        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 40 40" aria-label="甜蜜集市">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#fff4f2"/>
+          <rect x="8" y="14" width="2.6" height="19.4" fill="#e5534d"/>
+          <rect x="29.4" y="14" width="2.6" height="19.4" fill="#e5534d"/>
+          <path d="M6.6 14.2V10.6Q6.6 7.6 9.6 7.6H30.4Q33.4 7.6 33.4 10.6V14.2Z" fill="#e5534d"/>
+          <circle cx="10.2" cy="14" r="3.1" fill="#e5534d"/>
+          <circle cx="20" cy="14" r="3.1" fill="#e5534d"/>
+          <circle cx="29.8" cy="14" r="3.1" fill="#e5534d"/>
+          <rect x="11.2" y="16.4" width="3.8" height="4.6" rx="1" fill="#e5534d"/>
+          <path d="M19.2 19.878C18.25 18.89 17.11 18.224999999999998 17.11 17.275C17.11 16.134999999999998 18.63 16.134999999999998 19.2 17.332C19.77 16.134999999999998 21.29 16.134999999999998 21.29 17.275C21.29 18.224999999999998 20.15 18.89 19.2 19.878Z" fill="#e5534d"/>
+          <rect x="24.2" y="17" width="5" height="4" rx="1.5" fill="#f3cfca"/>
+          <rect x="5.4" y="20.9" width="29.2" height="2.5" rx="1.25" fill="#e5534d"/>
+          <rect x="11.6" y="25.8" width="4.8" height="6.6" rx="1.5" fill="#e5534d"/>
+          <rect x="22.6" y="26.2" width="7.8" height="6.2" rx="1.8" fill="#e5534d"/>
+          <circle cx="26.5" cy="29.3" r="1.15" fill="#fff4f2"/>
+          <rect x="4.6" y="32.4" width="30.8" height="2.6" rx="1.3" fill="#e5534d"/>
+          <line x1="25" y1="3.9" x2="25" y2="8.2" stroke="#e5534d" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M28.4 6.785C27.525 5.875 26.474999999999998 5.2625 26.474999999999998 4.3875C26.474999999999998 3.3375 27.875 3.3375 28.4 4.44C28.924999999999997 3.3375 30.325 3.3375 30.325 4.3875C30.325 5.2625 29.275 5.875 28.4 6.785Z" fill="#e5534d"/>
         </svg>
         <span class="ftag-label">甜蜜集市</span>
         <span class="ftag-desc">商家展示</span>
       </button>
       <button class="ftag-btn ftag-guide" @click="$router.push('/guide')">
-        <span class="ftag-icon">📚</span>
+        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 40 40" aria-label="备婚百科">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#fff4f2"/>
+          <path d="M7.4 9.8Q7.4 7.4 9.8 7.4H30.2Q32.6 7.4 32.6 9.8V29.4Q32.6 32.4 29.6 32.4H10.4Q7.4 32.4 7.4 29.4Z" fill="#e5534d"/>
+          <path d="M20 10.6Q15.6 8.3 11 9.5V28.4Q15.6 27.3 20 29.3Z" fill="#fffaf9"/>
+          <path d="M20 10.6Q24.4 8.3 29 9.5V28.4Q24.4 27.3 20 29.3Z" fill="#fffaf9"/>
+          <line x1="20" y1="10.8" x2="20" y2="29.2" stroke="#f3cfca" stroke-width="0.9"/>
+          <text x="14.8" y="22.8" text-anchor="middle" font-size="8.6" font-weight="700" fill="#e5534d" font-family="'Times New Roman',Georgia,serif">8</text>
+          <line x1="11.2" y1="13.2" x2="15.6" y2="13.2" stroke="#f3cfca" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="11.2" y1="26.6" x2="16.4" y2="26.6" stroke="#f3cfca" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M12.6 22.988999999999997C12.125 22.494999999999997 11.555 22.162499999999998 11.555 21.6875C11.555 21.1175 12.315 21.1175 12.6 21.715999999999998C12.885 21.1175 13.645 21.1175 13.645 21.6875C13.645 22.162499999999998 13.075 22.494999999999997 12.6 22.988999999999997Z" fill="#e5534d"/>
+          <path d="M26.4 14.42C25.9 13.9 25.299999999999997 13.55 25.299999999999997 13.05C25.299999999999997 12.450000000000001 26.099999999999998 12.450000000000001 26.4 13.08C26.7 12.450000000000001 27.5 12.450000000000001 27.5 13.05C27.5 13.55 26.9 13.9 26.4 14.42Z" fill="#e5534d"/>
+          <path d="M23.4 21.127000000000002C22.974999999999998 20.685000000000002 22.465 20.387500000000003 22.465 19.962500000000002C22.465 19.4525 23.145 19.4525 23.4 19.988000000000003C23.654999999999998 19.4525 24.334999999999997 19.4525 24.334999999999997 19.962500000000002C24.334999999999997 20.387500000000003 23.825 20.685000000000002 23.4 21.127000000000002Z" fill="#e5534d"/>
+          <path d="M26.6 25.913C26.025000000000002 25.314999999999998 25.335 24.912499999999998 25.335 24.3375C25.335 23.6475 26.255000000000003 23.6475 26.6 24.372C26.945 23.6475 27.865000000000002 23.6475 27.865000000000002 24.3375C27.865000000000002 24.912499999999998 27.175 25.314999999999998 26.6 25.913Z" fill="#e5534d"/>
+          <rect x="32.4" y="20.4" width="1.2" height="4.2" rx="0.6" fill="#e5534d"/>
+        </svg>
         <span class="ftag-label">备婚百科</span>
         <span class="ftag-desc">备婚常识</span>
       </button>
       <button class="ftag-btn ftag-honeymoon" @click="$router.push('/honeymoon')">
-        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 24 24" fill="none" aria-label="蜜月宇宙">
-          <path d="M15.4 3.6a8.4 8.4 0 1 0 5 12.4 7 7 0 0 1-5-12.4Z" stroke="#d2403c" stroke-width="1.6" stroke-linejoin="round" />
-          <path d="M17.6 7.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3Z" fill="#c9a063" />
+        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 40 40" aria-label="蜜月宇宙">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#fff4f2"/>
+          <circle cx="20" cy="20" r="14.4" fill="#fde6e3"/>
+          <path d="M26.6 19.6A11.2 11.2 0 1 1 14.82 5.44A9.2 9.2 0 0 0 26.6 19.6Z" fill="#e5534d"/>
+          <path d="M26.6 11.700000000000001L27.076 12.924L28.3 13.4L27.076 13.876000000000001L26.6 15.1L26.124000000000002 13.876000000000001L24.900000000000002 13.4L26.124000000000002 12.924Z" fill="#e5534d"/>
+          <path d="M29.6 15.350000000000001L29.950000000000003 16.25L30.85 16.6L29.950000000000003 16.950000000000003L29.6 17.85L29.25 16.950000000000003L28.35 16.6L29.25 16.25Z" fill="#e5534d"/>
+          <path d="M24.4 17.85L24.61 18.39L25.15 18.6L24.61 18.810000000000002L24.4 19.35L24.189999999999998 18.810000000000002L23.65 18.6L24.189999999999998 18.39Z" fill="#f27a72"/>
         </svg>
         <span class="ftag-label">蜜月宇宙</span>
         <span class="ftag-desc">蜜月商家·攻略</span>
       </button>
       <button class="ftag-btn ftag-planet" @click="$router.push('/planet')">
-        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 24 24" fill="none" aria-label="喜事星球">
-          <path d="M12 3.6l2.5 5.3 5.8.8-4.2 4 1 5.8-5.1-2.7-5.1 2.7 1-5.8-4.2-4 5.8-.8Z" stroke="#d2403c" stroke-width="1.6" stroke-linejoin="round" />
-          <circle cx="12" cy="12" r="1.9" fill="#c9a063" />
+        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 40 40" aria-label="喜事星球">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#fff4f2"/>
+          <ellipse cx="20" cy="21" rx="16" ry="4.4" transform="rotate(-24 20 21)" fill="none" stroke="#e5534d" stroke-width="1.5"/>
+          <circle cx="20" cy="21" r="11" fill="#e5534d"/>
+          <path d="M4.4 22.4A16 4.4 0 0 0 35.6 19.6" transform="rotate(-24 20 21)" fill="none" stroke="#e5534d" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M16.8 20.53C16.05 19.75 15.15 19.225 15.15 18.475C15.15 17.575000000000003 16.35 17.575000000000003 16.8 18.520000000000003C17.25 17.575000000000003 18.45 17.575000000000003 18.45 18.475C18.45 19.225 17.55 19.75 16.8 20.53Z" fill="#fde6e3"/>
+          <path d="M30.6 9.33C29.85 8.55 28.950000000000003 8.025 28.950000000000003 7.275C28.950000000000003 6.375 30.150000000000002 6.375 30.6 7.32C31.05 6.375 32.25 6.375 32.25 7.275C32.25 8.025 31.35 8.55 30.6 9.33Z" fill="#e5534d"/>
+          <path d="M8.6 9.3L8.908 10.092L9.7 10.4L8.908 10.708L8.6 11.5L8.292 10.708L7.5 10.4L8.292 10.092Z" fill="#e5534d"/>
+          <path d="M34 26L34.28 26.72L35 27L34.28 27.28L34 28L33.72 27.28L33 27L33.72 26.72Z" fill="#e5534d"/>
         </svg>
         <span class="ftag-label">喜事星球</span>
         <span class="ftag-desc">婚礼纪实·婚俗</span>
@@ -163,7 +198,19 @@
         <span class="ftag-desc">全球IP</span>
       </button>
       <button class="ftag-btn ftag-baby-plan" @click="$router.push('/baby-plan')">
-        <span class="ftag-icon">👶</span>
+        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 40 40" aria-label="宝贝计划">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#fff4f2"/>
+          <circle cx="20" cy="20" r="15" fill="#fffaf9" stroke="#e5534d" stroke-width="1.3"/>
+          <g transform="rotate(0 20 20)"><line x1="16.9" y1="7.6" x2="23.1" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="9.5" x2="23.1" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="11.399999999999999" x2="23.1" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/></g>
+          <g transform="rotate(45 20 20)"><line x1="16.9" y1="7.6" x2="19.5" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="7.6" x2="23.1" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="9.5" x2="23.1" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="11.399999999999999" x2="23.1" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/></g>
+          <g transform="rotate(90 20 20)"><line x1="16.9" y1="7.6" x2="23.1" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="9.5" x2="19.5" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="9.5" x2="23.1" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="11.399999999999999" x2="23.1" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/></g>
+          <g transform="rotate(135 20 20)"><line x1="16.9" y1="7.6" x2="19.5" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="7.6" x2="23.1" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="9.5" x2="19.5" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="9.5" x2="23.1" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="11.399999999999999" x2="23.1" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/></g>
+          <g transform="rotate(180 20 20)"><line x1="16.9" y1="7.6" x2="23.1" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="9.5" x2="23.1" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="11.399999999999999" x2="19.5" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="11.399999999999999" x2="23.1" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/></g>
+          <g transform="rotate(225 20 20)"><line x1="16.9" y1="7.6" x2="19.5" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="7.6" x2="23.1" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="9.5" x2="23.1" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="11.399999999999999" x2="19.5" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="11.399999999999999" x2="23.1" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/></g>
+          <g transform="rotate(270 20 20)"><line x1="16.9" y1="7.6" x2="23.1" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="9.5" x2="19.5" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="9.5" x2="23.1" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="11.399999999999999" x2="19.5" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="11.399999999999999" x2="23.1" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/></g>
+          <g transform="rotate(315 20 20)"><line x1="16.9" y1="7.6" x2="19.5" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="7.6" x2="23.1" y2="7.6" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="9.5" x2="19.5" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="9.5" x2="23.1" y2="9.5" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="16.9" y1="11.399999999999999" x2="19.5" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/><line x1="20.5" y1="11.399999999999999" x2="23.1" y2="11.399999999999999" stroke="#e5534d" stroke-width="1.25" stroke-linecap="round"/></g>
+          <circle cx="20" cy="20" r="6.3" fill="#fbd3ce"/><path d="M20 13.7A6.3 6.3 0 0 1 20 26.3A3.15 3.15 0 0 1 20 20A3.15 3.15 0 0 0 20 13.7Z" fill="#e5534d"/><circle cx="20" cy="16.85" r="1.15" fill="#e5534d"/><circle cx="20" cy="23.15" r="1.15" fill="#fbd3ce"/>
+        </svg>
         <span class="ftag-label">宝贝计划</span>
         <span class="ftag-desc">备孕·起名·五行</span>
       </button>
