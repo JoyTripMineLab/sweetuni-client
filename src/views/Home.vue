@@ -407,12 +407,13 @@
     <!--    Tab: 22×22 SVG + 10px 字 + 选中 3px 圆点 -->
     <!--    中央: 仅 38px 囍字 + 0 6px 20px rgba(232,86,127,0.4) + scale(0.96) -->
     <div class="bottom-nav">
-      <div class="nav-item" @click="openBlissHub">
+      <div class="nav-item" @click="$router.push('/bliss')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
         <span class="nav-label">喜盟</span>
+        <span v-if="route.path === '/bliss'" class="nav-dot"></span>
       </div>
       <div class="nav-item" @click="$router.push('/market')">
         <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -810,7 +811,7 @@ function onEcoClick(b) {
 }
 
 function onEcoMore() {
-  showToast('生态联动 · 敬请期待')
+  router.push('/bliss')
 }
 
 function onServiceClick(s) {
