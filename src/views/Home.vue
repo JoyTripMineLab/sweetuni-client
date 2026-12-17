@@ -102,40 +102,42 @@
       </van-swipe>
     </div>
 
-    <!-- 5b. 功能标签栏 · 2026-11-05 沐燊拍板 · 主线婚嫁业务 8 入口(横滑样式不变)
-         顺序: 甜蜜集市｜备婚百科｜甜蜜地图｜喜事星球｜蜜月宇宙｜沉浸社区｜520世界告白日｜宝贝计划
-         变更: 「喜途掘金」下架本行(迁到页面中后段「喜盟 · 生态联动」第 4 张) · 新增「沉浸社区」
-         甜蜜地图: 旧 /map 已 404(Node 下架), 改跳 Next.js SweetMap /journey -->
+    <!-- 5b. 功能标签栏 · 2026-12-17 20:47 沐燊拍板 · 调整为 6 入口(横滑样式不变)
+         顺序: 甜蜜集市｜备婚百科｜蜜月宇宙(合并原甜蜜地图)｜喜事星球｜520世界告白日｜宝贝计划
+         变更: 删除「沉浸社区」入口(不再做)；「甜蜜地图」并入蜜月宇宙；新绘 3 枚线稿图标(摆摊货架/月亮/星星) -->
     <div class="function-tags">
       <button class="ftag-btn ftag-market" @click="$router.push('/market')">
-        <span class="ftag-icon">🛍️</span>
+        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 24 24" fill="none" aria-label="甜蜜集市">
+          <path d="M4 9.2 5.6 4.6h12.8L20 9.2Z" stroke="#d2403c" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M4 9.2h16" stroke="#d2403c" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M6.2 12.5v7.2M17.8 12.5v7.2" stroke="#d2403c" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M4.6 15.6h14.8" stroke="#c9a063" stroke-width="1.6" stroke-linecap="round" />
+          <rect x="6.8" y="11" width="3.2" height="4.4" stroke="#c9a063" stroke-width="1.4" stroke-linejoin="round" />
+          <rect x="11.6" y="12.2" width="3.6" height="3.2" stroke="#c9a063" stroke-width="1.4" stroke-linejoin="round" />
+        </svg>
         <span class="ftag-label">甜蜜集市</span>
-        <span class="ftag-desc">商家创意</span>
+        <span class="ftag-desc">商家展示</span>
       </button>
       <button class="ftag-btn ftag-guide" @click="$router.push('/guide')">
         <span class="ftag-icon">📚</span>
         <span class="ftag-label">备婚百科</span>
-        <span class="ftag-desc">全流程指南</span>
-      </button>
-      <button class="ftag-btn ftag-map" @click="goSweetMap">
-        <span class="ftag-icon">🗺️</span>
-        <span class="ftag-label">甜蜜地图</span>
-        <span class="ftag-desc">同城导航</span>
-      </button>
-      <button class="ftag-btn ftag-planet" @click="$router.push('/planet')">
-        <span class="ftag-icon">🪐</span>
-        <span class="ftag-label">喜事星球</span>
-        <span class="ftag-desc">喜事宇宙</span>
+        <span class="ftag-desc">备婚常识</span>
       </button>
       <button class="ftag-btn ftag-honeymoon" @click="$router.push('/honeymoon')">
-        <span class="ftag-icon">🌙</span>
+        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 24 24" fill="none" aria-label="蜜月宇宙">
+          <path d="M15.4 3.6a8.4 8.4 0 1 0 5 12.4 7 7 0 0 1-5-12.4Z" stroke="#d2403c" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M17.6 7.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3Z" fill="#c9a063" />
+        </svg>
         <span class="ftag-label">蜜月宇宙</span>
-        <span class="ftag-desc">仪式延续</span>
+        <span class="ftag-desc">蜜月商家·攻略</span>
       </button>
-      <button class="ftag-btn ftag-community" @click="$router.push('/community')">
-        <span class="ftag-icon">👥</span>
-        <span class="ftag-label">沉浸社区</span>
-        <span class="ftag-desc">万人共喜</span>
+      <button class="ftag-btn ftag-planet" @click="$router.push('/planet')">
+        <svg class="ftag-icon ftag-icon-svg" viewBox="0 0 24 24" fill="none" aria-label="喜事星球">
+          <path d="M12 3.6l2.5 5.3 5.8.8-4.2 4 1 5.8-5.1-2.7-5.1 2.7 1-5.8-4.2-4 5.8-.8Z" stroke="#d2403c" stroke-width="1.6" stroke-linejoin="round" />
+          <circle cx="12" cy="12" r="1.9" fill="#c9a063" />
+        </svg>
+        <span class="ftag-label">喜事星球</span>
+        <span class="ftag-desc">婚礼纪实·婚俗</span>
       </button>
       <button class="ftag-btn ftag-confess" @click="$router.push('/520')">
         <svg class="ftag-icon ftag-icon-heart-520" viewBox="0 0 28 26" xmlns="http://www.w3.org/2000/svg" aria-label="520 世界告白日">
@@ -163,7 +165,7 @@
       <button class="ftag-btn ftag-baby-plan" @click="$router.push('/baby-plan')">
         <span class="ftag-icon">👶</span>
         <span class="ftag-label">宝贝计划</span>
-        <span class="ftag-desc">孕育记录</span>
+        <span class="ftag-desc">备孕·起名·五行</span>
       </button>
     </div>
 
@@ -1210,6 +1212,13 @@ onMounted(async () => {
 }
 /* 2026-07-12 沐燊 · 世界告白日标签图标:心形+信封 → 520 心形边框(红→粉红渐变) */
 /* 沐燊 7/12 v5 保留 44×38px + 高度与其他 emoji 容器一致 (38px) → 主标题完美对齐 */
+/* 2026-12-17 20:47 沐燊：摆摊货架 / 月亮 / 星星 线稿图标，尺寸与 emoji 容器对齐 */
+.ftag-icon-svg {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  box-sizing: content-box;
+}
 .ftag-icon-heart-520 {
   width: 44px;
   height: 38px;
@@ -1242,10 +1251,7 @@ onMounted(async () => {
 /* 2026-11-05 · 主线 8 入口新增配色: 备婚百科 / 甜蜜地图 / 沉浸社区 / 宝贝计划 */
 .ftag-guide { border-color: #e6f0e0; }
 .ftag-guide .ftag-label { color: #4b7c2f; }
-.ftag-map { border-color: #cfe8e2; }
-.ftag-map .ftag-label { color: #0f766e; }
-.ftag-community { border-color: #ffe2ea; }
-.ftag-community .ftag-label { color: #be123c; }
+/* 2026-12-17 20:47 沐燊：甜蜜地图并入蜜月宇宙、沉浸社区入口已删除 */
 .ftag-baby-plan { border-color: #fde8f3; }
 .ftag-baby-plan .ftag-label { color: #d1478c; }
 /* 沐燊 7/13 14:57 · 5 大板块入口增加蜜月宇宙 + 喜事星球 */
