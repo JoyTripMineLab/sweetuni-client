@@ -533,6 +533,8 @@ const weddingTools = [
   { key: 'invite',  label: '发喜帖', icon: '💌', tone: 'red',    to: '/invitation/templates' },
   { key: 'banquet', label: '订婚宴', icon: '🏨', tone: 'gold',   to: '/market/hotel' },
   { key: 'deed',    label: '制婚书', icon: '📜', tone: 'gold',   to: '/booklet' },
+  { key: 'honeymoon', label: '度蜜月', icon: '🌴', tone: 'green', to: '/honeymoon' },
+  { key: 'souvenir',  label: '伴手礼', icon: '🎁', tone: 'red',   to: '/market/companion' },
 ]
 
 const route = useRoute() // 沐燊 7/8 00:00 · nav-dot 选中判断
