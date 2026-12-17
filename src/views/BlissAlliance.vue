@@ -96,12 +96,12 @@ onMounted(loadEcoBrands)
 .bliss-hero { padding: 18px 16px 6px; }
 .bliss-hero__title { font-size: 20px; font-weight: 700; color: #7a2a2a; letter-spacing: 1px; }
 .bliss-hero__lead { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: #8a6e6e; }
-.eco-list { padding: 10px 14px 0; display: flex; flex-direction: column; gap: 12px; }
+.eco-list { padding: 10px 14px 0; display: flex; flex-direction: column; gap: 14px; }
 .eco-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 18px;
+  padding: 16px 16px 16px 14px;
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 2px 12px rgba(160, 100, 90, 0.10);
@@ -110,23 +110,25 @@ onMounted(loadEcoBrands)
 }
 .eco-item:active { transform: scale(0.985); }
 .eco-item__cover {
-  flex: 0 0 72px;
-  width: 72px;
-  height: 72px;
-  border-radius: 14px;
+  flex: 0 0 108px;
+  width: 108px;
+  height: 76px;
+  border-radius: 16px;
   overflow: hidden;
-  background: var(--eco-accent);
+  background: #fff;
+  border: 1px solid #f5e6e2;
+  box-shadow: 0 2px 8px rgba(160, 100, 90, 0.10);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.eco-item__logo { width: 100%; height: 100%; object-fit: cover; display: block; }
-.eco-item__seal { font-size: 28px; font-weight: 700; color: #fff; font-family: serif; }
-.eco-item__body { flex: 1; min-width: 0; }
-.eco-item__head { display: flex; align-items: center; gap: 8px; }
-.eco-item__title { font-size: 16px; font-weight: 600; color: #2b2b2b; }
-.eco-item__badge { font-size: 10px; padding: 1px 6px; border-radius: 999px; color: #fff; background: var(--eco-accent); }
-.eco-item__sub { margin-top: 6px; font-size: 12px; color: #8c8c8c; line-height: 1.5; }
+.eco-item__logo { width: 100%; height: 100%; object-fit: contain; display: block; }
+.eco-item__seal { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--eco-accent); font-size: 34px; font-weight: 700; color: #fff; font-family: serif; }
+.eco-item__body { flex: 1; min-width: 0; padding-left: 2px; }
+.eco-item__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.eco-item__title { font-size: 17px; font-weight: 600; color: #2b2b2b; }
+.eco-item__badge { font-size: 10px; padding: 1px 7px; border-radius: 999px; color: #fff; background: var(--eco-accent); }
+.eco-item__sub { margin-top: 8px; font-size: 12.5px; color: #8c8c8c; line-height: 1.6; }
 .eco-item__arrow { color: #ccc; font-size: 14px; }
 .join-card {
   margin: 18px 14px 0;
