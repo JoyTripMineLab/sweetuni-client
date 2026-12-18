@@ -96,6 +96,7 @@ const routes = [
 
   { path: '/event/group-wedding', component: () => import('../views/GroupWedding.vue'), meta: { devOnly: true, title: '集体婚礼' } },
   { path: '/demo/color', component: () => import('../components/ColorExtractDemo.vue'), meta: { title: '图片取色演示', devOnly: true } },
+  { path: '/demo/template-studio', component: () => import('../views/TemplateStudio.vue'), meta: { title: '排版工作室' } },
 ]
 
 const router = createRouter({
