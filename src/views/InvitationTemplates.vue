@@ -3,7 +3,7 @@
   未央 2026-12-04 23:41 沐燊改版：沿用挑喜服 4 容器布局
     1. 横向标签：全部｜婚礼｜生日｜聚会｜商务｜乔迁｜满月｜百日｜寿宴
     2. 工具栏：风格 / 排序 / 收藏 / 分享（移除了【发布】）
-    3. Banner 双卡：共建联盟（创作者共创入口）/ 我的喜帖（我发出的 + 我创建的模板）
+    3. Banner 双卡：喜帖工坊（进 /font-lab/full/ 海报排版工具）/ 我的喜帖（我发出的 + 我创建的模板）
     4. 瀑布流：GET /api/invitations/templates 按 category_code 过滤
   数据结构：invitation_templates.category_code ↔ invitation_categories.code
 -->
@@ -42,9 +42,9 @@
       </div>
 
       <div id="banner-cards">
-        <button class="banner-card" @click="showCoCreate = true">
-          <div class="card-title">共建联盟</div>
-          <div class="card-desc">共创模板 · 过审得积分</div>
+        <button class="banner-card" @click="goWorkshop">
+          <div class="card-title">喜帖工坊</div>
+          <div class="card-desc">海报排版 · 一键出图</div>
           <span class="card-arrow">›</span>
         </button>
         <button class="banner-card" @click="goMine">
@@ -154,23 +154,6 @@
       </div>
     </van-action-sheet>
 
-    <!-- ===== 共建联盟说明 ===== -->
-    <van-action-sheet v-model:show="showCoCreate" title="共建联盟">
-      <div class="co-panel">
-        <div class="co-step" v-for="(s, i) in coSteps" :key="i">
-          <span class="co-idx">{{ i + 1 }}</span>
-          <div>
-            <div class="co-t">{{ s.t }}</div>
-            <div class="co-d">{{ s.d }}</div>
-          </div>
-        </div>
-        <van-button block round type="primary" color="#C41E3A" @click="startCreate">
-          开始创作
-        </van-button>
-        <p class="co-note">创作器开发中 · 模板支持拖拽调位置与大小，文字/照片/音乐可替换</p>
-      </div>
-    </van-action-sheet>
-
     <InvitationShareSheet
       v-model:show="showShare"
       title="发喜帖 · 精选模板"
@@ -253,7 +236,6 @@ const sortType = ref('default')
 const showFilter = ref(false)
 const showSort = ref(false)
 const showShare = ref(false)
-const showCoCreate = ref(false)
 const collected = ref(false)
 
 const styleOptions = ['全部', '中式', '西式', '国潮', '简约', '复古', '手绘', '森系', '商务']
@@ -261,11 +243,6 @@ const sortOptions = [
   { label: '综合推荐', value: 'default' },
   { label: '最新上架', value: 'new' },
   { label: '最多使用', value: 'hot' }
-]
-const coSteps = [
-  { t: '选基础模板', d: '从官方模板起手，自带文字、照片、音乐位' },
-  { t: '拖拽改成自己的', d: '位置和大小自由拖，文字照片音乐都能换' },
-  { t: '提交上架', d: '过审后进公共瀑布流，按使用量拿积分' }
 ]
 
 /* 风格在前端按 tags 过滤 */
@@ -360,7 +337,7 @@ async function onPick(t) {
 
 function goMine() { router.push('/invitation/mine') }
 function onSearch() { showToast('搜索功能开发中') }
-function startCreate() { showToast('创作器开发中 · 稍后开放') }
+function goWorkshop() { window.location.href = '/font-lab/full/' }
 function onBack() { safeBack(router) }
 
 onMounted(async () => {
@@ -604,15 +581,4 @@ onUnmounted(() => {
 }
 .style-chip.selected { color: #C41E3A; background: #FFF0F0; border-color: #C41E3A; }
 
-/* ===== 共建联盟 ===== */
-.co-panel { padding: 4px 16px 20px; }
-.co-step { display: flex; gap: 12px; padding: 10px 0; }
-.co-idx {
-  flex: 0 0 22px; height: 22px; border-radius: 50%;
-  background: #FFF0F0; color: #C41E3A; font-size: 12px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-}
-.co-t { font-size: 14px; color: #2b2b2b; font-weight: 600; }
-.co-d { margin-top: 2px; font-size: 12px; color: #999; line-height: 1.5; }
-.co-note { margin: 10px 0 0; font-size: 11px; color: #bbb; text-align: center; }
 </style>
