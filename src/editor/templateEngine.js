@@ -260,15 +260,38 @@ export function renderInline(doc) {
 export function cloneTemplate(tpl) {
   return {
     theme: tpl.theme,
-    blocks: JSON.parse(JSON.stringify(tpl.blocks)).map((b) => Object.assign(b, { id: uid() }))
+    blocks: JSON.parse(JSON.stringify(tpl.blocks || [])).map((b) => Object.assign(b, { id: b.id || uid() }))
   }
+}
+
+export const CATEGORIES = [
+  { code: 'all', label: '全部' },
+  { code: 'invitation', label: '喜帖' },
+  { code: 'honeymoon', label: '蜜月酒店' },
+  { code: 'banquet', label: '婚宴' },
+  { code: 'wedding', label: '婚庆' },
+  { code: 'photo', label: '旅拍' },
+  { code: 'review', label: '测评' }
+]
+
+export const catLabel = (code) => {
+  const c = CATEGORIES.find((x) => x.code === code)
+  return c ? c.label : code
+}
+
+/** 把任意来源（模板行 / 草稿 / 内置模板）规整成可编辑 doc，并补齐块 id */
+export function normalizeDoc(input) {
+  const src = input && input.doc && typeof input.doc === 'object' ? input.doc : input
+  const theme = src && THEMES[src.theme] ? src.theme : (input && THEMES[input.theme] ? input.theme : 'red')
+  const blocks = Array.isArray(src && src.blocks) ? src.blocks.filter((b) => b && b.type).map((b) => Object.assign({}, b, { id: uid() })) : []
+  return { theme, blocks }
 }
 
 /* ---------- 样板模板 ---------- */
 export const TEMPLATES = [
   {
     id: 'wedding-red',
-    cat: '喜帖',
+    category: 'invitation',
     name: '中式红 · 婚礼请柬',
     theme: 'red',
     blocks: [
@@ -284,7 +307,7 @@ export const TEMPLATES = [
   },
   {
     id: 'wedding-forest',
-    cat: '喜帖',
+    category: 'invitation',
     name: '森系绿 · 户外婚礼',
     theme: 'green',
     blocks: [
@@ -300,7 +323,7 @@ export const TEMPLATES = [
   },
   {
     id: 'honeymoon-hotel',
-    cat: '蜜月',
+    category: 'honeymoon',
     name: '海岛蓝 · 蜜月酒店套餐',
     theme: 'ocean',
     blocks: [
@@ -318,7 +341,7 @@ export const TEMPLATES = [
   },
   {
     id: 'banquet-hall',
-    cat: '婚宴',
+    category: 'banquet',
     name: '香槟金 · 婚宴宴会厅',
     theme: 'gold',
     blocks: [
@@ -336,7 +359,7 @@ export const TEMPLATES = [
   },
   {
     id: 'travel-photo',
-    cat: '旅拍',
+    category: 'photo',
     name: '胶片棕 · 旅拍套系',
     theme: 'film',
     blocks: [
@@ -352,7 +375,7 @@ export const TEMPLATES = [
   },
   {
     id: 'review-story',
-    cat: '测评',
+    category: 'review',
     name: '珊瑚粉 · 试纱测评 / 心得',
     theme: 'coral',
     blocks: [
