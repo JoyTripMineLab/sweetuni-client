@@ -1,0 +1,34 @@
+# 520.baby 甜蜜联盟 · robots.txt
+# 欢迎搜索引擎与 AI Agent 抓取公开内容；个人中心与后台不开放。
+
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /personal
+Disallow: /good-item-drafts
+Disallow: /creator/
+Disallow: /my-posts
+Disallow: /admin
+Disallow: /merchant/
+
+# 主要 AI 爬虫/检索器
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Bytespider
+Allow: /
+User-agent: DeepSeekBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://520.baby/sitemap.xml
