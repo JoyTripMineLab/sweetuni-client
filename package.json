@@ -17,7 +17,8 @@
     "preview": "vite preview",
     "prerender": "node scripts/prerender.mjs",
     "verify:prerender": "node scripts/verify-prerender.mjs",
-    "geo:build": "vite build && node scripts/prerender.mjs && node scripts/verify-prerender.mjs"
+    "sitemap": "node scripts/gen-sitemap.mjs",
+    "geo:build": "vite build && node scripts/prerender.mjs && node scripts/verify-prerender.mjs && node scripts/gen-sitemap.mjs"
   },
   "dependencies": {
     "axios": "^1.16.1",
