@@ -10,7 +10,7 @@ const DIST = path.resolve(__dirname, '../dist');
 const SITE = 'https://520.baby';
 
 // 首页 + 会被预渲染的目录页（目录页走 nginx 目录索引，canonical 带尾斜杠）
-const ROUTES = ['/', '/market/', '/city/', '/520/', '/bliss/', '/alliance/apply/', '/invitation/', '/invitation/templates/', '/wedding-dress/', '/lucky-day/', '/booklet/', '/community/'];
+const ROUTES = ['/', '/market/', '/city/', '/520/', '/bliss/', '/alliance/apply/', '/invitation/', '/invitation/templates/', '/wedding-dress/', '/lucky-day/', '/booklet/', '/community/', '/api-docs/'];
 
 const today = new Date().toISOString().slice(0, 10);
 let prerendered = new Set();

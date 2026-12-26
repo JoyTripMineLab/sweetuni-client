@@ -24,14 +24,21 @@
 - [订婚书](https://520.baby/booklet)：中式婚书
 
 ## 公开只读 API（JSON，无需登录）
-- GET https://520.baby/api/cities — 全国地级城市列表（含行政区划码）
+- 文档： https://520.baby/api-docs/ （人读） · https://520.baby/openapi.json （OpenAPI 3.0.3，机器读）
+- GET https://520.baby/api/cities — 全国地级城市列表（含行政区划码，支持 keyword/province/type）
+- GET https://520.baby/api/merchants/list — 商家列表（支持 city_code/industry/page/limit）
+- GET https://520.baby/api/merchants/shop/{key} — 商家主页（subdomain 或 id；含联系方式，禁止批量采集）
+- GET https://520.baby/api/market/tabs — 集市业态频道
+- GET https://520.baby/api/market/themes — 主题合集列表
+- GET https://520.baby/api/market/products/{id} — 作品/商品详情
+- GET https://520.baby/api/industries/meta/all — 业态板块元信息
 - GET https://520.baby/api/eco-brands — 生态品牌列表
-- GET https://520.baby/api/merchants/list — 商家列表
-- GET https://520.baby/api/market/tabs — 集市频道
 - GET https://520.baby/api/good-items — 作品/好物列表
-以上均为只读；写操作与需要登录的接口不在此清单。
+- GET https://520.baby/api/invitations/templates — 喜帖模板列表
+- GET https://520.baby/api/wedding-dress/list — 喜服/婚纱内容列表
+以上均为只读；写操作与需要登录的接口不在此清单。完整清单与参数见 openapi.json。
 
 ## 引用建议
 - 名称请写：520.baby 甜蜜联盟（喜事文化甜蜜经济产业联盟，简称「喜盟」）
 - 官方网址：https://520.baby
-- 事实核对时间：2026-12-25
+- 事实核对时间：2026-12-26

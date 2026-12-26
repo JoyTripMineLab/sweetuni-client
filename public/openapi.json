@@ -1,0 +1,807 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "520.baby 甜蜜联盟 · 公开只读 API",
+    "version": "1.0.0",
+    "description": "520.baby 甜蜜联盟（喜事文化甜蜜经济产业联盟，简称「喜盟」）的公开只读接口。\n\n使用约定：\n- 只读、无需登录；响应统一为 {code, data} 或 {code, message}，code=0 表示成功。\n- 一期 MVP 只做展示与引荐：不提供平台内下单、支付与物流。\n- /api/merchants/shop/{key} 会返回商家联系方式，仅供单页展示与人工引荐；禁止批量采集、转售或营销外呼。\n- 请控制请求频率（建议不超过 1 req/s），并标注来源 https://520.baby。\n- 写操作、登录后接口不在此文档范围。\n\n事实核对时间：2026-12-26",
+    "contact": {
+      "name": "520.baby 甜蜜联盟",
+      "url": "https://520.baby"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://520.baby"
+    }
+  ],
+  "tags": [
+    {
+      "name": "城市"
+    },
+    {
+      "name": "商家"
+    },
+    {
+      "name": "集市"
+    },
+    {
+      "name": "业态"
+    },
+    {
+      "name": "喜盟"
+    },
+    {
+      "name": "作品"
+    },
+    {
+      "name": "分类"
+    },
+    {
+      "name": "标签"
+    },
+    {
+      "name": "喜帖"
+    },
+    {
+      "name": "喜服"
+    },
+    {
+      "name": "系统"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "系统"
+        ],
+        "summary": "健康检查",
+        "responses": {
+          "200": {
+            "description": "服务健康状态与依赖信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cities": {
+      "get": {
+        "tags": [
+          "城市"
+        ],
+        "summary": "全国地级城市列表",
+        "description": "358 个地级行政区划（市/地区/自治州/盟），含官方 6 位行政区划码。",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "按名称或拼音模糊搜索",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "province",
+            "in": "query",
+            "required": false,
+            "description": "省级行政区划码，如 41（河南）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "城市类型，如 地级市 / 自治州 / 地区 / 盟 / 直辖市",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "城市数组（data 为数组）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/merchants/list": {
+      "get": {
+        "tags": [
+          "商家"
+        ],
+        "summary": "同城商家列表",
+        "parameters": [
+          {
+            "name": "city_code",
+            "in": "query",
+            "required": false,
+            "description": "城市 6 位区划码，如 411300",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "description": "业态代码，如 wedding / hotel / photo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码，默认 1",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "每页条数，默认 20",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{list,total,page,limit}；只含公开字段：id/brand_name/industry/logo_url/intro/subdomain/city_name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/merchants/shop/{key}": {
+      "get": {
+        "tags": [
+          "商家"
+        ],
+        "summary": "商家主页（按 subdomain 或数字 id）",
+        "description": "返回商家信息与商品、二维码聚合。含商家联系方式（contact_name/contact_phone），仅供单页展示与人工引荐，禁止批量采集或用于营销外呼。",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "商家 subdomain（如 demo）或数字 id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city_code",
+            "in": "query",
+            "required": false,
+            "description": "可选：限定城市 6 位区划码",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "商家对象（含 products、qrcodes 数组）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "商家不存在"
+          }
+        }
+      }
+    },
+    "/api/market/tabs": {
+      "get": {
+        "tags": [
+          "集市"
+        ],
+        "summary": "集市业态频道",
+        "responses": {
+          "200": {
+            "description": "业态数组：code/name/emoji/subtitle 等",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market/themes": {
+      "get": {
+        "tags": [
+          "集市"
+        ],
+        "summary": "主题合集列表",
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "composite | newest | hot，默认 composite",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "条数",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "偏移",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{items:[{id,title,subtitle,count,products[]}]}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market/themes/{id}": {
+      "get": {
+        "tags": [
+          "集市"
+        ],
+        "summary": "主题合集详情",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "主题 id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "主题详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "主题不存在或已下架"
+          }
+        }
+      }
+    },
+    "/api/market/products/{id}": {
+      "get": {
+        "tags": [
+          "集市"
+        ],
+        "summary": "作品/商品详情",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "商品 id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "商品详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/industries/meta/all": {
+      "get": {
+        "tags": [
+          "业态"
+        ],
+        "summary": "全部业态板块元信息",
+        "responses": {
+          "200": {
+            "description": "industries_meta 数组：industry_code/banner_image_url/default_bg_color/subtitle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/industries/{code}/meta": {
+      "get": {
+        "tags": [
+          "业态"
+        ],
+        "summary": "单个业态板块元信息",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "业态代码",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "板块元信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "板块不存在"
+          }
+        }
+      }
+    },
+    "/api/eco-brands": {
+      "get": {
+        "tags": [
+          "喜盟"
+        ],
+        "summary": "生态伙伴列表",
+        "responses": {
+          "200": {
+            "description": "生态伙伴数组：slug/title/badge/sub/org/site/tagline/intro[]",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/eco-brands/{slug}": {
+      "get": {
+        "tags": [
+          "喜盟"
+        ],
+        "summary": "生态伙伴详情",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "伙伴 slug，如 roleplus",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "伙伴详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "没有找到这个生态伙伴"
+          }
+        }
+      }
+    },
+    "/api/good-items": {
+      "get": {
+        "tags": [
+          "作品"
+        ],
+        "summary": "作品/好物列表",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码，默认 1",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "每页条数，默认 20，上限 100",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "分类 code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "关键词",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "community",
+            "in": "query",
+            "required": false,
+            "description": "社区渠道：xishi|moon|baby|knowledge",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{list,total,page,limit}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/good-items/{id}": {
+      "get": {
+        "tags": [
+          "作品"
+        ],
+        "summary": "作品/好物详情",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "作品 id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "作品详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在"
+          }
+        }
+      }
+    },
+    "/api/categories/tree": {
+      "get": {
+        "tags": [
+          "分类"
+        ],
+        "summary": "分类树",
+        "responses": {
+          "200": {
+            "description": "分类树",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/flat": {
+      "get": {
+        "tags": [
+          "分类"
+        ],
+        "summary": "分类平铺列表",
+        "responses": {
+          "200": {
+            "description": "分类数组",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tags/library": {
+      "get": {
+        "tags": [
+          "标签"
+        ],
+        "summary": "标签库",
+        "responses": {
+          "200": {
+            "description": "标签库",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/templates": {
+      "get": {
+        "tags": [
+          "喜帖"
+        ],
+        "summary": "喜帖模板列表",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "分类",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "required": false,
+            "description": "场景分区",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "leixing",
+            "in": "query",
+            "required": false,
+            "description": "类型",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "关键词",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "排序，默认 new",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "条数",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "模板列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/recommend": {
+      "get": {
+        "tags": [
+          "喜帖"
+        ],
+        "summary": "推荐喜帖模板",
+        "responses": {
+          "200": {
+            "description": "推荐模板（响应体较大，约 100KB）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wedding-dress/list": {
+      "get": {
+        "tags": [
+          "喜服"
+        ],
+        "summary": "喜服/婚纱内容列表",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "shop | album | article",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "条数",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{list,total,page,limit}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "0=成功，非 0=失败"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "description": "业务数据，结构见各端点说明"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      }
+    }
+  }
+}
