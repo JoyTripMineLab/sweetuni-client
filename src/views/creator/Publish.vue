@@ -190,6 +190,7 @@ import { usePublishStyle } from '../../composables/usePublishStyle'
 import { usePublishAi, AI_TASK_STATE } from '../../composables/usePublishAi'
 import { usePublishDraft } from '../../composables/usePublishDraft'
 import { usePublishMedia, SLOTS, GROUP_LABEL } from '../../composables/usePublishMedia'
+import { toOssUrl } from '../../utils/ossUpload'
 
 const router = useRouter()
 const route = useRoute()
@@ -337,7 +338,14 @@ async function onGenerate() {
     showToast({ message: '请先上传素材', duration: 1500 })
     return
   }
-  const imageUrls = media.slots.value.filter(s => s.dataUrl).map(s => s.dataUrl)
+  // 未央 2026-12-29 · 图片走 OSS 签名直传，不再把 base64 塞进请求体
+  let imageUrls
+  try {
+    imageUrls = await Promise.all(media.slots.value.filter(s => s.dataUrl).map(s => toOssUrl(s.dataUrl)))
+  } catch (e) {
+    showToast({ message: e?.message || '图片上传失败', duration: 1800 })
+    return
+  }
   const res = await trigger({ imageUrls, style: style.value, city: city.value })
   if (res?.canceled || res?.skipped) return
   if (res?.circuitBroken) {
@@ -399,14 +407,16 @@ async function onSubmit() {
   if (!generated.value.title.trim()) { showToast({ message: '请先填写或 AI 生成标题', duration: 1800 }); return }
 
   // 收集 9 图位的图(按槽位顺序, 去空)
-  const images = slots.value.map(s => s.dataUrl).filter(Boolean)
+  const rawImages = slots.value.map(s => s.dataUrl).filter(Boolean)
   // 后端暂无视频通道: 用户若选了视频, 把前端截取的封面帧当一张图带上,内容不丢
-  if (videoCover.value && !images.includes(videoCover.value)) images.push(videoCover.value)
-  if (!images.length) { showToast({ message: '请先上传素材', duration: 1500 }); return }
+  if (videoCover.value && !rawImages.includes(videoCover.value)) rawImages.push(videoCover.value)
+  if (!rawImages.length) { showToast({ message: '请先上传素材', duration: 1500 }); return }
 
   submitting.value = true
   showLoadingToast({ message: '正在发布…', forbidClick: true, duration: 0 })
   try {
+    // 未央 2026-12-29 · 图片走 OSS 签名直传（消除 base64 大包）
+    const images = await Promise.all(rawImages.map(u => toOssUrl(u)))
     const res = await publishApi.create({
       // P1：优先走 template_code（服务端唯一判权），老字段 type 保留兼容
       ...(templateCode.value ? { template_code: templateCode.value } : { type: 'ugc' }),

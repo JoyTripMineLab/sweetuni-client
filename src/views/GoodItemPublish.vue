@@ -446,6 +446,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { showToast, closeToast, showLoadingToast } from 'vant'
 import { safeBack, safeJsonSet, safeJsonParse } from '../utils/safeStorage'
 import { processImageFile, pickFiles, pickMultipleFilesCompat, summarizeImages, cropToAspect, getSlotAspect } from '../utils/imageUploader'
+import { toOssUrl } from '../utils/ossUpload'
 import { onMounted, onUnmounted } from 'vue'  // 未央 2026-10-13 · 修复 Kimi K3 时代遗留:onUnmounted 未 import
 import DraggableImage from '../components/DraggableImage.vue'  // 沐燊 7/12 23:50 拖拽图片
 import { goodItemsApi, publishApi, pricingApi, productImagesApi, productCopyApi } from '../api'
@@ -606,7 +607,14 @@ async function onTryonFileChange(e) {
   showLoadingToast({ message: '处理中…', duration: 0, forbidClick: true })
   try {
     const r = await processImageFile(file)
-    form.tryonFrames[angle] = r.dataUrl
+    // 未央 2026-12-29 · 试衣间照片走 OSS 签名直传（不再在表单里塞 dataUrl）
+    try {
+      form.tryonFrames[angle] = await toOssUrl(r.dataUrl)
+    } catch (e) {
+      console.warn('[tryon oss]', e && e.message)
+      form.tryonFrames[angle] = r.dataUrl
+      showToast('图片上传失败，已暂存本地')
+    }
     closeToast()
   } catch (err) {
     console.error('[tryon upload]', err)
@@ -1131,7 +1139,7 @@ async function onSaveDraft() {
       category_code: form.category,
       tags: [...form.tags],
       syncWechat: form.syncWechat,
-      images: [...images].filter(Boolean),
+      images: await Promise.all([...images].filter(Boolean).map(u => toOssUrl(u))),
       offsets: JSON.parse(JSON.stringify(offsets)),
       detailTemplate: detailTemplate.value,
       heroTexts: JSON.parse(JSON.stringify(heroTexts)),
@@ -1167,7 +1175,7 @@ async function autoSaveToBackend() {
       category_code: form.category,
       tags: [...form.tags],
       syncWechat: form.syncWechat,
-      images: [...images].filter(Boolean),
+      images: await Promise.all([...images].filter(Boolean).map(u => toOssUrl(u))),
       offsets: JSON.parse(JSON.stringify(offsets)),
       detailTemplate: detailTemplate.value,
       heroTexts: JSON.parse(JSON.stringify(heroTexts)),
