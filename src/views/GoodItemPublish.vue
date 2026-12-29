@@ -36,6 +36,7 @@
 
     <!-- 9图分区上传（沐燊 7/12 23:50 按文档严格比例 -->
     <!-- 1-2 主视觉 3:4 / 3-6 多角度 1:1 / 7-9 细节双模板 / 图10 独立竖向长条） -->
+    <div class="gi-step-title">① 轮播图 · 实拍图（图 1-9 决定详情页轮播与实拍）</div>
     <div class="gi-upload-area">
       <!-- 沐燊 7/13 01:51 一次上传按钮：多选 9-10 张，智能分配到 9 槽位 -->
       <button class="gi-batch-upload" @click="onBatchUpload">
@@ -67,6 +68,8 @@
            来源: git 69ecdf3^ (拆子组件前的最后一版), 逐字取回, 未改任何逻辑。
            影响: 没有这些输入框, 发布页既不能手填标题正文, 也切不了类目/内容类型。 -->
     <!-- 2026-12-17 沐燊：商品发布/测评故事分享类旧类型暂时不做，本页统一走 v1 好物发布链路 -->
+
+    <div class="gi-step-title">② 标题 · 价格</div>
 
     <!-- 标题输入 -->
     <div class="gi-section">
@@ -102,13 +105,221 @@
         <div v-else-if="pricingLoading" class="gi-pricing-loading">AI 定价计算中...</div>
       </div>
       <div class="gi-section">
-        <label class="gi-label">时长</label>
-        <input v-model="form.duration" class="gi-input" placeholder="如:8小时拍摄+2天选片" />
+        <label class="gi-label">英文副标题 <span class="gi-hint">· 选填</span></label>
+        <input v-model="form.titleEn" class="gi-input" placeholder="如:Sweet Alliance Classic Selection" maxlength="120" />
       </div>
-      <div class="gi-section">
-        <label class="gi-label">套餐包含</label>
-        <textarea v-model="form.package_includes" class="gi-textarea" rows="2" placeholder="如:精修50张、相册1本、底片全送..."></textarea>
+    </template>
+
+    <!-- 类目选择（6选1） -->
+    <div class="gi-section">
+      <label class="gi-label">
+        <span class="gi-required">*</span>类目
+      </label>
+      <div class="gi-category-row">
+        <button
+          v-for="cat in categories"
+          :key="cat.code"
+          class="gi-cat-btn"
+          :class="{ active: form.category === cat.code }"
+          @click="form.category = cat.code"
+        >
+          {{ cat.emoji }} {{ cat.name }}
+        </button>
       </div>
+    </div>
+
+    <!-- 话题标签 · P2-4-3a: 拆为 TagInput 子组件 -->
+    <div class="gi-section">
+      <label class="gi-label">话题标签</label>
+      <TagInput
+        :tags="form.tags"
+        :suggestions="tagSuggestions"
+        @add="onAddTagHandler"
+        @remove="onRemoveTagHandler"
+      />
+    </div>
+
+    <!-- 正文编辑器 -->
+    <div class="gi-section">
+      <label class="gi-label">
+        正文
+        <span class="gi-count">{{ form.content.length }}/700</span>
+      </label>
+      <textarea
+        v-model="form.content"
+        class="gi-textarea"
+        placeholder="详细说说你的好物心得..."
+        maxlength="700"
+        rows="6"
+      ></textarea>
+      <div class="gi-textarea-tools">
+        <button class="gi-tool-btn" @click="onInsertEmoji">😀 表情</button>
+        <button class="gi-tool-btn" @click="onInsertTopic"># 话题</button>
+        <button class="gi-tool-btn" @click="onInsertImage">🖼️ 图片</button>
+      </div>
+    </div>
+
+
+    <div class="gi-step-title">③ 套餐版本（多规格，各自带价，仅展示）</div>
+    <div class="gi-section">
+      <label class="gi-label">套餐版本 <span class="gi-hint">· 选填，最多 6 个</span></label>
+      <div v-if="packageVersions.length" class="gi-item-list">
+        <div v-for="(v, i) in packageVersions" :key="'pv' + i" class="gi-item">
+          <div class="gi-item-head">
+            <span class="gi-item-idx">版本 {{ i + 1 }}</span>
+            <button type="button" class="gi-row-del" @click="removePackageVersion(i)">删除</button>
+          </div>
+          <div class="gi-item-row2">
+            <input v-model="v.name" class="gi-input" maxlength="40" placeholder="版本名，如：基础款" />
+            <input v-model.number="v.price" class="gi-input gi-item-price" type="number" placeholder="价格(元)" />
+          </div>
+          <input v-model="v.note" class="gi-input" maxlength="80" placeholder="一句说明，如：含手捧花 + 胸花 2 枚" />
+        </div>
+      </div>
+      <button type="button" class="gi-row-add" :disabled="packageVersions.length >= 6" @click="addPackageVersion">+ 添加套餐版本</button>
+    </div>
+
+    <div class="gi-step-title">④ 搭配寓意档案（详情页核心区块）</div>
+    <div class="gi-section">
+      <label class="gi-label">品类归属</label>
+      <input v-model="archive.categoryGroup" class="gi-input" maxlength="40" placeholder="如：手捧花套装 / 婚礼配饰套组 / 喜糖伴手礼礼盒 / 告白礼盒" />
+      <div class="gi-field-gap"></div>
+      <label class="gi-sub-label">适配场景（可多选）</label>
+      <div class="gi-scene-row">
+        <button
+          v-for="sc in sceneOptions"
+          :key="sc"
+          type="button"
+          class="gi-scene-btn"
+          :class="{ active: selectedScenes.includes(sc) }"
+          @click="toggleScene(sc)"
+        >{{ sc }}</button>
+      </div>
+      <input v-model="archive.scenesText" class="gi-input" maxlength="80" placeholder="其他场景（选填，逗号分隔）" />
+      <div class="gi-field-gap"></div>
+      <label class="gi-sub-label">组成清单（单品名 + 寓意 + 配图）</label>
+      <div v-if="archive.items.length" class="gi-item-list">
+        <div v-for="(it, i) in archive.items" :key="'ai' + i" class="gi-item">
+          <div class="gi-item-head">
+            <span class="gi-item-idx">单品 {{ i + 1 }}</span>
+            <button type="button" class="gi-row-del" @click="removeArchiveItem(i)">删除</button>
+          </div>
+          <input v-model="it.name" class="gi-input" maxlength="40" placeholder="单品名，如：香槟玫瑰手捧花" />
+          <textarea v-model="it.meaning" class="gi-textarea" rows="2" maxlength="200" placeholder="寓意，如：热烈而长久的爱，愿余生都如初见"></textarea>
+          <div class="gi-item-imgrow">
+            <div class="gi-item-thumb" :style="it.image ? { backgroundImage: 'url(' + it.image + ')' } : {}">
+              <span v-if="!it.image">配图</span>
+            </div>
+            <button type="button" class="gi-row-add" @click="pickArchiveImage(i)">{{ it.image ? '更换配图' : '上传配图' }}</button>
+            <button v-if="it.image" type="button" class="gi-row-del" @click="it.image = ''">移除配图</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="gi-row-add" :disabled="archive.items.length >= 12" @click="addArchiveItem">+ 添加单品</button>
+    </div>
+
+    <div class="gi-step-title">⑤ 海报（最多 2 张 · 每张固定 4 行文案）</div>
+    <div class="gi-section">
+      <div v-if="posters.length" class="gi-item-list">
+        <div v-for="(po, i) in posters" :key="'ps' + i" class="gi-item">
+          <div class="gi-item-head">
+            <span class="gi-item-idx">海报 {{ i + 1 }}</span>
+            <button type="button" class="gi-row-del" @click="removePoster(i)">删除</button>
+          </div>
+          <div class="gi-item-imgrow">
+            <div class="gi-item-thumb gi-item-thumb--poster" :style="po.url ? { backgroundImage: 'url(' + po.url + ')' } : {}">
+              <span v-if="!po.url">海报图</span>
+            </div>
+            <button type="button" class="gi-row-add" @click="pickPosterImage(i)">{{ po.url ? '更换海报' : '上传海报' }}</button>
+            <button v-if="po.url" type="button" class="gi-row-del" @click="po.url = ''">移除</button>
+          </div>
+          <input
+            v-for="(ln, li) in po.lines"
+            :key="'pl' + li"
+            v-model="po.lines[li]"
+            class="gi-input"
+            maxlength="60"
+            :placeholder="posterLineHints[li]"
+          />
+        </div>
+      </div>
+      <button type="button" class="gi-row-add" :disabled="posters.length >= 2" @click="addPoster">+ 添加海报</button>
+    </div>
+
+    <div class="gi-step-title">⑥ 实拍图（见上方图片区 图 4-9）</div>
+    <div class="gi-section">
+      <p class="gi-hint-text">详情页「商品实拍」大图取图 4，四宫格细节取图 5-8，不用在这里另外填。</p>
+    </div>
+
+    <div class="gi-step-title">⑦ 故事点评（文字 + 图 10 配图）</div>
+    <!-- P2-4 修复 · 图10 独立竖向长条区块(沐燊 7/13 00:51)
+           右侧窄竖条 35% + 故事点评 textarea + 第 10 张图 -->
+      <div class="gi-zone gi-zone--solo">
+        <div class="gi-zone-solo-label">
+          <span class="gi-zone-dot z4"></span>
+          <h5>故事点评</h5>
+          <p>竖向长条 · 不裁切</p>
+        </div>
+        <div class="gi-solo-row">
+          <div class="gi-solo-text">
+            <div class="gi-solo-title">图10 · 故事点评配图</div>
+            <textarea
+              v-model="reviewText"
+              class="gi-solo-textarea"
+              placeholder="故事点评：这款套餐的设计想法、适合谁、为什么值得选…"
+              maxlength="200"
+              rows="4"
+            ></textarea>
+            <div class="gi-solo-meta">
+              <span>{{ reviewText.length }}/200</span>
+              <span> · 推荐 150×544px</span>
+            </div>
+          </div>
+          <div class="gi-slot gi-slot--solo" :class="{ filled: !!images[9] }" @click="onSlotClick(9)">
+            <span class="gi-slot-num">10</span>
+            <span class="gi-slot-type t-solo">点评</span>
+            <DraggableImage
+              v-if="images[9]"
+              :src="images[9]"
+              container-height="220px"
+              :initial-x="offsets[9]?.x || 0"
+              :initial-y="offsets[9]?.y || 0"
+              :draggable="true"
+              @update="onOffsetUpdate(9, $event)"
+            />
+            <div v-else class="gi-slot-placeholder gi-slot-placeholder--solo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="0"/>
+                <line x1="12" y1="9" x2="12" y2="15"/>
+                <line x1="9" y1="12" x2="15" y2="12"/>
+              </svg>
+              <span class="gi-slot-label">点上传</span>
+            </div>
+            <span v-if="images[9]" class="gi-slot-remove" @click.stop="onRemoveImage(9)">×</span>
+          </div>
+        </div>
+      </div>
+
+    <div class="gi-step-title">⑧ 买家反馈 / ⑨ 配套推荐 / ⑩ 品牌理念 / ⑪ 售后备注</div>
+    <div class="gi-section">
+      <label class="gi-label">买家反馈 <span class="gi-hint">· 选填，商家手填（暂不做下单评价）</span></label>
+      <textarea v-model="feedbackText" class="gi-textarea" rows="3" maxlength="600" placeholder="如：新娘反馈花材很新鲜，仪式结束后捧花还挺立；包装很稳妥"></textarea>
+    </div>
+    <div class="gi-section">
+      <label class="gi-label">配套推荐 <span class="gi-hint">· 无需填写</span></label>
+      <p class="gi-hint-text">发布后系统自动在同品类已发布好物里推荐最多 4 条，不用手填。</p>
+    </div>
+    <div class="gi-section">
+      <label class="gi-label">品牌理念 <span class="gi-hint">· 选填一句</span></label>
+      <input v-model="brandIdea" class="gi-input" maxlength="200" placeholder="如：以和为贵，以合为美" />
+      <p class="gi-hint-text">详情页底部固定展示 520.baby 项目说明与「和合计划」，这里填的一句会显示在最上方。</p>
+    </div>
+    <div class="gi-section">
+      <label class="gi-label">售后备注 <span class="gi-hint">· 选填</span></label>
+      <textarea v-model="afterSale" class="gi-textarea" rows="3" maxlength="1000" placeholder="如：手工制作偶有色差；签收 7 天内非人为损坏可换"></textarea>
+    </div>
+
+    <div class="gi-step-title">其他设置（不改详情页顺序）</div>
       <div class="gi-section">
         <label class="gi-label">联系方式</label>
         <input v-model="form.contact" class="gi-input" placeholder="电话或微信" />
@@ -205,135 +416,6 @@
         style="display: none"
         @change="onTryonFileChange"
       />
-    </template>
-
-    <!-- 正文编辑器 -->
-    <div class="gi-section">
-      <label class="gi-label">
-        正文
-        <span class="gi-count">{{ form.content.length }}/700</span>
-      </label>
-      <textarea
-        v-model="form.content"
-        class="gi-textarea"
-        placeholder="详细说说你的好物心得..."
-        maxlength="700"
-        rows="6"
-      ></textarea>
-      <div class="gi-textarea-tools">
-        <button class="gi-tool-btn" @click="onInsertEmoji">😀 表情</button>
-        <button class="gi-tool-btn" @click="onInsertTopic"># 话题</button>
-        <button class="gi-tool-btn" @click="onInsertImage">🖼️ 图片</button>
-      </div>
-    </div>
-
-    <!-- 类目选择（6选1） -->
-    <div class="gi-section">
-      <label class="gi-label">
-        <span class="gi-required">*</span>类目
-      </label>
-      <div class="gi-category-row">
-        <button
-          v-for="cat in categories"
-          :key="cat.code"
-          class="gi-cat-btn"
-          :class="{ active: form.category === cat.code }"
-          @click="form.category = cat.code"
-        >
-          {{ cat.emoji }} {{ cat.name }}
-        </button>
-      </div>
-    </div>
-
-    <!-- 话题标签 · P2-4-3a: 拆为 TagInput 子组件 -->
-    <div class="gi-section">
-      <label class="gi-label">话题标签</label>
-      <TagInput
-        :tags="form.tags"
-        :suggestions="tagSuggestions"
-        @add="onAddTagHandler"
-        @remove="onRemoveTagHandler"
-      />
-    </div>
-
-      <!-- P2-4 修复 · 图10 独立竖向长条区块(沐燊 7/13 00:51)
-           右侧窄竖条 35% + 联盟点评 textarea + 第 10 张图 -->
-      <div class="gi-zone gi-zone--solo">
-        <div class="gi-zone-solo-label">
-          <span class="gi-zone-dot z4"></span>
-          <h5>商家点评配图</h5>
-          <p>竖向长条 · 不裁切</p>
-        </div>
-        <div class="gi-solo-row">
-          <div class="gi-solo-text">
-            <div class="gi-solo-title">图10 · 联盟点评配图</div>
-            <textarea
-              v-model="reviewText"
-              class="gi-solo-textarea"
-              placeholder="填写联盟点评内容…如：花香控小圆推荐，前调清新、后调留香持久。"
-              maxlength="200"
-              rows="4"
-            ></textarea>
-            <div class="gi-solo-meta">
-              <span>{{ reviewText.length }}/200</span>
-              <span> · 推荐 150×544px</span>
-            </div>
-          </div>
-          <div class="gi-slot gi-slot--solo" :class="{ filled: !!images[9] }" @click="onSlotClick(9)">
-            <span class="gi-slot-num">10</span>
-            <span class="gi-slot-type t-solo">点评</span>
-            <DraggableImage
-              v-if="images[9]"
-              :src="images[9]"
-              container-height="220px"
-              :initial-x="offsets[9]?.x || 0"
-              :initial-y="offsets[9]?.y || 0"
-              :draggable="true"
-              @update="onOffsetUpdate(9, $event)"
-            />
-            <div v-else class="gi-slot-placeholder gi-slot-placeholder--solo">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="0"/>
-                <line x1="12" y1="9" x2="12" y2="15"/>
-                <line x1="9" y1="12" x2="15" y2="12"/>
-              </svg>
-              <span class="gi-slot-label">点上传</span>
-            </div>
-            <span v-if="images[9]" class="gi-slot-remove" @click.stop="onRemoveImage(9)">×</span>
-          </div>
-        </div>
-      </div>
-
-    <!-- P2-4X Phase 3 · 沐燊 22:35 拍板 · 香水时代品牌信息(可折叠) -->
-    <div class="gi-section gi-brand-info-section">
-      <div class="gi-brand-info-header" @click="showBrandInfo = !showBrandInfo">
-        <label class="gi-label">品牌信息 <span class="gi-brand-info-hint">· 沐燊香水时代 design · 可选</span></label>
-        <span class="gi-toggle-arrow">{{ showBrandInfo ? '▲' : '▼' }}</span>
-      </div>
-      <div v-if="showBrandInfo" class="gi-brand-info-body">
-        <div class="gi-brand-info-row">
-          <label class="gi-sub-label">英文副标题</label>
-          <input v-model="form.titleEn" class="gi-input"
-            placeholder="如:Sweet Alliance Classic Selection" maxlength="200" />
-        </div>
-        <div class="gi-brand-info-row">
-          <label class="gi-sub-label">品牌</label>
-          <input v-model="form.brand" class="gi-input"
-            placeholder="如:甜蜜联盟 / 资生堂" maxlength="100" />
-        </div>
-        <div class="gi-brand-info-row">
-          <label class="gi-sub-label">设计师</label>
-          <input v-model="form.designer" class="gi-input"
-            placeholder="如:Caroline Sabas / 沐燊原创" maxlength="100" />
-        </div>
-        <div class="gi-brand-info-row">
-          <label class="gi-sub-label">调性</label>
-          <input v-model="form.tone" class="gi-input"
-            placeholder="如:芳香柑橘调 · 中性香 / 温柔浪漫" maxlength="100" />
-        </div>
-        <p class="gi-brand-info-tip">这三个字段会显示在「商品详情页」的香水时代 design 区块(品牌/设计师/调性)。填了之后访问 /product/:id 就能看到。</p>
-      </div>
-    </div>
 
     <!-- 同步选项 -->
     <div class="gi-section gi-toggle-row">
@@ -365,6 +447,9 @@
       style="display: none"
       @change="onFileInputMultiChange"
     />
+    <!-- 未央 2026-12-29 · 单品配图 / 海报图 单张上传 -->
+    <input ref="archiveImgInputRef" type="file" accept="image/*" style="display: none" @change="onArchiveImgChange" />
+    <input ref="posterImgInputRef" type="file" accept="image/*" style="display: none" @change="onPosterImgChange" />
 
     <!-- 底部发布栏 -->
     <div class="gi-bottom-bar">
@@ -535,6 +620,95 @@ const categories = [
 const faqs = ref([])
 const addFaq = () => { if (faqs.value.length < 8) faqs.value.push({ q: '', a: '' }) }
 const removeFaq = (i) => { faqs.value.splice(i, 1) }
+
+// ============================================================
+// 未央 2026-12-29 · 套餐化改版（发布表单顺序 = 详情页从上到下顺序）
+// ③ 套餐版本 / ④ 搭配寓意档案 / ⑤ 海报 / ⑨ 品牌理念 / ⑩ 售后备注
+// ============================================================
+const packageVersions = ref([])   // [{ name, price, note }]
+const addPackageVersion = () => { if (packageVersions.value.length < 6) packageVersions.value.push({ name: '', price: null, note: '' }) }
+const removePackageVersion = (i) => { packageVersions.value.splice(i, 1) }
+
+const sceneOptions = ['告白', '求婚', '婚礼', '订婚', '回门', '纪念日', '伴手礼', '节庆']
+const archive = reactive({ categoryGroup: '', scenesText: '', items: [] })  // items: [{ name, meaning, image }]
+const selectedScenes = computed(() => {
+  const picked = sceneOptions.filter((s) => (archive.scenesText || '').includes(s))
+  return picked
+})
+function toggleScene(s) {
+  const cur = (archive.scenesText || '').split(/[,，、\s]+/).filter(Boolean)
+  const i = cur.indexOf(s)
+  if (i >= 0) cur.splice(i, 1); else cur.push(s)
+  archive.scenesText = cur.join('、')
+}
+function archiveScenes() {
+  return (archive.scenesText || '').split(/[,，、]/).map((x) => x.trim()).filter(Boolean).slice(0, 8)
+}
+const addArchiveItem = () => { if (archive.items.length < 12) archive.items.push({ name: '', meaning: '', image: '' }) }
+const removeArchiveItem = (i) => { archive.items.splice(i, 1) }
+
+const posterLineHints = ['第 1 行：主标题', '第 2 行：英文副标题', '第 3 行：一句短句', '第 4 行：一句短句']
+const posters = ref([])   // [{ url, lines: ['','','',''] }]
+const addPoster = () => { if (posters.value.length < 2) posters.value.push({ url: '', lines: ['', '', '', ''] }) }
+const removePoster = (i) => { posters.value.splice(i, 1) }
+
+const brandIdea = ref('')
+const afterSale = ref('')
+const feedbackText = ref('')   // 买家反馈（商家手填，预留位置）
+
+// 单品配图 / 海报图：复用 OSS 直传（toOssUrl），失败降级本地 dataURL
+const archiveImgInputRef = ref(null)
+const posterImgInputRef = ref(null)
+let pendingArchiveIdx = -1
+let pendingPosterIdx = -1
+function pickArchiveImage(i) {
+  pendingArchiveIdx = i
+  if (archiveImgInputRef.value) { archiveImgInputRef.value.value = ''; archiveImgInputRef.value.click() }
+}
+function pickPosterImage(i) {
+  pendingPosterIdx = i
+  if (posterImgInputRef.value) { posterImgInputRef.value.value = ''; posterImgInputRef.value.click() }
+}
+async function onArchiveImgChange(e) {
+  const f = e.target.files && e.target.files[0]
+  if (!f || pendingArchiveIdx < 0) return
+  try {
+    const r = await processImageFile(f)
+    const url = await toOssUrl(r.dataUrl).catch(() => r.dataUrl)
+    if (archive.items[pendingArchiveIdx]) archive.items[pendingArchiveIdx].image = url
+  } catch (err) { showToast('配图处理失败') }
+  pendingArchiveIdx = -1
+}
+async function onPosterImgChange(e) {
+  const f = e.target.files && e.target.files[0]
+  if (!f || pendingPosterIdx < 0) return
+  try {
+    const r = await processImageFile(f)
+    const url = await toOssUrl(r.dataUrl).catch(() => r.dataUrl)
+    if (posters.value[pendingPosterIdx]) posters.value[pendingPosterIdx].url = url
+  } catch (err) { showToast('海报处理失败') }
+  pendingPosterIdx = -1
+}
+// 汇总成 content 片段（发布 / 预览 / 本地草稿共用）
+function buildPackageContent() {
+  return {
+    package_versions: packageVersions.value
+      .filter((v) => String(v.name || '').trim() || (v.price !== '' && v.price != null))
+      .map((v) => ({ name: String(v.name || '').trim(), price: v.price === '' || v.price == null ? '' : Number(v.price), note: String(v.note || '').trim() })),
+    profile: {
+      category_group: String(archive.categoryGroup || '').trim(),
+      scenes: archiveScenes(),
+      items: archive.items
+        .filter((it) => String(it.name || '').trim() || String(it.meaning || '').trim() || it.image)
+        .map((it) => ({ name: String(it.name || '').trim(), meaning: String(it.meaning || '').trim(), image: it.image || '' })),
+    },
+    posters: posters.value
+      .filter((po) => po.url)
+      .map((po) => ({ url: po.url, lines: (po.lines || []).slice(0, 4).map((x) => String(x || '').trim()) })),
+    brand_idea: String(brandIdea.value || '').trim(),
+    after_sale: String(afterSale.value || '').trim(),
+  }
+}
 
 const form = reactive({
   publishType: 'product',    // v1 统一链路：固定商品字段，不再区分旧类型
@@ -1100,7 +1274,14 @@ watch(
     JSON.stringify(heroTexts),
     reviewText.value,
     JSON.stringify(detailTexts),
-    watermarkEnabled.value
+    watermarkEnabled.value,
+    // 未央 2026-12-29 · 套餐化字段也触发自动保存
+    JSON.stringify(packageVersions.value),
+    JSON.stringify(archive),
+    JSON.stringify(posters.value),
+    feedbackText.value,
+    brandIdea.value,
+    afterSale.value
   ],
   () => triggerAutoSave(),
   { deep: false }
@@ -1227,6 +1408,13 @@ function autoSaveToLocal() {
         reviewText: reviewText.value,
         detailTexts: JSON.parse(JSON.stringify(detailTexts)),
         watermarkEnabled: watermarkEnabled.value,
+        // 未央 2026-12-29 · 套餐化字段一起落本地草稿
+        packageVersions: JSON.parse(JSON.stringify(packageVersions.value)),
+        archive: JSON.parse(JSON.stringify(archive)),
+        posters: JSON.parse(JSON.stringify(posters.value)),
+        feedbackText: feedbackText.value,
+        brandIdea: brandIdea.value,
+        afterSale: afterSale.value,
         savedAt: Date.now()
       }
       localStorage.setItem(DRAFT_LOCAL_KEY, JSON.stringify(draft))
@@ -1320,13 +1508,18 @@ function onPreview() {
     price: form.price,
     tags: [...form.tags],
     content: form.content,
-    images: [...images].filter(Boolean),
+    // 未央 2026-12-29 · 保留 10 槽位（含空位），预览按与后端 deriveImages 相同的规则切分轮播/实拍/点评图
+    images: [...images],
     offsets: JSON.parse(JSON.stringify(offsets)),
     detailTemplate: detailTemplate.value,
     heroTexts: JSON.parse(JSON.stringify(heroTexts)),
     reviewText: reviewText.value,
     detailTexts: JSON.parse(JSON.stringify(detailTexts)),
     watermarkEnabled: watermarkEnabled.value,
+    // 未央 2026-12-29 · 套餐化字段（预览与发布共用同一批数据）
+    ...buildPackageContent(),
+    feedback: { text: String(feedbackText.value || '').trim(), images: [] },
+    faqs: faqs.value.map((f) => ({ q: (f.q || '').trim(), a: (f.a || '').trim() })).filter((f) => f.q && f.a),
     savedAt: Date.now()
   }
   try {
@@ -1373,12 +1566,12 @@ async function onPublish() {
       intro: form.content || '',
       images: imgs,
       cover_image_id: imgs[0].id,
+      price_high: form.price,
       review_text: reviewText.value || '',
-      profile: {
-        brand: form.brand || '',
-        fabric: form.designer || '',
-        tone: form.tone || '',
-      },
+      // 未央 2026-12-29 · 套餐化改版字段（套餐版本 / 搭配寓意档案 / 海报 / 品牌理念 / 售后备注 / 买家反馈）
+      ...buildPackageContent(),
+      review_image_id: (imgs[9] && imgs[9].id) || undefined,
+      feedback: { text: String(feedbackText.value || '').trim(), images: [] },
       faqs: faqs
         .map((f) => ({ q: (f.q || '').trim(), a: (f.a || '').trim() }))
         .filter((f) => f.q && f.a),

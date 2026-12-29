@@ -180,14 +180,58 @@
           </div>
         </section>
 
-        <!-- ===== 商品档案（对齐参考帧 F3：大写 kicker + 中文大标题 + 参数表）===== -->
-        <section v-if="moduleOn('M6_profile') && profileRows.length" class="pd-profile">
-          <div class="pd-kicker">{{ moduleProp('M6_profile', 'kicker', 'PRODUCT PROFILE') }}</div>
-          <h2 class="pd-h2">{{ moduleProp('M6_profile', 'heading', '商品档案') }}</h2>
+        <!-- ===== 套餐版本（未央 2026-12-29 · 多规格各自带价，仅展示不下单）===== -->
+        <section v-if="moduleOn('M4_versions') && packageVersions.length" class="pd-profile pd-versions">
+          <div class="pd-kicker">{{ moduleProp('M4_versions', 'kicker', 'PACKAGE') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M4_versions', 'heading', '套餐版本') }}</h2>
           <div class="pd-profile-card">
-            <div v-for="r in profileRows" :key="'pf' + r.k" class="pd-profile-row">
-              <span class="pd-profile-k">{{ r.k }}</span>
-              <span class="pd-profile-v">{{ r.v }}</span>
+            <div v-for="(v, i) in packageVersions" :key="'pv' + i" class="pd-pv-row">
+              <div class="pd-pv-main">
+                <span class="pd-pv-name">{{ v.name || ('版本 ' + (i + 1)) }}</span>
+                <span v-if="v.note" class="pd-pv-note">{{ v.note }}</span>
+              </div>
+              <span class="pd-pv-price">{{ v.price === '' || v.price == null ? '面议' : ('¥' + v.price) }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 搭配寓意档案（未央 2026-12-29 · 替换原香水参数表：品类归属 / 组成清单+寓意 / 适配场景）===== -->
+        <section v-if="moduleOn('M6_profile') && hasArchive" class="pd-profile pd-archive">
+          <div class="pd-kicker">{{ moduleProp('M6_profile', 'kicker', 'MEANING ARCHIVE') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M6_profile', 'heading', '搭配寓意档案') }}</h2>
+          <div v-if="archive.categoryGroup || archive.scenes.length" class="pd-profile-card">
+            <div v-if="archive.categoryGroup" class="pd-profile-row">
+              <span class="pd-profile-k">品类归属</span>
+              <span class="pd-profile-v">{{ archive.categoryGroup }}</span>
+            </div>
+            <div v-if="archive.scenes.length" class="pd-profile-row">
+              <span class="pd-profile-k">适配场景</span>
+              <span class="pd-profile-v pd-scene-tags">
+                <span v-for="(s, i) in archive.scenes" :key="'sc' + i" class="pd-scene-tag">{{ s }}</span>
+              </span>
+            </div>
+          </div>
+          <div v-if="archive.items.length" class="pd-arc-items">
+            <div v-for="(it, i) in archive.items" :key="'ai' + i" class="pd-arc-item">
+              <div class="pd-arc-img" :style="it.image ? { backgroundImage: 'url(' + it.image + ')' } : {}">
+                <span v-if="!it.image" class="pd-arc-ph">{{ i + 1 }}</span>
+              </div>
+              <div class="pd-arc-text">
+                <div class="pd-arc-name">{{ it.name || ('单品 ' + (i + 1)) }}</div>
+                <div v-if="it.meaning" class="pd-arc-meaning">{{ it.meaning }}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 海报 ×2 + 固定 4 行文案（未央 2026-12-29）===== -->
+        <section v-if="moduleOn('M7_posters') && posters.length" class="pd-posters">
+          <div class="pd-kicker">{{ moduleProp('M7_posters', 'kicker', 'POSTER') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M7_posters', 'heading', '海报') }}</h2>
+          <div v-for="(p, i) in posters" :key="'po' + i" class="pd-poster">
+            <div class="pd-poster-img" :style="{ backgroundImage: 'url(' + p.url + ')' }"></div>
+            <div v-if="p.lines.some(Boolean)" class="pd-poster-lines">
+              <div v-for="(ln, li) in p.lines" :key="'pl' + li" class="pd-poster-line" :class="'l' + li">{{ ln }}</div>
             </div>
           </div>
         </section>
@@ -216,26 +260,56 @@
           </div>
         </section>
 
-        <!-- ===== 相似商品（对齐参考帧 F5：双列卡片）===== -->
-        <section v-if="data.youMayLike && data.youMayLike.length" class="pd-similar">
+        <!-- ===== 买家反馈（未央 2026-12-29 · 商家手填，预留位置，不打分不下单）===== -->
+        <section v-if="moduleOn('M9_feedback') && (feedback.text || feedback.images.length)" class="pd-edit pd-feedback">
+          <div class="pd-kicker">{{ moduleProp('M9_feedback', 'kicker', 'BUYER FEEDBACK') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M9_feedback', 'heading', '买家反馈') }}</h2>
+          <div class="pd-fb-card">
+            <p v-if="feedback.text" class="pd-fb-text">{{ feedback.text }}</p>
+            <div v-if="feedback.images.length" class="pd-fb-imgs">
+              <div v-for="(u, i) in feedback.images" :key="'fb' + i" class="pd-fb-img" :style="{ backgroundImage: 'url(' + u + ')' }"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 配套推荐（未央 2026-12-29 · 同品类已发布好物，后端推荐）===== -->
+        <section v-if="moduleOn('M10_recommend') && recommendList.length" class="pd-similar">
           <div class="pd-sec-head">
             <span class="pd-sec-bar"></span>
-            <span class="pd-sec-title">相似商品</span>
+            <span class="pd-sec-title">{{ moduleProp('M10_recommend', 'heading', '配套推荐') }}</span>
           </div>
           <div class="pd-similar-grid">
             <div
-              v-for="(s, i) in data.youMayLike"
+              v-for="(s, i) in recommendList"
               :key="'sm' + i"
               class="pd-similar-card"
               @click="s.id && router.push('/product/' + s.id + '?src=mp')"
             >
-              <div class="pd-similar-img" :style="s.img ? { backgroundImage: `url(${s.img})` } : {}">
-                <span v-if="!s.img" class="pd-similar-ph">暂无图</span>
+              <div class="pd-similar-img" :style="s.image ? { backgroundImage: 'url(' + s.image + ')' } : {}">
+                <span v-if="!s.image" class="pd-similar-ph">暂无图</span>
               </div>
               <div class="pd-similar-name">{{ s.name }}</div>
               <div class="pd-similar-price">{{ s.priceRange }}</div>
             </div>
           </div>
+        </section>
+
+        <!-- ===== 品牌理念（未央 2026-12-29 · 商家一句 + 520.baby 项目说明）===== -->
+        <section v-if="moduleOn('M11_brand')" class="pd-brand-idea">
+          <div class="pd-kicker">{{ moduleProp('M11_brand', 'kicker', 'SWEET ALLIANCE') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M11_brand', 'heading', '品牌理念') }}</h2>
+          <div class="pd-brand-card">
+            <p v-if="data.brandIdea" class="pd-brand-idea-line">“{{ data.brandIdea }}”</p>
+            <p class="pd-brand-text">520.baby 甜蜜联盟 —— 喜事文化的甜蜜经济平台。把各地线下的喜事商家、民俗手艺人与新人连在一起：作品与服务的展示、同城筛选、私信引荐，让喜气的传承被看见。</p>
+            <p class="pd-brand-text">「和合计划」以和为贵、以合为美：一件手捧花、一份伴手礼，都承载着一场喜事里最郑重的心意。</p>
+          </div>
+        </section>
+
+        <!-- ===== 售后备注（未央 2026-12-29）===== -->
+        <section v-if="moduleOn('M12_after_sale') && data.afterSale" class="pd-aftersale">
+          <div class="pd-kicker">{{ moduleProp('M12_after_sale', 'kicker', 'AFTER-SALE') }}</div>
+          <h2 class="pd-h2">{{ moduleProp('M12_after_sale', 'heading', '售后备注') }}</h2>
+          <p class="pd-aftersale-text">{{ data.afterSale }}</p>
         </section>
 
         <div class="bottom-spacer"></div>
@@ -674,6 +748,30 @@ function mapDetailV2(payload) {
     blessCount: String(g.view_count || 0),
     reviews: c.review_text ? [{ name: g.nickname || '甜蜜联盟点评', text: c.review_text }] : [],
     faqs,
+    // 未央 2026-12-29 · 套餐化字段（详情页与预览共用同一映射，保证所见即所得）
+    packageVersions: (Array.isArray(c.package_versions) ? c.package_versions : [])
+      .filter((v) => v && (String(v.name || '').trim() || (v.price !== '' && v.price != null)))
+      .map((v) => ({ name: v.name || '', price: (v.price === '' || v.price == null) ? '' : v.price, note: v.note || '' })),
+    archive: {
+      categoryGroup: prof.category_group || '',
+      scenes: (Array.isArray(prof.scenes) ? prof.scenes : []).filter((x) => x && String(x).trim()),
+      items: (Array.isArray(prof.items) ? prof.items : [])
+        .filter((it) => it && (String(it.name || '').trim() || String(it.meaning || '').trim() || it.image))
+        .map((it) => ({ name: it.name || '', meaning: it.meaning || '', image: it.image || '' })),
+    },
+    posters: (Array.isArray(c.posters) ? c.posters : [])
+      .filter((ps) => ps && ps.url)
+      .map((ps) => {
+        const lines = (Array.isArray(ps.lines) ? ps.lines : []).slice(0, 4).map((x) => (x == null ? '' : String(x)))
+        while (lines.length < 4) lines.push('')
+        return { url: ps.url, lines }
+      }),
+    feedback: {
+      text: (c.feedback && c.feedback.text) || '',
+      images: (c.feedback && Array.isArray(c.feedback.images)) ? c.feedback.images.filter(Boolean) : [],
+    },
+    afterSale: c.after_sale || '',
+    brandIdea: c.brand_idea || '',
     featuredReview: c.review_text
       ? { author: g.nickname ? g.nickname + ' · 联盟点评' : '甜蜜联盟点评', text: c.review_text }
       : null,
@@ -682,7 +780,7 @@ function mapDetailV2(payload) {
     photos: all.map((u, i) => ({ label: `图 ${i + 1}`, url: u, bg: `url(${u}) center/cover no-repeat` })),
     specs: [],
     detailBanners: [],
-    youMayLike: [],
+    youMayLike: (Array.isArray(payload.recommend) ? payload.recommend : []).map((r) => ({ id: r.id, name: r.name || '', priceRange: r.priceRange || '', image: r.image || '' })),
     tryonViews: [],
     tryonSource: null,
     _bannerUrls: banner,
@@ -1215,22 +1313,13 @@ let toastTimer = null
 
 // ========== Hero 渐变背景 ==========
 // 商家实景大图：取店内首个有图商品的封面（后台可配置，无图则落占位）
-// 商品档案参数行（对齐参考帧 F3 参数表；空值不显示，全部来自后台配置）
-const profileRows = computed(() => {
-  const d = data.value || {}
-  const rows = []
-  const push = (k, v) => { if (v && String(v).trim()) rows.push({ k, v: String(v).trim() }) }
-  push('品牌', d.brand)
-  push('品类', d.categoryLabel)
-  push('面料', d.designer)
-  push('尺寸', d.sizeSpec)
-  push('颜色', d.color)
-  push('产地', d.origin)
-  push('工期', d.duration)
-  push('套餐包含', d.packageIncludes)
-  push('价格', priceHasValue.value ? ('¥' + priceMain.value + (priceFrom.value ? ' 起' : '')) : '面议')
-  return rows
-})
+// 未央 2026-12-29 · 套餐化改版：以下区块数据全部来自 content 映射（预览与线上同源）
+const packageVersions = computed(() => (data.value && data.value.packageVersions) || [])
+const archive = computed(() => (data.value && data.value.archive) || { categoryGroup: '', scenes: [], items: [] })
+const hasArchive = computed(() => !!(archive.value.categoryGroup || archive.value.scenes.length || archive.value.items.length))
+const posters = computed(() => (data.value && data.value.posters) || [])
+const feedback = computed(() => (data.value && data.value.feedback) || { text: '', images: [] })
+const recommendList = computed(() => (data.value && data.value.youMayLike) || [])
 
 const merchantPhoto = computed(() => {
   const list = (data.value && data.value._shopProducts) || []
@@ -1271,25 +1360,38 @@ const loadData = async () => {
       const stored = sessionStorage.getItem('good-item-preview-draft')
       if (stored) {
         const draft = JSON.parse(stored)
-        const draftImgs = (draft.images || []).filter(Boolean)
-        data.value = {
-          ...MOCK_PRODUCT,
-          title: draft.title || '未命名好物',
-          titleEn: draft.titleEn || '',
-          subtitle: draft.category || '',
-          priceLow: draft.price || 0,
-          priceHigh: draft.price || 0,
-          content: draft.content || '',
-          coverImage: draftImgs[0] || '',
-          tags: (draft.tags || []).map(t => ({ label: t })),
-          photos: draftImgs.map((img, i) => ({
-            label: `图 ${i + 1}`,
-            bg: `url(${img}) center/cover no-repeat`,
-            url: img
-          }))
+        // 未央 2026-12-29 · 预览改为走 mapDetailV2（与线上 /:id/detail 同一映射，保证预览=上线）
+        const slot = (i) => (draft.images && draft.images[i]) || ''
+        const imgs = (draft.images || []).filter(Boolean)
+        const banner = [slot(0), slot(1), slot(2)].filter(Boolean)
+        const promo = slot(3) || ''
+        const grid4 = [slot(4), slot(5), slot(6), slot(7)]
+        const review = slot(9) || slot(8) || ''
+        const payload = {
+          content: {
+            title: draft.title || '',
+            title_en: draft.titleEn || '',
+            price_low: draft.price,
+            price_high: draft.price,
+            tags: draft.tags || [],
+            intro: draft.content || '',
+            review_text: draft.reviewText || '',
+            faqs: draft.faqs || [],
+            profile: draft.profile || {},
+            package_versions: draft.packageVersions || [],
+            posters: draft.posters || [],
+            feedback: draft.feedback || {},
+            after_sale: draft.afterSale || '',
+            brand_idea: draft.brandIdea || '',
+          },
+          derived: { banner, promo, grid4, review },
+          goods: { nickname: '', view_count: 0 },
+          recommend: [],
         }
+        data.value = mapDetailV2(payload) || MOCK_PRODUCT
+        if (imgs.length) data.value.coverImage = imgs[0]
         heroEmoji.value = '🍃'
-        console.log('[preview] 从 sessionStorage 加载 mock data:', draft.title)
+        console.log('[preview] 从 sessionStorage 加载:', draft.title)
         return
       }
     } catch (e) {
@@ -2626,6 +2728,41 @@ onUnmounted(() => {
 .pd-profile-row:last-child { border-bottom: 0; }
 .pd-profile-k { flex: 0 0 62px; font-size: 13px; color: #9c948a; }
 .pd-profile-v { flex: 1; font-size: 13px; color: #37322c; line-height: 20px; }
+
+/* 未央 2026-12-29 · 套餐化区块（套餐版本 / 寓意档案 / 海报 / 买家反馈 / 品牌理念 / 售后备注） */
+.pd-pv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1eeea; }
+.pd-pv-row:last-child { border-bottom: 0; }
+.pd-pv-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pd-pv-name { font-size: 14px; color: #37322c; font-weight: 500; }
+.pd-pv-note { font-size: 12px; color: #9c948a; line-height: 18px; }
+.pd-pv-price { flex: 0 0 auto; font-size: 15px; color: #b0703a; font-weight: 600; }
+.pd-scene-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-scene-tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #f6efe6; color: #8a6a44; font-size: 12px; line-height: 20px; }
+.pd-arc-items { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.pd-arc-item { display: flex; align-items: flex-start; gap: 12px; background: #fff; border-radius: 12px; padding: 10px; box-shadow: 0 6px 18px rgba(78, 98, 74, 0.07); }
+.pd-arc-img { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 10px; background: #f1eeea center/cover no-repeat; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pd-arc-ph { font-size: 12px; color: #c7bfb4; }
+.pd-arc-text { flex: 1; min-width: 0; }
+.pd-arc-name { font-size: 14px; color: #37322c; font-weight: 500; margin-bottom: 4px; }
+.pd-arc-meaning { font-size: 12px; color: #8a8178; line-height: 19px; }
+.pd-posters { padding: 8px 0 4px; }
+.pd-poster { margin: 0 16px 14px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 8px 24px rgba(78, 98, 74, 0.08); }
+.pd-poster-img { width: 100%; aspect-ratio: 3 / 4; background: #f1eeea center/cover no-repeat; }
+.pd-poster-lines { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+.pd-poster-line { font-size: 13px; color: #6f665c; line-height: 20px; }
+.pd-poster-line.l0 { font-size: 16px; color: #37322c; font-weight: 600; }
+.pd-poster-line.l1 { font-size: 12px; color: #b0703a; letter-spacing: 1px; }
+.pd-fb-card { margin: 0 16px; background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 6px 18px rgba(78, 98, 74, 0.07); }
+.pd-fb-text { font-size: 13px; color: #4a443c; line-height: 22px; margin: 0 0 10px; white-space: pre-wrap; }
+.pd-fb-imgs { display: flex; gap: 8px; flex-wrap: wrap; }
+.pd-fb-img { width: 88px; height: 88px; border-radius: 10px; background: #f1eeea center/cover no-repeat; }
+.pd-brand-idea { padding: 8px 16px 4px; }
+.pd-brand-card { background: #faf7f2; border-radius: 14px; padding: 16px; margin-top: 8px; }
+.pd-brand-idea-line { font-size: 15px; color: #8a6a44; line-height: 24px; margin: 0 0 10px; }
+.pd-brand-text { font-size: 12.5px; color: #6f665c; line-height: 21px; margin: 0 0 8px; }
+.pd-brand-text:last-child { margin-bottom: 0; }
+.pd-aftersale { padding: 8px 16px 16px; }
+.pd-aftersale-text { font-size: 13px; color: #6f665c; line-height: 22px; white-space: pre-wrap; background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(78, 98, 74, 0.07); }
 
 /* 官方点评：左文右图 */
 .pd-edit { background: #f4f2ef; padding: 0 0 8px; }

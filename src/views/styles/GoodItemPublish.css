@@ -1296,3 +1296,26 @@ body.dark-mode {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ===== 未央 2026-12-29 · 套餐化改版：表单顺序号 + 动态行 + 场景多选 ===== */
+.gi-step-title { margin: 18px 16px 6px; font-size: 13px; font-weight: 600; color: #8a6a44; letter-spacing: .5px; }
+.gi-hint { font-weight: 400; font-size: 11px; color: #a89f94; }
+.gi-hint-text { font-size: 12px; color: #9c948a; line-height: 19px; margin: 0; }
+.gi-field-gap { height: 10px; }
+.gi-item-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.gi-item { background: #faf8f5; border: 1px solid #f0ebe4; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.gi-item-head { display: flex; align-items: center; justify-content: space-between; }
+.gi-item-idx { font-size: 12px; color: #8a6a44; font-weight: 600; }
+.gi-item-row2 { display: flex; gap: 8px; }
+.gi-item-row2 .gi-input { flex: 1; }
+.gi-item-price { flex: 0 0 104px !important; }
+.gi-row-add { width: 100%; height: 36px; border: 1px dashed #d9cfc2; border-radius: 9px; background: #fff; color: #8a6a44; font-size: 13px; }
+.gi-row-add[disabled] { opacity: .45; }
+.gi-row-del { border: 0; background: transparent; color: #b0703a; font-size: 12px; padding: 2px 6px; }
+.gi-scene-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.gi-scene-btn { padding: 5px 12px; border-radius: 999px; border: 1px solid #e6ded2; background: #fff; color: #6f665c; font-size: 12px; }
+.gi-scene-btn.active { background: #f6efe6; border-color: #d9b98a; color: #8a6a44; font-weight: 500; }
+.gi-item-imgrow { display: flex; align-items: center; gap: 8px; }
+.gi-item-imgrow .gi-row-add { width: auto; padding: 0 12px; flex: 0 0 auto; }
+.gi-item-thumb { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 8px; background: #f1eeea center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #c7bfb4; overflow: hidden; }
+.gi-item-thumb--poster { width: 72px; height: 96px; flex: 0 0 72px; }
