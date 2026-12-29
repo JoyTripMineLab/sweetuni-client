@@ -1,96 +1,450 @@
-<!-- 好物发布页（沐燊 7/12 20:20 设计稿 v1） -->
-<!-- 普通用户模式完整链路：9图分区上传 + 标题 + 内容 + AI助手 + 类目 + 标签 + 同步 + 发布 -->
 <template>
-  <!-- P2-4-A (沐燊 21:58 拍板) · 参照 ProductDetail.vue 结构:
-       page-wrapper 根 + scroll-body 内滚 + errorCaptured 错误兜底 -->
-  <div class="page-wrapper">
-    <!-- 错误兜底:子组件 throw 时显示 fallback UI,不白屏 -->
+  <!-- 好物发布页 · 分层编辑稿（未央 2026-12-30 沐燊拍板：发布页=详情页同构，点区块就地编辑） -->
+  <div class="page-wrapper gi-mirror-page">
+    <!-- 错误兜底 -->
     <div v-if="pageError" class="gi-page-error">
       <div class="gi-page-error-icon">⚠️</div>
       <div class="gi-page-error-title">{{ pageErrorTitle }}</div>
       <div class="gi-page-error-msg">{{ pageError }}</div>
       <button class="gi-page-error-btn" @click="reloadPage">重新加载</button>
     </div>
-    <!-- 正常页面主体(滚动容器,仿 ProductDetail scroll-body) -->
     <div v-else class="scroll-body">
-    <!-- 未登录提示条 · 沐燊 2026-09-23 方案 A+C -->
-    <div v-if="!isLoggedIn" class="gi-auth-bar" @click="goLogin">
-      <span class="gi-auth-icon">🔒</span>
-      <span class="gi-auth-text">未登录请先登录</span>
-      <span class="gi-auth-action">去登录 ›</span>
-    </div>
-
-    <!-- 顶部导航 -->
-    <div class="gi-top-nav">
-      <div class="gi-nav-back" @click="safeBack(router)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
+      <!-- 未登录提示条 -->
+      <div v-if="!isLoggedIn" class="gi-auth-bar" @click="goLogin">
+        <span class="gi-auth-icon">🔒</span>
+        <span class="gi-auth-text">未登录请先登录</span>
+        <span class="gi-auth-action">去登录 ›</span>
       </div>
-      <div class="gi-nav-title">好物发布</div>
-      <div class="gi-nav-action gi-nav-action--ai" :class="{ disabled: aiTaskState === 'running' }" @click="onAICopy">
-        {{ aiTaskState === 'running' ? '⏳ 生成中…' : aiTaskState === 'done' ? '✅ 重新生成' : aiTaskState === 'failed' ? '❌ 重试' : '✨ AI' }}
+
+      <!-- 顶部导航 -->
+      <div class="gi-top-nav">
+        <div class="gi-nav-back" @click="safeBack(router)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </div>
+        <div class="gi-nav-title">好物发布</div>
+        <div class="gi-nav-action gi-nav-action--ai" :class="{ disabled: aiTaskState === 'running' }" @click="onAICopy">
+          {{ aiTaskState === 'running' ? '⏳ 生成中…' : aiTaskState === 'done' ? '✅ 重新生成' : aiTaskState === 'failed' ? '❌ 重试' : '✨ AI' }}
+        </div>
+        <div class="gi-nav-action" @click="onSaveDraft">草稿箱</div>
       </div>
-      <div class="gi-nav-action" @click="onSaveDraft">草稿箱</div>
-    </div>
 
-    <!-- 9图分区上传（沐燊 7/12 23:50 按文档严格比例 -->
-    <!-- 1-2 主视觉 3:4 / 3-6 多角度 1:1 / 7-9 细节双模板 / 图10 独立竖向长条） -->
-    <div class="gi-step-title">① 轮播图 · 实拍图（图 1-9 决定详情页轮播与实拍）</div>
-    <div class="gi-upload-area">
-      <!-- 沐燊 7/13 01:51 一次上传按钮：多选 9-10 张，智能分配到 9 槽位 -->
-      <button class="gi-batch-upload" @click="onBatchUpload">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" y1="3" x2="12" y2="15"/>
-        </svg>
-        <span>一次上传（参考闲鱼体验，选 9-10 张智能分配）</span>
-      </button>
-      <!-- P2-4-3b: 9 图上传子组件替换 + 关闭外层 gi-upload-area -->
-      <ImageUploadZone
-        :images="images"
-        :upload-zones="uploadZones"
-        :detail-template="detailTemplate"
-        :offsets="offsets"
-        :watermark-enabled="watermarkEnabled"
-        @remove-image="onRemoveImage"
-        @offset-update="onOffsetUpdate"
-        @slot-click="onSlotClick"
-        @preview="openPreview"
-        @template-toggle="toggleDetailTemplate"
-        @watermark-toggle="watermarkEnabled = $event"
-      />
-      </div><!-- 关闭 line 28 gi-upload-area -->
+      <div class="gi-mirror-tip">
+        <span>👇 下面就是详情页的排版，点区块就地改 · 发布后与详情页一致</span>
+      </div>
 
-      <!-- 未央 2026-11-04 · 修 P1 回归: 恢复 10/12 P2-4-3b 拆 ImageUploadZone 时误删的表单区
-           (标题/正文/类目/标签/内容类型/商品字段)
-           来源: git 69ecdf3^ (拆子组件前的最后一版), 逐字取回, 未改任何逻辑。
-           影响: 没有这些输入框, 发布页既不能手填标题正文, 也切不了类目/内容类型。 -->
-    <!-- 2026-12-17 沐燊：商品发布/测评故事分享类旧类型暂时不做，本页统一走 v1 好物发布链路 -->
+      <!-- ===== ① 主轮播图（对应详情页 M1_banner，最多 3 张）===== -->
+      <section class="pd-banner">
+        <div class="pd-slides">
+          <div
+            v-for="(u, i) in bannerList"
+            :key="'bs' + i"
+            class="pd-slide"
+            :class="{ active: i === bannerIdx }"
+            :style="{ backgroundImage: 'url(' + u + ')' }"
+          ></div>
+          <div v-if="!bannerList.length" class="pd-slide active pd-slide-empty" @click="pickSlot(0)">
+            <span class="pd-slide-empty-ico">🖼️</span>
+            <span>点这里上传主图（1-3 张）</span>
+          </div>
+        </div>
+        <div v-if="bannerList.length" class="gi-banner-edit" @click="pickSlot(0)">✎ 点图换主图</div>
+        <div v-if="bannerList.length > 1" class="pd-dots">
+          <span v-for="(_, i) in bannerList" :key="'bd' + i" :class="{ active: i === bannerIdx }" @click="bannerIdx = i"></span>
+        </div>
+      </section>
+      <div class="gi-edit-strip">
+        <div class="gi-edit-strip-head">
+          <span class="gi-edit-strip-title">主轮播图</span>
+          <span class="gi-edit-strip-note">{{ bannerList.length }}/3 · 可换图 / 调顺序 / 删除</span>
+        </div>
+        <div class="gi-slot-row">
+          <div v-for="i in [0, 1, 2]" :key="'bn' + i" class="gi-slot-cell" :class="{ filled: !!images[i] }">
+            <img v-if="images[i]" :src="images[i]" alt="" @click="pickSlot(i)" />
+            <div v-else class="gi-slot-add" @click="pickSlot(i)">＋</div>
+            <div v-if="images[i]" class="gi-slot-ops">
+              <button type="button" @click="pickSlot(i)">换图</button>
+              <button type="button" :disabled="i === 2 || !images[i + 1]" @click="moveSlot(i, 1)">后移</button>
+              <button type="button" @click="removeSlot(i, 0, 2)">删</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <div class="gi-step-title">② 标题 · 价格</div>
+      <!-- ===== ② 毛玻璃信息卡（对应详情页 M2_hero）===== -->
+      <section class="pd-frost" :style="frostStyle">
+        <div class="pd-hero-info">
+          <div class="pd-price-row">
+            <span class="pd-price-sym">¥</span>
+            <input v-model.number="form.price" type="number" class="gi-hero-price" placeholder="价格" min="0" />
+          </div>
+          <input v-model="form.title" class="gi-hero-title" maxlength="40" placeholder="商品标题（必填）" />
+          <input v-model="form.titleEn" class="gi-hero-title-en" maxlength="120" placeholder="英文副标题（选填）" />
+          <div class="gi-hero-color-row">
+            <span class="gi-hero-color-label">毛玻璃底色</span>
+            <span class="gi-hero-color-dot" :style="{ background: frostSwatchHex }"></span>
+            <button type="button" class="gi-mini-btn" :class="{ active: !frostColor }" @click="frostColor = ''">
+              {{ frostColor ? '自动取首图' : '✓ 自动取首图' }}
+            </button>
+            <label class="gi-mini-btn gi-color-pick">
+              手动选色
+              <input type="color" :value="frostSwatchHex" @input="onFrostColorPick" />
+            </label>
+          </div>
+        </div>
+      </section>
 
-    <!-- 标题输入 -->
-    <div class="gi-section">
-      <label class="gi-label">
-        <span class="gi-required">*</span>标题
-        <span class="gi-count">{{ form.title.length }}/40</span>
-      </label>
-      <input
-        v-model="form.title"
-        class="gi-input"
-        placeholder="一句话描述你的好物..."
-        maxlength="40"
-      />
-    </div>
+      <!-- 标签编辑条（对应 hero 的标签行） -->
+      <div class="gi-edit-strip">
+        <div class="gi-edit-strip-head">
+          <span class="gi-edit-strip-title">标签</span>
+          <span class="gi-edit-strip-note">最多 10 个 · 显示在标题下方</span>
+        </div>
+        <div class="gi-tag-quick">
+          <button
+            v-for="qt in quickTags"
+            :key="qt"
+            type="button"
+            class="gi-scene-btn"
+            :class="{ active: form.tags.includes(qt) }"
+            @click="toggleQuickTag(qt)"
+          >{{ qt }}</button>
+        </div>
+        <div class="gi-tag-now" v-if="form.tags.length">
+          <span v-for="(t, i) in form.tags" :key="'tg' + i" class="pd-tag gi-tag-now-item">
+            {{ t }}<button type="button" @click="onRemoveTagHandler(i)">×</button>
+          </span>
+        </div>
+        <TagInput
+          :tags="form.tags"
+          :suggestions="tagSuggestions"
+          @add="onAddTagHandler"
+          @remove="onRemoveTagHandler"
+        />
+      </div>
 
-    <!-- 商品专属字段(未央 2026-10-03 · 仅 publishType==='product' 时显示) -->
-    <template v-if="form.publishType === 'product'">
+      <!-- ===== ③ 介绍 / 试穿 卡（对应详情页 M3_sheet）===== -->
+      <section class="pd-sheet-card">
+        <div class="pd-sheet">
+          <div class="pd-tabs">
+            <div class="pd-tab" :class="{ active: sheetTab === 'intro' }" @click="sheetTab = 'intro'">介绍</div>
+            <span class="pd-tab-sep"></span>
+            <div class="pd-tab" :class="{ active: sheetTab === 'tryon' }" @click="sheetTab = 'tryon'">试穿</div>
+          </div>
+          <div v-if="sheetTab === 'intro'" class="gi-intro-fixed" @click="openIntroEditor">
+            <div v-if="introParagraphs.length" class="pd-intro">
+              <p v-for="(para, i) in introParagraphs" :key="'ip' + i">{{ para }}</p>
+            </div>
+            <div v-else class="pd-empty-block">点这里填写商品介绍</div>
+            <span class="gi-inline-edit">✎ 点此编辑完整介绍（{{ form.content.length }}/700）</span>
+          </div>
+          <div v-else class="gi-tryon-edit">
+            <div class="gi-tryon-modes">
+              <button
+                type="button"
+                class="gi-tryon-mode"
+                :class="{ active: form.tryonSource === 'ai' }"
+                @click="form.tryonSource = 'ai'"
+              >
+                <span class="gi-tryon-mode-title">✨ AI 自动生成</span>
+                <span class="gi-tryon-mode-sub">用商品主图生成 5 个角度，发布后后台异步出图</span>
+              </button>
+              <button
+                type="button"
+                class="gi-tryon-mode"
+                :class="{ active: form.tryonSource === 'upload' }"
+                @click="form.tryonSource = 'upload'"
+              >
+                <span class="gi-tryon-mode-title">📷 上传多角度照片</span>
+                <span class="gi-tryon-mode-sub">直接传实拍角度照，发布即生效</span>
+              </button>
+            </div>
+            <div v-if="form.tryonSource === 'upload'" class="gi-tryon-frames">
+              <div
+                v-for="slot in tryonSlots"
+                :key="slot.angle"
+                class="gi-tryon-slot"
+                :class="{ filled: !!form.tryonFrames[slot.angle] }"
+                @click="pickTryonFrame(slot.angle)"
+              >
+                <img v-if="form.tryonFrames[slot.angle]" :src="form.tryonFrames[slot.angle]" alt="" />
+                <template v-else>
+                  <span class="gi-tryon-plus">+</span>
+                  <span class="gi-tryon-slot-label">{{ slot.label }}<em v-if="slot.angle === 0">必填</em></span>
+                </template>
+                <button
+                  v-if="form.tryonFrames[slot.angle]"
+                  type="button"
+                  class="gi-tryon-frame-del"
+                  @click.stop="clearTryonFrame(slot.angle)"
+                >×</button>
+              </div>
+            </div>
+            <p v-if="form.tryonSource === 'upload'" class="gi-tryon-tip">
+              至少上传「正面」（试衣间以正面为基准帧），其余角度可选。
+            </p>
+            <p v-else class="gi-tryon-tip">
+              发布后由 AI 用商品第 1 张图生成 5 个角度，约 1-2 分钟。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ④ 商品实拍大图（对应详情页 M4_promo）===== -->
+      <section class="pd-promo">
+        <div class="pd-promo-img" :style="images[3] ? { backgroundImage: 'url(' + images[3] + ')' } : {}" @click="pickSlot(3)">
+          <div v-if="!images[3]" class="pd-promo-empty">
+            <span class="pd-promo-empty-ico">📷</span>
+            <span>点这里上传商品实拍大图</span>
+          </div>
+          <button v-if="images[3]" type="button" class="gi-remove-chip" @click.stop="removeSlot(3)">×</button>
+        </div>
+        <div class="pd-sec-head pd-sec-head-under">
+          <span class="pd-sec-bar"></span>
+          <span class="pd-sec-title">商品实拍</span>
+          <span class="gi-sec-hint">点图更换</span>
+        </div>
+      </section>
+
+      <!-- ===== ⑤ 四宫格实拍（对应详情页 M5_grid）===== -->
+      <section class="pd-grid-wrap">
+        <div class="pd-grid4">
+          <div
+            v-for="i in [4, 5, 6, 7]"
+            :key="'gd' + i"
+            class="pd-grid4-item"
+            :class="{ empty: !images[i] }"
+            :style="images[i] ? { backgroundImage: 'url(' + images[i] + ')' } : {}"
+            @click="pickSlot(i)"
+          >
+            <span v-if="!images[i]" class="pd-grid4-empty">细节图 {{ i - 3 }} · 点此上传</span>
+            <input
+              v-if="images[i]"
+              v-model="gridLabels[i - 4]"
+              class="gi-grid-label"
+              maxlength="20"
+              placeholder="图上标注"
+              @click.stop
+            />
+            <button v-if="images[i]" type="button" class="gi-remove-chip gi-remove-chip--grid" @click.stop="removeSlot(i, 4, 7)">×</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ⑥ 套餐版本（对应详情页 M4_versions）===== -->
+      <section class="pd-profile pd-versions">
+        <div class="pd-kicker">PACKAGE</div>
+        <h2 class="pd-h2">套餐版本</h2>
+        <div class="pd-profile-card">
+          <div v-for="(v, i) in packageVersions" :key="'pv' + i" class="gi-pv-edit">
+            <div class="gi-pv-edit-head">
+              <span class="gi-item-idx">版本 {{ i + 1 }}</span>
+              <button type="button" class="gi-row-del" @click="removePackageVersion(i)">删除</button>
+            </div>
+            <div class="gi-pv-row2">
+              <input v-model="v.name" class="gi-input" maxlength="40" placeholder="版本名，如：基础款" />
+              <input v-model.number="v.price" class="gi-input gi-item-price" type="number" placeholder="价格(元)" />
+            </div>
+            <input v-model="v.note" class="gi-input" maxlength="80" placeholder="一句说明，如：含手捧花 + 胸花 2 枚" />
+          </div>
+          <div v-if="!packageVersions.length" class="gi-empty-hint">还没有套餐版本（选填，最多 6 个）</div>
+          <button type="button" class="gi-row-add" :disabled="packageVersions.length >= 6" @click="addPackageVersion">＋ 添加套餐版本</button>
+        </div>
+      </section>
+
+      <!-- ===== ⑦ 搭配寓意档案（对应详情页 M6_profile）===== -->
+      <section class="pd-profile pd-archive">
+        <div class="pd-kicker">MEANING ARCHIVE</div>
+        <h2 class="pd-h2">搭配寓意档案</h2>
+        <div class="pd-profile-card">
+          <div class="pd-profile-row">
+            <span class="pd-profile-k">品类归属</span>
+            <input v-model="archive.categoryGroup" class="gi-inline-input" maxlength="40" placeholder="如：手捧花套装 / 婚礼配饰套组" />
+          </div>
+          <div class="pd-profile-row">
+            <span class="pd-profile-k">适配场景</span>
+            <span class="pd-profile-v pd-scene-tags">
+              <button
+                v-for="sc in sceneOptions"
+                :key="sc"
+                type="button"
+                class="gi-scene-btn"
+                :class="{ active: selectedScenes.includes(sc) }"
+                @click="toggleScene(sc)"
+              >{{ sc }}</button>
+            </span>
+          </div>
+          <div class="pd-profile-row">
+            <span class="pd-profile-k">其他场景</span>
+            <input v-model="archive.scenesText" class="gi-inline-input" maxlength="80" placeholder="选填，逗号分隔" />
+          </div>
+        </div>
+        <div v-if="archive.items.length" class="pd-arc-items">
+          <div v-for="(it, i) in archive.items" :key="'ai' + i" class="pd-arc-item gi-arc-item">
+            <div class="pd-arc-img gi-arc-img" :style="it.image ? { backgroundImage: 'url(' + it.image + ')' } : {}" @click="pickArchiveImage(i)">
+              <span v-if="!it.image" class="pd-arc-ph">＋配图</span>
+            </div>
+            <div class="pd-arc-text">
+              <input v-model="it.name" class="gi-inline-input gi-arc-name-input" maxlength="40" placeholder="单品名，如：香槟玫瑰手捧花" />
+              <textarea v-model="it.meaning" class="gi-inline-textarea" rows="2" maxlength="200" placeholder="寓意，如：热烈而长久的爱"></textarea>
+              <div class="gi-arc-ops">
+                <button type="button" class="gi-mini-btn" @click="pickArchiveImage(i)">{{ it.image ? '换配图' : '上传配图' }}</button>
+                <button v-if="it.image" type="button" class="gi-mini-btn" @click="it.image = ''">移除配图</button>
+                <button type="button" class="gi-mini-btn gi-mini-btn--danger" @click="removeArchiveItem(i)">删除单品</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="gi-row-add gi-row-add--wide" :disabled="archive.items.length >= 12" @click="addArchiveItem">＋ 添加单品</button>
+      </section>
+
+      <!-- ===== ⑧ 海报（对应详情页 M7_posters · 最多 4 张 · 4 行文案版式锁死）===== -->
+      <section class="pd-posters">
+        <div class="pd-kicker">POSTER</div>
+        <h2 class="pd-h2">海报</h2>
+        <div v-for="(po, i) in posters" :key="'po' + i" class="pd-poster">
+          <div
+            class="pd-poster-img gi-poster-img"
+            :style="po.url ? { backgroundImage: 'url(' + po.url + ')' } : {}"
+            @click="pickPosterImage(i)"
+          >
+            <span v-if="!po.url" class="gi-poster-add">＋ 点此上传海报</span>
+            <button v-if="po.url" type="button" class="gi-remove-chip" @click.stop="removePoster(i)">×</button>
+          </div>
+          <div class="pd-poster-lines">
+            <input
+              v-for="(ln, li) in po.lines"
+              :key="'pl' + li"
+              v-model="po.lines[li]"
+              class="pd-poster-line gi-line-input"
+              :class="'l' + li"
+              maxlength="60"
+              :placeholder="posterLineHints[li]"
+            />
+          </div>
+        </div>
+        <div v-if="!posters.length" class="gi-empty-hint">还没有海报（选填，最多 4 张 · 每张 4 行文案）</div>
+        <button type="button" class="gi-row-add gi-row-add--wide" :disabled="posters.length >= 4" @click="addPoster">＋ 添加海报</button>
+      </section>
+
+      <!-- ===== ⑨ 联盟点评（对应详情页 M7_review · 左文右图）===== -->
+      <section class="pd-edit">
+        <div class="pd-kicker">SWEET ALLIANCE APP</div>
+        <h2 class="pd-h2">联盟点评</h2>
+        <div class="pd-edit-body">
+          <div class="pd-edit-text">
+            <span class="pd-quote-mark">“</span>
+            <textarea
+              v-model="reviewText"
+              class="gi-review-input"
+              rows="6"
+              maxlength="200"
+              placeholder="写一句联盟点评：设计想法、适合谁、为什么值得选…"
+            ></textarea>
+            <div class="pd-edit-sign">甜蜜联盟 APP · 联盟点评</div>
+          </div>
+          <div class="pd-edit-img" :style="images[8] ? { backgroundImage: 'url(' + images[8] + ')' } : {}" @click="pickSlot(8)">
+            <span v-if="!images[8]" class="gi-edit-img-ph">＋ 点评配图</span>
+            <button v-if="images[8]" type="button" class="gi-remove-chip" @click.stop="removeSlot(8)">×</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ⑩ 常见问答（对应详情页 M8_faq）===== -->
+      <section class="pd-faq">
+        <div class="pd-kicker">QUESTIONS</div>
+        <h2 class="pd-h2">常见问答</h2>
+        <div v-for="(f, i) in faqs" :key="'faq' + i" class="gi-faq-edit">
+          <div class="gi-item-head">
+            <span class="gi-item-idx">第 {{ i + 1 }} 问</span>
+            <button type="button" class="gi-row-del" @click="removeFaq(i)">删除</button>
+          </div>
+          <input v-model="f.q" class="gi-input" maxlength="120" placeholder="买家常问的问题，如：可以改尺码吗？" />
+          <textarea v-model="f.a" class="gi-textarea gi-faq-a" rows="2" maxlength="800" placeholder="你的回答，如：可以，下单后联系客服报三围。"></textarea>
+        </div>
+        <button type="button" class="gi-row-add" :disabled="faqs.length >= 8" @click="addFaq">
+          ＋ 添加一条问答{{ faqs.length >= 8 ? '（已达上限）' : '' }}
+        </button>
+      </section>
+
+      <!-- ===== ⑪ 买家反馈（对应详情页 M9_feedback · 商家手填）===== -->
+      <section class="pd-edit pd-feedback">
+        <div class="pd-kicker">BUYER FEEDBACK</div>
+        <h2 class="pd-h2">买家反馈</h2>
+        <div class="pd-fb-card">
+          <textarea
+            v-model="feedbackText"
+            class="gi-inline-textarea"
+            rows="4"
+            maxlength="600"
+            placeholder="如：新娘反馈花材很新鲜，仪式结束后捧花还挺立；包装很稳妥"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- ===== ⑫ 配套推荐（对应详情页 M10_recommend · 系统自动）===== -->
+      <section class="pd-similar">
+        <div class="pd-sec-head">
+          <span class="pd-sec-bar"></span>
+          <span class="pd-sec-title">配套推荐</span>
+          <span class="gi-sec-hint">发布后自动</span>
+        </div>
+        <div class="pd-similar-grid">
+          <div v-for="n in 2" :key="'rc' + n" class="pd-similar-card gi-similar-ph">
+            <div class="pd-similar-img"><span class="pd-similar-ph-txt">同品类好物</span></div>
+            <div class="pd-similar-name">发布后自动推荐</div>
+            <div class="pd-similar-price">最多 4 条</div>
+          </div>
+        </div>
+        <p class="gi-hint-text">无需填写：发布后系统自动在同品类已发布好物里推荐最多 4 条。</p>
+      </section>
+
+      <!-- ===== ⑬ 品牌理念（对应详情页 M11_brand · 520.甜蜜联盟 LOGO + 项目愿景）===== -->
+      <section class="pd-brand-idea">
+        <div class="pd-kicker">SWEET ALLIANCE</div>
+        <h2 class="pd-h2">品牌理念</h2>
+        <div class="pd-brand-card">
+          <div class="pd-brand-logo"><img src="@/assets/520_logo.jpg" alt="520.baby 甜蜜联盟" /></div>
+          <input
+            v-model="brandIdea"
+            class="gi-inline-input gi-brand-input"
+            maxlength="200"
+            placeholder="商家一句（选填）：如 以和为贵，以合为美"
+          />
+          <p class="pd-brand-text">520.baby 甜蜜联盟 —— 喜事文化的甜蜜经济平台。把各地线下的喜事商家、民俗手艺人与新人连在一起：作品与服务的展示、同城筛选、私信引荐，让喜气的传承被看见。</p>
+          <p class="pd-brand-text">「和合计划」以和为贵、以合为美：一件手捧花、一份伴手礼，都承载着一场喜事里最郑重的心意。</p>
+        </div>
+      </section>
+
+      <!-- ===== ⑭ 售后备注（对应详情页 M12_after_sale）===== -->
+      <section class="pd-aftersale">
+        <div class="pd-kicker">AFTER-SALE</div>
+        <h2 class="pd-h2">售后备注</h2>
+        <textarea
+          v-model="afterSale"
+          class="gi-inline-textarea gi-aftersale-input"
+          rows="3"
+          maxlength="1000"
+          placeholder="如：手工制作偶有色差；签收 7 天内非人为损坏可换"
+        ></textarea>
+      </section>
+
+      <!-- ===== 发布设置（不显示在详情页）===== -->
+      <div class="gi-step-title">发布设置（不显示在详情页）</div>
       <div class="gi-section">
-        <label class="gi-label"><span class="gi-required">*</span>价格(元)</label>
-        <input v-model.number="form.price" class="gi-input" type="number" placeholder="套餐价格" />
-        <!-- 未央 2026-10-08 · P1-3 AI 智能定价建议 -->
+        <label class="gi-label"><span class="gi-required">*</span>类目</label>
+        <div class="gi-category-row">
+          <button
+            v-for="cat in categories"
+            :key="cat.code"
+            class="gi-cat-btn"
+            :class="{ active: form.category === cat.code }"
+            @click="form.category = cat.code"
+          >
+            {{ cat.emoji }} {{ cat.name }}
+          </button>
+        </div>
         <div v-if="pricingSuggest" class="gi-pricing-suggest">
           <div class="gi-pricing-line">
             <span class="gi-pricing-icon">💡</span>
@@ -105,222 +459,6 @@
         <div v-else-if="pricingLoading" class="gi-pricing-loading">AI 定价计算中...</div>
       </div>
       <div class="gi-section">
-        <label class="gi-label">英文副标题 <span class="gi-hint">· 选填</span></label>
-        <input v-model="form.titleEn" class="gi-input" placeholder="如:Sweet Alliance Classic Selection" maxlength="120" />
-      </div>
-    </template>
-
-    <!-- 类目选择（6选1） -->
-    <div class="gi-section">
-      <label class="gi-label">
-        <span class="gi-required">*</span>类目
-      </label>
-      <div class="gi-category-row">
-        <button
-          v-for="cat in categories"
-          :key="cat.code"
-          class="gi-cat-btn"
-          :class="{ active: form.category === cat.code }"
-          @click="form.category = cat.code"
-        >
-          {{ cat.emoji }} {{ cat.name }}
-        </button>
-      </div>
-    </div>
-
-    <!-- 话题标签 · P2-4-3a: 拆为 TagInput 子组件 -->
-    <div class="gi-section">
-      <label class="gi-label">话题标签</label>
-      <TagInput
-        :tags="form.tags"
-        :suggestions="tagSuggestions"
-        @add="onAddTagHandler"
-        @remove="onRemoveTagHandler"
-      />
-    </div>
-
-    <!-- 正文编辑器 -->
-    <div class="gi-section">
-      <label class="gi-label">
-        正文
-        <span class="gi-count">{{ form.content.length }}/700</span>
-      </label>
-      <textarea
-        v-model="form.content"
-        class="gi-textarea"
-        placeholder="详细说说你的好物心得..."
-        maxlength="700"
-        rows="6"
-      ></textarea>
-      <div class="gi-textarea-tools">
-        <button class="gi-tool-btn" @click="onInsertEmoji">😀 表情</button>
-        <button class="gi-tool-btn" @click="onInsertTopic"># 话题</button>
-        <button class="gi-tool-btn" @click="onInsertImage">🖼️ 图片</button>
-      </div>
-    </div>
-
-
-    <div class="gi-step-title">③ 套餐版本（多规格，各自带价，仅展示）</div>
-    <div class="gi-section">
-      <label class="gi-label">套餐版本 <span class="gi-hint">· 选填，最多 6 个</span></label>
-      <div v-if="packageVersions.length" class="gi-item-list">
-        <div v-for="(v, i) in packageVersions" :key="'pv' + i" class="gi-item">
-          <div class="gi-item-head">
-            <span class="gi-item-idx">版本 {{ i + 1 }}</span>
-            <button type="button" class="gi-row-del" @click="removePackageVersion(i)">删除</button>
-          </div>
-          <div class="gi-item-row2">
-            <input v-model="v.name" class="gi-input" maxlength="40" placeholder="版本名，如：基础款" />
-            <input v-model.number="v.price" class="gi-input gi-item-price" type="number" placeholder="价格(元)" />
-          </div>
-          <input v-model="v.note" class="gi-input" maxlength="80" placeholder="一句说明，如：含手捧花 + 胸花 2 枚" />
-        </div>
-      </div>
-      <button type="button" class="gi-row-add" :disabled="packageVersions.length >= 6" @click="addPackageVersion">+ 添加套餐版本</button>
-    </div>
-
-    <div class="gi-step-title">④ 搭配寓意档案（详情页核心区块）</div>
-    <div class="gi-section">
-      <label class="gi-label">品类归属</label>
-      <input v-model="archive.categoryGroup" class="gi-input" maxlength="40" placeholder="如：手捧花套装 / 婚礼配饰套组 / 喜糖伴手礼礼盒 / 告白礼盒" />
-      <div class="gi-field-gap"></div>
-      <label class="gi-sub-label">适配场景（可多选）</label>
-      <div class="gi-scene-row">
-        <button
-          v-for="sc in sceneOptions"
-          :key="sc"
-          type="button"
-          class="gi-scene-btn"
-          :class="{ active: selectedScenes.includes(sc) }"
-          @click="toggleScene(sc)"
-        >{{ sc }}</button>
-      </div>
-      <input v-model="archive.scenesText" class="gi-input" maxlength="80" placeholder="其他场景（选填，逗号分隔）" />
-      <div class="gi-field-gap"></div>
-      <label class="gi-sub-label">组成清单（单品名 + 寓意 + 配图）</label>
-      <div v-if="archive.items.length" class="gi-item-list">
-        <div v-for="(it, i) in archive.items" :key="'ai' + i" class="gi-item">
-          <div class="gi-item-head">
-            <span class="gi-item-idx">单品 {{ i + 1 }}</span>
-            <button type="button" class="gi-row-del" @click="removeArchiveItem(i)">删除</button>
-          </div>
-          <input v-model="it.name" class="gi-input" maxlength="40" placeholder="单品名，如：香槟玫瑰手捧花" />
-          <textarea v-model="it.meaning" class="gi-textarea" rows="2" maxlength="200" placeholder="寓意，如：热烈而长久的爱，愿余生都如初见"></textarea>
-          <div class="gi-item-imgrow">
-            <div class="gi-item-thumb" :style="it.image ? { backgroundImage: 'url(' + it.image + ')' } : {}">
-              <span v-if="!it.image">配图</span>
-            </div>
-            <button type="button" class="gi-row-add" @click="pickArchiveImage(i)">{{ it.image ? '更换配图' : '上传配图' }}</button>
-            <button v-if="it.image" type="button" class="gi-row-del" @click="it.image = ''">移除配图</button>
-          </div>
-        </div>
-      </div>
-      <button type="button" class="gi-row-add" :disabled="archive.items.length >= 12" @click="addArchiveItem">+ 添加单品</button>
-    </div>
-
-    <div class="gi-step-title">⑤ 海报（最多 2 张 · 每张固定 4 行文案）</div>
-    <div class="gi-section">
-      <div v-if="posters.length" class="gi-item-list">
-        <div v-for="(po, i) in posters" :key="'ps' + i" class="gi-item">
-          <div class="gi-item-head">
-            <span class="gi-item-idx">海报 {{ i + 1 }}</span>
-            <button type="button" class="gi-row-del" @click="removePoster(i)">删除</button>
-          </div>
-          <div class="gi-item-imgrow">
-            <div class="gi-item-thumb gi-item-thumb--poster" :style="po.url ? { backgroundImage: 'url(' + po.url + ')' } : {}">
-              <span v-if="!po.url">海报图</span>
-            </div>
-            <button type="button" class="gi-row-add" @click="pickPosterImage(i)">{{ po.url ? '更换海报' : '上传海报' }}</button>
-            <button v-if="po.url" type="button" class="gi-row-del" @click="po.url = ''">移除</button>
-          </div>
-          <input
-            v-for="(ln, li) in po.lines"
-            :key="'pl' + li"
-            v-model="po.lines[li]"
-            class="gi-input"
-            maxlength="60"
-            :placeholder="posterLineHints[li]"
-          />
-        </div>
-      </div>
-      <button type="button" class="gi-row-add" :disabled="posters.length >= 2" @click="addPoster">+ 添加海报</button>
-    </div>
-
-    <div class="gi-step-title">⑥ 实拍图（见上方图片区 图 4-9）</div>
-    <div class="gi-section">
-      <p class="gi-hint-text">详情页「商品实拍」大图取图 4，四宫格细节取图 5-8，不用在这里另外填。</p>
-    </div>
-
-    <div class="gi-step-title">⑦ 故事点评（文字 + 图 10 配图）</div>
-    <!-- P2-4 修复 · 图10 独立竖向长条区块(沐燊 7/13 00:51)
-           右侧窄竖条 35% + 故事点评 textarea + 第 10 张图 -->
-      <div class="gi-zone gi-zone--solo">
-        <div class="gi-zone-solo-label">
-          <span class="gi-zone-dot z4"></span>
-          <h5>故事点评</h5>
-          <p>竖向长条 · 不裁切</p>
-        </div>
-        <div class="gi-solo-row">
-          <div class="gi-solo-text">
-            <div class="gi-solo-title">图10 · 故事点评配图</div>
-            <textarea
-              v-model="reviewText"
-              class="gi-solo-textarea"
-              placeholder="故事点评：这款套餐的设计想法、适合谁、为什么值得选…"
-              maxlength="200"
-              rows="4"
-            ></textarea>
-            <div class="gi-solo-meta">
-              <span>{{ reviewText.length }}/200</span>
-              <span> · 推荐 150×544px</span>
-            </div>
-          </div>
-          <div class="gi-slot gi-slot--solo" :class="{ filled: !!images[9] }" @click="onSlotClick(9)">
-            <span class="gi-slot-num">10</span>
-            <span class="gi-slot-type t-solo">点评</span>
-            <DraggableImage
-              v-if="images[9]"
-              :src="images[9]"
-              container-height="220px"
-              :initial-x="offsets[9]?.x || 0"
-              :initial-y="offsets[9]?.y || 0"
-              :draggable="true"
-              @update="onOffsetUpdate(9, $event)"
-            />
-            <div v-else class="gi-slot-placeholder gi-slot-placeholder--solo">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="0"/>
-                <line x1="12" y1="9" x2="12" y2="15"/>
-                <line x1="9" y1="12" x2="15" y2="12"/>
-              </svg>
-              <span class="gi-slot-label">点上传</span>
-            </div>
-            <span v-if="images[9]" class="gi-slot-remove" @click.stop="onRemoveImage(9)">×</span>
-          </div>
-        </div>
-      </div>
-
-    <div class="gi-step-title">⑧ 买家反馈 / ⑨ 配套推荐 / ⑩ 品牌理念 / ⑪ 售后备注</div>
-    <div class="gi-section">
-      <label class="gi-label">买家反馈 <span class="gi-hint">· 选填，商家手填（暂不做下单评价）</span></label>
-      <textarea v-model="feedbackText" class="gi-textarea" rows="3" maxlength="600" placeholder="如：新娘反馈花材很新鲜，仪式结束后捧花还挺立；包装很稳妥"></textarea>
-    </div>
-    <div class="gi-section">
-      <label class="gi-label">配套推荐 <span class="gi-hint">· 无需填写</span></label>
-      <p class="gi-hint-text">发布后系统自动在同品类已发布好物里推荐最多 4 条，不用手填。</p>
-    </div>
-    <div class="gi-section">
-      <label class="gi-label">品牌理念 <span class="gi-hint">· 选填一句</span></label>
-      <input v-model="brandIdea" class="gi-input" maxlength="200" placeholder="如：以和为贵，以合为美" />
-      <p class="gi-hint-text">详情页底部固定展示 520.baby 项目说明与「和合计划」，这里填的一句会显示在最上方。</p>
-    </div>
-    <div class="gi-section">
-      <label class="gi-label">售后备注 <span class="gi-hint">· 选填</span></label>
-      <textarea v-model="afterSale" class="gi-textarea" rows="3" maxlength="1000" placeholder="如：手工制作偶有色差；签收 7 天内非人为损坏可换"></textarea>
-    </div>
-
-    <div class="gi-step-title">其他设置（不改详情页顺序）</div>
-      <div class="gi-section">
         <label class="gi-label">联系方式</label>
         <input v-model="form.contact" class="gi-input" placeholder="电话或微信" />
       </div>
@@ -334,193 +472,114 @@
         </div>
         <van-switch v-model="form.syncToFeed" size="20px" />
       </div>
+      <div class="gi-section gi-toggle-row">
+        <div class="gi-toggle-label">
+          <span class="gi-toggle-icon">📱</span>
+          <div>
+            <div class="gi-toggle-title">同步到微信公众号</div>
+            <div class="gi-toggle-sub">绑定后自动推送好物到公众号</div>
+          </div>
+        </div>
+        <van-switch v-model="form.syncWechat" size="20px" />
+      </div>
 
-      <!-- 常见问答（沐燊 2026-11-08 迭代确认 ①） -->
-      <div class="gi-section">
-        <label class="gi-label">常见问答 <span class="gi-faq-hint">· 选填，最多 8 条</span></label>
-        <div v-if="faqs.length" class="gi-faq-list">
-          <div v-for="(f, i) in faqs" :key="'faq' + i" class="gi-faq-item">
-            <div class="gi-faq-head">
-              <span>第 {{ i + 1 }} 问</span>
-              <button type="button" class="gi-faq-del" @click="removeFaq(i)">删除</button>
+      <!-- 隐藏 file input -->
+      <input ref="tryonInputRef" type="file" accept="image/*" style="display: none" @change="onTryonFileChange" />
+      <input ref="fileInputRef" type="file" accept="image/*" style="display: none" @change="onFileInputChange" />
+      <input ref="fileInputMultiRef" type="file" accept="image/*" multiple style="display: none" @change="onFileInputMultiChange" />
+      <input ref="archiveImgInputRef" type="file" accept="image/*" style="display: none" @change="onArchiveImgChange" />
+      <input ref="posterImgInputRef" type="file" accept="image/*" style="display: none" @change="onPosterImgChange" />
+
+      <!-- 底部发布栏 -->
+      <div class="gi-bottom-bar">
+        <button class="gi-bar-btn gi-bar-draft" @click="onSaveDraft">草稿</button>
+        <span v-if="autoSaveState.indicator" class="gi-auto-save-indicator">{{ autoSaveState.indicator }}</span>
+        <button class="gi-bar-btn gi-bar-preview" @click="onPreview">预览</button>
+        <button
+          class="gi-bar-btn gi-bar-publish"
+          :disabled="isPublishing"
+          :aria-busy="isPublishing ? 'true' : 'false'"
+          @click="onPublish"
+        >{{ isPublishing ? '发布中…' : '发布' }}</button>
+      </div>
+
+      <!-- 介绍全屏编辑弹窗（点介绍卡打开） -->
+      <transition name="gi-fade">
+        <div v-if="editor.open" class="gi-edit-modal" @click.self="closeEditor">
+          <div class="gi-edit-modal-card">
+            <div class="gi-edit-modal-head">
+              <span class="gi-edit-modal-title">{{ editor.title }}</span>
+              <span class="gi-edit-modal-count">{{ String(editor.value || '').length }}/{{ editor.max }}</span>
             </div>
-            <input v-model="f.q" class="gi-input" maxlength="120" placeholder="买家常问的问题，如：可以改尺码吗？" />
-            <textarea v-model="f.a" class="gi-textarea gi-faq-a" rows="2" maxlength="800" placeholder="你的回答，如：可以，下单后联系客服报三围，7 天内免费修改。"></textarea>
+            <textarea
+              v-model="editor.value"
+              class="gi-edit-modal-text"
+              :maxlength="editor.max"
+              rows="14"
+              placeholder="详细说说你的好物：设计想法、适合谁、为什么值得选…"
+            ></textarea>
+            <div class="gi-edit-modal-actions">
+              <button type="button" class="gi-edit-modal-btn" @click="closeEditor">取消</button>
+              <button type="button" class="gi-edit-modal-btn primary" @click="applyEditor">完成</button>
+            </div>
           </div>
         </div>
-        <button type="button" class="gi-faq-add" :disabled="faqs.length >= 8" @click="addFaq">
-          + 添加一条问答{{ faqs.length >= 8 ? '（已达上限）' : '' }}
-        </button>
-      </div>
+      </transition>
 
-      <!-- 2D 试衣间素材（沐燊 2026-11-08 拍板：AI 自动生成 / 商家实拍上传，二选一） -->
-      <div class="gi-section gi-tryon-section">
-        <label class="gi-label">
-          试衣间素材
-          <span class="gi-tryon-hint">· 详情页 2D 试衣间用</span>
-        </label>
-        <div class="gi-tryon-modes">
-          <button
-            type="button"
-            class="gi-tryon-mode"
-            :class="{ active: form.tryonSource === 'ai' }"
-            @click="form.tryonSource = 'ai'"
-          >
-            <span class="gi-tryon-mode-title">✨ AI 自动生成</span>
-            <span class="gi-tryon-mode-sub">用商品主图生成 5 个角度，发布后后台异步出图，不用另外准备素材</span>
-          </button>
-          <button
-            type="button"
-            class="gi-tryon-mode"
-            :class="{ active: form.tryonSource === 'upload' }"
-            @click="form.tryonSource = 'upload'"
-          >
-            <span class="gi-tryon-mode-title">📷 上传多角度照片</span>
-            <span class="gi-tryon-mode-sub">直接传实拍角度照，发布即生效，不消耗 AI 额度</span>
-          </button>
-        </div>
-
-        <div v-if="form.tryonSource === 'upload'" class="gi-tryon-frames">
-          <div
-            v-for="slot in tryonSlots"
-            :key="slot.angle"
-            class="gi-tryon-slot"
-            :class="{ filled: !!form.tryonFrames[slot.angle] }"
-            @click="pickTryonFrame(slot.angle)"
-          >
-            <img v-if="form.tryonFrames[slot.angle]" :src="form.tryonFrames[slot.angle]" alt="" />
-            <template v-else>
-              <span class="gi-tryon-plus">+</span>
-              <span class="gi-tryon-slot-label">{{ slot.label }}<em v-if="slot.angle === 0">必填</em></span>
-            </template>
-            <button
-              v-if="form.tryonFrames[slot.angle]"
-              type="button"
-              class="gi-tryon-frame-del"
-              @click.stop="clearTryonFrame(slot.angle)"
-            >×</button>
-          </div>
-        </div>
-        <p v-if="form.tryonSource === 'upload'" class="gi-tryon-tip">
-          至少上传「正面」（试衣间以正面为基准帧），其余角度可选；建议同一位模特、同一光线、手机竖拍全身，裙摆要拍全。
-        </p>
-        <p v-else class="gi-tryon-tip">
-          发布后由 AI 用商品第 1 张图生成 5 个角度（左/左侧45°/正面/右侧45°/右），约 1-2 分钟，可在商家后台看到进度。
-        </p>
-      </div>
-
-      <input
-        ref="tryonInputRef"
-        type="file"
-        accept="image/*"
-        style="display: none"
-        @change="onTryonFileChange"
+      <!-- AI 助手面板 -->
+      <AiAssistPanel
+        :messages="aiMessages"
+        :expanded="aiPanelExpanded"
+        :task-state="aiTaskState"
+        :input-text="aiInput"
+        :show-confirm="showAIConfirm"
+        :confirm-shown="aiConfirmShown"
+        @toggle="aiPanelExpanded = !aiPanelExpanded"
+        @send="onAiSend"
+        @quick-suggest="onAiQuickSuggest"
+        @update:inputText="aiInput = $event"
+        @confirm-generate="onAIConfirmGenerate"
+        @confirm-skip="onAIConfirmSkip"
+        @close-confirm="showAIConfirm = false"
       />
 
-    <!-- 同步选项 -->
-    <div class="gi-section gi-toggle-row">
-      <div class="gi-toggle-label">
-        <span class="gi-toggle-icon">📱</span>
-        <div>
-          <div class="gi-toggle-title">同步到微信公众号</div>
-          <div class="gi-toggle-sub">绑定后自动推送好物到公众号</div>
-        </div>
-      </div>
-      <van-switch v-model="form.syncWechat" size="20px" />
-    </div>
-
-    <!-- 沐燊 7/13 01:51 隐藏的真实 file input - 始终在 DOM，Puppeteer 可调用 -->
-    <!-- 沐燊 7/13 01:51 单张模式（点空槽位） -->
-    <input
-      ref="fileInputRef"
-      type="file"
-      accept="image/*"
-      style="display: none"
-      @change="onFileInputChange"
-    />
-    <!-- 沐燊 7/13 01:51 多张模式（点「一次上传」） -->
-    <input
-      ref="fileInputMultiRef"
-      type="file"
-      accept="image/*"
-      multiple
-      style="display: none"
-      @change="onFileInputMultiChange"
-    />
-    <!-- 未央 2026-12-29 · 单品配图 / 海报图 单张上传 -->
-    <input ref="archiveImgInputRef" type="file" accept="image/*" style="display: none" @change="onArchiveImgChange" />
-    <input ref="posterImgInputRef" type="file" accept="image/*" style="display: none" @change="onPosterImgChange" />
-
-    <!-- 底部发布栏 -->
-    <div class="gi-bottom-bar">
-      <button class="gi-bar-btn gi-bar-draft" @click="onSaveDraft">草稿</button>
-      <span v-if="autoSaveState.indicator" class="gi-auto-save-indicator">{{ autoSaveState.indicator }}</span>
-      <button class="gi-bar-btn gi-bar-preview" @click="onPreview">预览</button>
-      <button
-        class="gi-bar-btn gi-bar-publish"
-        :disabled="isPublishing"
-        :aria-busy="isPublishing ? 'true' : 'false'"
-        @click="onPublish"
-      >{{ isPublishing ? '发布中…' : '发布' }}</button>
-    </div>
-
-    <!-- P2-4-3c: AI 智能助手面板子组件替换 -->
-    <AiAssistPanel
-      :messages="aiMessages"
-      :expanded="aiPanelExpanded"
-      :task-state="aiTaskState"
-      :input-text="aiInput"
-      :show-confirm="showAIConfirm"
-      :confirm-shown="aiConfirmShown"
-      @toggle="aiPanelExpanded = !aiPanelExpanded"
-      @send="onAiSend"
-      @quick-suggest="onAiQuickSuggest"
-      @update:inputText="aiInput = $event"
-      @confirm-generate="onAIConfirmGenerate"
-      @confirm-skip="onAIConfirmSkip"
-      @close-confirm="showAIConfirm = false"
-    />
-
-
-    <!-- 未央 2026-10-04 · AI 确认弹窗(沐燊 07:33 拍板) -->
-    <transition name="gi-fade">
-      <div v-if="showAIConfirm" class="gi-ai-confirm-overlay" @click.self="showAIConfirm = false">
-        <div class="gi-ai-confirm-card">
-          <div class="gi-ai-confirm-icon">🤖</div>
-          <div class="gi-ai-confirm-title">图片已全部加载完成</div>
-          <div class="gi-ai-confirm-desc">是否使用 AI 一键生成标题、正文、联盟点评、话题标签?</div>
-          <div class="gi-ai-confirm-actions">
-            <button class="gi-ai-confirm-btn primary" @click="onAIConfirmGenerate">✨ 确认上传并 AI 生成文案</button>
-            <button class="gi-ai-confirm-btn secondary" @click="onAIConfirmSkip">跳过 AI 直接发布</button>
+      <!-- AI 确认弹窗 -->
+      <transition name="gi-fade">
+        <div v-if="showAIConfirm" class="gi-ai-confirm-overlay" @click.self="showAIConfirm = false">
+          <div class="gi-ai-confirm-card">
+            <div class="gi-ai-confirm-icon">🤖</div>
+            <div class="gi-ai-confirm-title">图片已全部加载完成</div>
+            <div class="gi-ai-confirm-desc">是否使用 AI 一键生成标题、正文、联盟点评、话题标签?</div>
+            <div class="gi-ai-confirm-actions">
+              <button class="gi-ai-confirm-btn primary" @click="onAIConfirmGenerate">✨ 确认上传并 AI 生成文案</button>
+              <button class="gi-ai-confirm-btn secondary" @click="onAIConfirmSkip">跳过 AI 直接发布</button>
+            </div>
           </div>
         </div>
-      </div>
-    </transition>
+      </transition>
 
-    <!-- G3+G4 2026-11-27：成功不再走全屏动画+固定 1.5s，改为 toast + 立即返回 -->
-
-    <!-- 沐燊 7/13 01:42 全屏图片预览 Modal -->
-    <transition name="gi-fade">
-      <div v-if="previewIdx >= 0" class="gi-preview-modal" @click.self="closePreview">
-        <button class="gi-preview-close" @click="closePreview">×</button>
-        <div class="gi-preview-counter">{{ previewIdx + 1 }} / 10</div>
-        <div class="gi-preview-stage" @click="onPreviewStageClick">
-          <img v-if="images[previewIdx]" :src="images[previewIdx]" class="gi-preview-img" />
-        </div>
-        <div class="gi-preview-thumbs">
-          <div
-            v-for="(img, i) in filledIndexes"
-            :key="i"
-            class="gi-preview-thumb"
-            :class="{ active: previewIdx === img.idx }"
-            @click="previewIdx = img.idx"
-          >
-            <img :src="img.src" />
+      <!-- 全屏图片预览 Modal -->
+      <transition name="gi-fade">
+        <div v-if="previewIdx >= 0" class="gi-preview-modal" @click.self="closePreview">
+          <button class="gi-preview-close" @click="closePreview">×</button>
+          <div class="gi-preview-counter">{{ previewIdx + 1 }} / 10</div>
+          <div class="gi-preview-stage" @click="onPreviewStageClick">
+            <img v-if="images[previewIdx]" :src="images[previewIdx]" class="gi-preview-img" />
           </div>
+          <div class="gi-preview-thumbs">
+            <div
+              v-for="(img, i) in filledIndexes"
+              :key="i"
+              class="gi-preview-thumb"
+              :class="{ active: previewIdx === img.idx }"
+              @click="previewIdx = img.idx"
+            >
+              <img :src="img.src" />
+            </div>
+          </div>
+          <div class="gi-preview-hint">点击左侧 ‹ 右侧 › · 点空白关闭</div>
         </div>
-        <div class="gi-preview-hint">点击左侧 ‹ 右侧 › · 点空白关闭</div>
-      </div>
-    </transition>
+      </transition>
     </div><!-- /scroll-body -->
   </div><!-- /page-wrapper -->
 </template>
@@ -532,12 +591,12 @@ import { showToast, closeToast, showLoadingToast } from 'vant'
 import { safeBack, safeJsonSet, safeJsonParse } from '../utils/safeStorage'
 import { processImageFile, pickFiles, pickMultipleFilesCompat, summarizeImages, cropToAspect, getSlotAspect } from '../utils/imageUploader'
 import { toOssUrl } from '../utils/ossUpload'
+import { extractTint, hexToRgbString, rgbStringToHex, frostGradient } from '../utils/imageTint'  // 未央 2026-12-30 · 毛玻璃自动取色/手选色共用工具
 import { onMounted, onUnmounted } from 'vue'  // 未央 2026-10-13 · 修复 Kimi K3 时代遗留:onUnmounted 未 import
 import DraggableImage from '../components/DraggableImage.vue'  // 沐燊 7/12 23:50 拖拽图片
 import { goodItemsApi, publishApi, pricingApi, productImagesApi, productCopyApi } from '../api'
 import { getPublishOptions } from '../utils/publishHandler'  // 未央 2026-10-08 · P1-3 AI 智能定价
 import TagInput from '../components/PublishSubs/TagInput.vue'  // 未央 2026-10-12 · P2-4-3a: 标签输入子组件
-import ImageUploadZone from '../components/PublishSubs/ImageUploadZone.vue'  // 未央 2026-10-12 · P2-4-3b: 9 图上传子组件
 import AiAssistPanel from '../components/PublishSubs/AiAssistPanel.vue'  // 未央 2026-10-12 · P2-4-3c: AI 辅助子组件
 
 const router = useRouter()
@@ -580,6 +639,75 @@ const uploadZones = [
 ]
 
 const images = reactive([null, null, null, null, null, null, null, null, null, null])
+
+// ============================================================
+// 未央 2026-12-30 · 分层编辑稿（沐燊拍板：发布页 = 详情页同构，点区块就地编辑）
+// 槽位语义与后端 deriveImages 严格一致：
+//   图1-3 主轮播 / 图4 实拍大图 / 图5-8 四宫格 / 图9 联盟点评配图
+// ============================================================
+const bannerList = computed(() => [0, 1, 2].map((i) => images[i]).filter(Boolean))
+const bannerIdx = ref(0)
+watch(bannerList, (list) => { if (bannerIdx.value >= list.length) bannerIdx.value = 0 })
+
+// 毛玻璃底色：默认自动取首图主色，手选色（frostColor）优先覆盖
+const autoTint = ref('')
+watch(() => images[0], async (u) => {
+  autoTint.value = u ? await extractTint(u) : ''
+}, { immediate: true })
+const frostColor = ref('')
+const frostSwatchHex = computed(() => frostColor.value || rgbStringToHex(autoTint.value) || '#d6e2ce')
+const frostStyle = computed(() => ({
+  background: frostGradient(hexToRgbString(frostColor.value) || autoTint.value),
+}))
+function onFrostColorPick(e) {
+  const v = e && e.target && e.target.value
+  if (v) frostColor.value = v
+}
+
+// 四宫格图上标注（对应 content.grid_labels）
+const gridLabels = reactive(['', '', '', ''])
+const sheetTab = ref('intro')
+
+// 介绍正文：固定展示（不内部滚动），点开全屏弹窗编辑完整文字
+const introParagraphs = computed(() => String(form.content || '')
+  .split(/\n+/).map((t) => t.trim()).filter(Boolean))
+const editor = reactive({ open: false, key: '', title: '', value: '', max: 700 })
+function openIntroEditor() {
+  editor.key = 'intro'
+  editor.title = '商品介绍'
+  editor.value = form.content || ''
+  editor.max = 700
+  editor.open = true
+}
+function closeEditor() { editor.open = false }
+function applyEditor() {
+  if (editor.key === 'intro') form.content = String(editor.value || '').slice(0, editor.max)
+  editor.open = false
+  showToast('已更新')
+}
+
+// 槽位操作：换图 / 组内左移补位删除 / 组内调序
+function pickSlot(idx) {
+  pendingSlotIdx.value = idx
+  if (fileInputRef.value) { fileInputRef.value.value = ''; fileInputRef.value.click() }
+}
+function removeSlot(i, from = i, to = i) {
+  for (let k = i; k < to; k++) images[k] = images[k + 1]
+  images[to] = null
+}
+function moveSlot(i, dir) {
+  const j = i + dir
+  if (j < 0 || j > 2) return
+  const t = images[i]; images[i] = images[j]; images[j] = t
+}
+
+// 标签快捷点选（精选 / 特价 等）
+const quickTags = ['精选', '特价', '新品', '热卖', '中式婚礼', '西式婚礼', '伴手礼']
+function toggleQuickTag(t) {
+  const i = form.tags.indexOf(t)
+  if (i >= 0) form.tags.splice(i, 1)
+  else if (form.tags.length < 10) form.tags.push(t)
+}
 
 // 偏移状态（拖拽编辑器核心 state）
 const offsets = reactive({})
@@ -649,7 +777,7 @@ const removeArchiveItem = (i) => { archive.items.splice(i, 1) }
 
 const posterLineHints = ['第 1 行：主标题', '第 2 行：英文副标题', '第 3 行：一句短句', '第 4 行：一句短句']
 const posters = ref([])   // [{ url, lines: ['','','',''] }]
-const addPoster = () => { if (posters.value.length < 2) posters.value.push({ url: '', lines: ['', '', '', ''] }) }
+const addPoster = () => { if (posters.value.length < 4) posters.value.push({ url: '', lines: ['', '', '', ''] }) }
 const removePoster = (i) => { posters.value.splice(i, 1) }
 
 const brandIdea = ref('')
@@ -707,6 +835,9 @@ function buildPackageContent() {
       .map((po) => ({ url: po.url, lines: (po.lines || []).slice(0, 4).map((x) => String(x || '').trim()) })),
     brand_idea: String(brandIdea.value || '').trim(),
     after_sale: String(afterSale.value || '').trim(),
+    // 未央 2026-12-30 · 分层编辑稿：毛玻璃手选色（空=自动取首图主色）+ 四宫格图上标注
+    frost_color: frostColor.value || '',
+    grid_labels: [...gridLabels].map((x) => String(x || '').trim()),
   }
 }
 
@@ -1281,7 +1412,9 @@ watch(
     JSON.stringify(posters.value),
     feedbackText.value,
     brandIdea.value,
-    afterSale.value
+    afterSale.value,
+    frostColor.value,
+    JSON.stringify([...gridLabels])
   ],
   () => triggerAutoSave(),
   { deep: false }
@@ -1415,6 +1548,8 @@ function autoSaveToLocal() {
         feedbackText: feedbackText.value,
         brandIdea: brandIdea.value,
         afterSale: afterSale.value,
+        frostColor: frostColor.value,
+        gridLabels: [...gridLabels],
         savedAt: Date.now()
       }
       localStorage.setItem(DRAFT_LOCAL_KEY, JSON.stringify(draft))
@@ -1518,6 +1653,8 @@ function onPreview() {
     watermarkEnabled: watermarkEnabled.value,
     // 未央 2026-12-29 · 套餐化字段（预览与发布共用同一批数据）
     ...buildPackageContent(),
+    frostColor: frostColor.value,
+    gridLabels: [...gridLabels],
     feedback: { text: String(feedbackText.value || '').trim(), images: [] },
     faqs: faqs.value.map((f) => ({ q: (f.q || '').trim(), a: (f.a || '').trim() })).filter((f) => f.q && f.a),
     savedAt: Date.now()
@@ -1570,7 +1707,7 @@ async function onPublish() {
       review_text: reviewText.value || '',
       // 未央 2026-12-29 · 套餐化改版字段（套餐版本 / 搭配寓意档案 / 海报 / 品牌理念 / 售后备注 / 买家反馈）
       ...buildPackageContent(),
-      review_image_id: (imgs[9] && imgs[9].id) || undefined,
+      review_image_id: (imgs[8] && imgs[8].id) || undefined,  // 未央 2026-12-30 · 图9=联盟点评配图
       feedback: { text: String(feedbackText.value || '').trim(), images: [] },
       faqs: faqs
         .map((f) => ({ q: (f.q || '').trim(), a: (f.a || '').trim() }))

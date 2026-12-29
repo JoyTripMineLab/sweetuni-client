@@ -176,6 +176,7 @@
               :style="img ? { backgroundImage: `url(${img})` } : {}"
             >
               <span v-if="!img" class="pd-grid4-empty">细节图 {{ i + 1 }}</span>
+              <span v-if="img && gridLabelAt(i)" class="pd-grid4-label">{{ gridLabelAt(i) }}</span>
             </div>
           </div>
         </section>
@@ -299,6 +300,7 @@
           <div class="pd-kicker">{{ moduleProp('M11_brand', 'kicker', 'SWEET ALLIANCE') }}</div>
           <h2 class="pd-h2">{{ moduleProp('M11_brand', 'heading', '品牌理念') }}</h2>
           <div class="pd-brand-card">
+            <div class="pd-brand-logo"><img src="@/assets/520_logo.jpg" alt="520.baby 甜蜜联盟" /></div>
             <p v-if="data.brandIdea" class="pd-brand-idea-line">“{{ data.brandIdea }}”</p>
             <p class="pd-brand-text">520.baby 甜蜜联盟 —— 喜事文化的甜蜜经济平台。把各地线下的喜事商家、民俗手艺人与新人连在一起：作品与服务的展示、同城筛选、私信引荐，让喜气的传承被看见。</p>
             <p class="pd-brand-text">「和合计划」以和为贵、以合为美：一件手捧花、一份伴手礼，都承载着一场喜事里最郑重的心意。</p>
@@ -557,6 +559,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { extractTint, lightenRgb, hexToRgbString, frostGradient } from '../utils/imageTint'
 
 // P2-4X Phase 2 · 未央 2026-10-13
 // 真实数据接入:用 /api/good-items/:id/full 端点
@@ -783,6 +786,9 @@ function mapDetailV2(payload) {
     youMayLike: (Array.isArray(payload.recommend) ? payload.recommend : []).map((r) => ({ id: r.id, name: r.name || '', priceRange: r.priceRange || '', image: r.image || '' })),
     tryonViews: [],
     tryonSource: null,
+    // 未央 2026-12-30 · 分层编辑稿新增：毛玻璃手选色（空=自动取首图主色）、四宫格图上标注
+    frostColor: c.frost_color || '',
+    gridLabels: (Array.isArray(c.grid_labels) ? c.grid_labels : []).slice(0, 4).map((x) => (x == null ? '' : String(x))),
     _bannerUrls: banner,
     _promoUrl: promo,
     _quadUrls: grid4,
@@ -1061,6 +1067,12 @@ const introParagraphs = computed(() => {
     .filter(Boolean)
 })
 
+// 四宫格图上标注（未央 2026-12-30）：对应 content.grid_labels，空则不显示
+const gridLabelAt = (i) => {
+  const list = (data.value && data.value.gridLabels) || []
+  return list[i] || ''
+}
+
 const reviewCountText = computed(() => {
   const n = ((data.value && data.value.reviews) || []).length
   return n ? `${n} 条` : '暂无评价'
@@ -1154,107 +1166,11 @@ const bannerFallback = (i) => {
   return sets[i % sets.length]
 }
 
-// 颜色工具：把 'r,g,b' 往白色方向提亮 k（0-1）
-const lightenRgb = (rgb, k) =>
-  String(rgb)
-    .split(',')
-    .map((v) => Math.round(Number(v) + (255 - Number(v)) * k))
-    .join(',')
-
-// 黄色框毛玻璃渐变：跟随 Banner 主色动态生成（不写死色值）
+// 黄色框毛玻璃渐变：手选色（content.frost_color）优先，否则跟随 Banner 首图主色（未央 2026-12-30）
 const frostStyle = computed(() => {
-  const base = bannerTint.value || '214,226,206'
-  const c1 = lightenRgb(base, 0.46)
-  const c2 = lightenRgb(base, 0.78)
-  return {
-    // 2026-11-07：降低不透明度让主图透上来，才看得出「毛玻璃」而不是一条实色带
-    background: `linear-gradient(180deg, rgba(${c1},0.60) 0%, rgba(${c2},0.78) 52%, rgba(255,252,249,0.97) 100%)`,
-  }
+  const manual = hexToRgbString(data.value && data.value.frostColor)
+  return { background: frostGradient(manual || bannerTint.value) }
 })
-
-// RGB → HSL → RGB：只提饱和度，不动色相（毛玻璃底色要「像主图」而不是「像水泥」）
-function boostSaturation({ r, g, b }, factor = 1.7) {
-  const R = r / 255, G = g / 255, B = b / 255
-  const mx = Math.max(R, G, B), mn = Math.min(R, G, B)
-  const l = (mx + mn) / 2
-  let h = 0, s = 0
-  if (mx !== mn) {
-    const d = mx - mn
-    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn)
-    if (mx === R) h = ((G - B) / d + (G < B ? 6 : 0)) / 6
-    else if (mx === G) h = ((B - R) / d + 2) / 6
-    else h = ((R - G) / d + 4) / 6
-  }
-  s = Math.min(0.55, Math.max(0.2, s * factor))   // 太低发灰，太高发荧光
-  const hue2rgb = (p0, q0, t) => {
-    let t2 = t
-    if (t2 < 0) t2 += 1
-    if (t2 > 1) t2 -= 1
-    if (t2 < 1 / 6) return p0 + (q0 - p0) * 6 * t2
-    if (t2 < 1 / 2) return q0
-    if (t2 < 2 / 3) return p0 + (q0 - p0) * (2 / 3 - t2) * 6
-    return p0
-  }
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s
-  const p0 = 2 * l - q
-  return {
-    r: hue2rgb(p0, q, h + 1 / 3) * 255,
-    g: hue2rgb(p0, q, h) * 255,
-    b: hue2rgb(p0, q, h - 1 / 3) * 255,
-  }
-}
-
-// 从图片动态取主色（同源图片走 canvas；跨域/失败一律回落默认淡色）
-function extractTint(url) {
-  return new Promise((resolve) => {
-    if (!url) return resolve('')
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => {
-      try {
-        const size = 24
-        const cv = document.createElement('canvas')
-        cv.width = size
-        cv.height = size
-        const ctx = cv.getContext('2d')
-        ctx.drawImage(img, 0, 0, size, size)
-        const d = ctx.getImageData(0, 0, size, size).data
-        // 主色提取：按色相分桶 + 饱和度加权，避免主图偏白时取到「死白」而回落写死色
-        const bins = new Map()
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] < 128) continue
-          const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2]
-          const mx = Math.max(r0, g0, b0), mn = Math.min(r0, g0, b0)
-          if (mx < 60) continue                              // 过暗区域（夜景/阴影）会把主色拉成灰黑
-          const sat = mx === 0 ? 0 : (mx - mn) / mx
-          if (sat < 0.12) continue                           // 近灰/近白，不参与主色
-          let hue = 0
-          const dl = mx - mn
-          if (mx === r0) hue = ((g0 - b0) / dl + (g0 < b0 ? 6 : 0)) * 60
-          else if (mx === g0) hue = ((b0 - r0) / dl + 2) * 60
-          else hue = ((r0 - g0) / dl + 4) * 60
-          const key = Math.floor(hue / 30) % 12                  // 12 个色相桶
-          const cur = bins.get(key) || { r: 0, g: 0, b: 0, w: 0 }
-          const w = sat * (0.4 + mx / 255)                   // 饱和度 + 亮度共同加权，越鲜明越代表主色
-          cur.r += r0 * w; cur.g += g0 * w; cur.b += b0 * w; cur.w += w
-          bins.set(key, cur)
-        }
-        let best = null
-        for (const v of bins.values()) if (!best || v.w > best.w) best = v
-        if (!best || !best.w) return resolve('')
-        // 取到的主色往往是「照片平均色」，饱和度偏低（灰扑扑）——
-        // 这里只做色相保真、饱和度提纯，让毛玻璃层读得出主图气质（不写死任何色值）
-        const avg = { r: best.r / best.w, g: best.g / best.w, b: best.b / best.w }
-        const boosted = boostSaturation(avg, 1.75)
-        resolve(`${Math.round(boosted.r)},${Math.round(boosted.g)},${Math.round(boosted.b)}`)
-      } catch (e) {
-        resolve('')
-      }
-    }
-    img.onerror = () => resolve('')
-    img.src = url
-  })
-}
 
 // 图片可用性探测：后台若填了失效地址（如已下线的 CDN），不让页面留白块，
 // 探测失败的直接剔除，交给空态占位（2026-11-07）
@@ -1383,6 +1299,8 @@ const loadData = async () => {
             feedback: draft.feedback || {},
             after_sale: draft.afterSale || '',
             brand_idea: draft.brandIdea || '',
+            frost_color: draft.frostColor || '',
+            grid_labels: draft.gridLabels || [],
           },
           derived: { banner, promo, grid4, review },
           goods: { nickname: '', view_count: 0 },
@@ -2686,6 +2604,14 @@ onUnmounted(() => {
   background: linear-gradient(150deg, #F7F3EE, #EFE8DF);
 }
 .pd-grid4-empty { font-size: 12px; color: #b6ada2; }
+.pd-grid4-label {
+  position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px);
+  padding: 2px 8px; border-radius: 999px;
+  background: rgba(28, 28, 30, 0.46); color: rgba(255, 255, 255, 0.94);
+  font-size: 11px; line-height: 18px; letter-spacing: 0.3px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 
 /* ===== 档案 / 官方点评 / 常见问答 / 相似商品（2026-11-07 · 对齐香水时代 F3-F5 帧）===== */
 .pd-kicker {
@@ -2758,6 +2684,8 @@ onUnmounted(() => {
 .pd-fb-img { width: 88px; height: 88px; border-radius: 10px; background: #f1eeea center/cover no-repeat; }
 .pd-brand-idea { padding: 8px 16px 4px; }
 .pd-brand-card { background: #faf7f2; border-radius: 14px; padding: 16px; margin-top: 8px; }
+.pd-brand-logo { display: flex; justify-content: center; margin-bottom: 12px; }
+.pd-brand-logo img { height: 34px; width: auto; border-radius: 6px; display: block; }
 .pd-brand-idea-line { font-size: 15px; color: #8a6a44; line-height: 24px; margin: 0 0 10px; }
 .pd-brand-text { font-size: 12.5px; color: #6f665c; line-height: 21px; margin: 0 0 8px; }
 .pd-brand-text:last-child { margin-bottom: 0; }
