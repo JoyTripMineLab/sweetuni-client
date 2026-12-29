@@ -18,6 +18,7 @@
       :src="src"
       class="draggable-img__el"
       :style="imgStyle"
+      alt=""
       draggable="false"
       @load="onImgLoad"
       @dragstart.prevent

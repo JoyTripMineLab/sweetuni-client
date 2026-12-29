@@ -17,7 +17,7 @@
     <div class="gi-pv-hero">
       <div class="gi-pv-hero-track" :style="{ transform: `translateX(-${heroIdx * 100}%)` }">
         <div v-for="(img, i) in images" :key="i" class="gi-pv-hero-slide">
-          <img :src="img" />
+          <img :src="img" alt="商品图片" />
         </div>
       </div>
       <div v-if="images.length > 1" class="gi-pv-hero-dots">
@@ -105,7 +105,7 @@
       <h3 class="gi-pv-sec-title"><span class="gi-pv-sec-bar"></span>推荐商品</h3>
       <div class="gi-pv-product-card">
         <div class="gi-pv-product-img">
-          <img v-if="images[0]" :src="images[0]" />
+          <img v-if="images[0]" :src="images[0]" alt="商品主图" />
         </div>
         <div class="gi-pv-product-info">
           <div class="gi-pv-product-name">{{ draft.title }}</div>

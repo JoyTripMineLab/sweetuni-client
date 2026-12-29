@@ -142,7 +142,7 @@
               <div v-if="form.venueName" class="card-row">{{ form.venueName }}</div>
             </div>
             <div v-if="form.photos.length" class="card-gallery">
-              <img v-for="(p, i) in form.photos" :key="i" :src="p.content" />
+              <img v-for="(p, i) in form.photos" :key="i" :src="p.content" alt="婚礼照片" />
             </div>
             <div class="card-footer-text">{{ currentText.footer }}</div>
             <div v-if="form.customMessage" class="card-custom-msg">{{ form.customMessage }}</div>

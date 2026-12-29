@@ -35,7 +35,7 @@
         @click="onRestore(d)"
       >
         <div class="gi-d-card-imgs">
-          <img v-for="(img, i) in d.previewImgs" :key="i" :src="img" />
+          <img v-for="(img, i) in d.previewImgs" :key="i" :src="img" alt="草稿预览图" />
           <div v-if="d.previewImgs.length === 0" class="gi-d-no-img">无图</div>
         </div>
         <div class="gi-d-card-body">

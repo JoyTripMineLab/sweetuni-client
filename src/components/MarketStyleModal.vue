@@ -10,7 +10,7 @@
   <div v-if="show" class="modal-mask" @click.self="$emit('close')">
     <div class="modal-overlay" @click="$emit('close')"></div>
     <div class="modal-sheet show">
-      <button class="modal-close" @click="$emit('close')">×</button>
+      <button class="modal-close" aria-label="关闭" @click="$emit('close')">×</button>
       <div class="modal-title">{{ title }}</div>
       <div class="style-grid">
         <button

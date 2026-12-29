@@ -417,10 +417,10 @@
     <!-- 沐燊 7/13 01:42 全屏图片预览 Modal -->
     <transition name="gi-fade">
       <div v-if="previewIdx >= 0" class="gi-preview-modal" @click.self="closePreview">
-        <button class="gi-preview-close" @click="closePreview">×</button>
+        <button class="gi-preview-close" aria-label="关闭预览" @click="closePreview">×</button>
         <div class="gi-preview-counter">{{ previewIdx + 1 }} / 10</div>
         <div class="gi-preview-stage" @click="onPreviewStageClick">
-          <img v-if="images[previewIdx]" :src="images[previewIdx]" class="gi-preview-img" />
+          <img v-if="images[previewIdx]" :src="images[previewIdx]" class="gi-preview-img" alt="商品图片预览" />
         </div>
         <div class="gi-preview-thumbs">
           <div
@@ -430,7 +430,7 @@
             :class="{ active: previewIdx === img.idx }"
             @click="previewIdx = img.idx"
           >
-            <img :src="img.src" />
+            <img :src="img.src" alt="商品图片" />
           </div>
         </div>
         <div class="gi-preview-hint">点击左侧 ‹ 右侧 › · 点空白关闭</div>
