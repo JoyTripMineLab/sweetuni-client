@@ -166,7 +166,7 @@
           :style="{ height: cardHeight(idx) + 'px' }"
           @click="onAlbumCardClick(item)"
         >
-          <img v-if="item.image" :src="item.image" class="pc-wf-img" />
+          <img v-if="item.image" :src="item.image" class="pc-wf-img" alt="作品图片" />
           <div v-else class="pc-wf-placeholder">
             <span class="pc-wf-emoji">{{ albumEmoji(idx) }}</span>
           </div>
@@ -181,7 +181,7 @@
       <!-- 模式 2: 我的喜事 (甜蜜集市瀑布流卡片 · 图文/纯文字) -->
       <div v-else-if="currentTab === 'joy'" id="pc-joy-list">
         <div v-for="item in joyItems" :key="item.id" class="pc-joy-card" @click="onJoyCardClick(item)">
-          <img v-if="item.cover" :src="item.cover" class="pc-joy-img" />
+          <img v-if="item.cover" :src="item.cover" class="pc-joy-img" alt="喜事封面图" />
           <div v-else class="pc-joy-text-only">
             <div class="pc-joy-quote">"</div>
             <div class="pc-joy-text-content">{{ item.content || item.title }}</div>
@@ -251,8 +251,8 @@
         </div>
         <div v-if="publishForm.images.length" class="pc-publish-preview">
           <div v-for="(img, idx) in publishForm.images" :key="idx" class="pc-publish-thumb-wrap">
-            <img :src="img" class="pc-publish-thumb" />
-            <button class="pc-publish-thumb-del" @click="publishForm.images.splice(idx, 1)">×</button>
+            <img :src="img" class="pc-publish-thumb" alt="发布图片" />
+            <button class="pc-publish-thumb-del" aria-label="删除图片" @click="publishForm.images.splice(idx, 1)">×</button>
           </div>
         </div>
         <div class="pc-publish-hint">

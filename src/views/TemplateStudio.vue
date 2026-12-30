@@ -83,7 +83,7 @@
                   <input v-model="it[lf.k]" :placeholder="lf.label" />
                   <button v-if="isImg(lf.k)" class="up-btn" @click="pickImg(it, lf.k)">上传</button>
                 </template>
-                <button class="del" @click="b.items.splice(j, 1)">×</button>
+                <button class="del" aria-label="删除" @click="b.items.splice(j, 1)">×</button>
               </div>
               <button class="add-row" @click="addItem(b)">+ 添加一项</button>
             </div>
