@@ -509,6 +509,9 @@
     <!-- 登录弹窗 · 沐燊 7/7 加 · 头像点击 / 路由拦截统一入口 -->
     <LoginDialog v-model:show="showLoginDialog" @success="onLoginSuccess" />
 
+    <!-- 2027 跨年首弹公告（横版）· 未央 2026-12-31 -->
+    <NewYearPopup v-model:show="showNewYearPopup" />
+
     <!-- 城市选择弹窗 -->
     <van-popup v-model:show="showCityPicker" position="bottom">
       <van-picker
@@ -568,6 +571,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useCity } from '../composables/useCity'
 import { showToast, showConfirmDialog } from 'vant'
 import FortuneDialog from '../components/FortuneDialog.vue'
+import NewYearPopup from '../components/NewYearPopup.vue'  // 未央 2026-12-31 · 2027 跨年横版首弹公告
 import LoginDialog from '../components/LoginDialog.vue'
 import BlissHubSheet from '../components/BlissHubSheet.vue'  // 沐燊 7/12 · 喜盟抽屉(7 选项)
 import WeddingToolIcon from '../components/WeddingToolIcon.vue'  // 2026-12-17 19:03 沐燊：喜事工具栏线稿图标(镂空/选中填充)
@@ -637,6 +641,20 @@ onMounted(() => {
   window.addEventListener('bliss-hub:scroll-to-bliss', scrollToBlissSection)
 })
 const showLoginDialog = ref(false) // 沐燊 7/7 加 · 登录弹窗控制
+
+// 2027 跨年首弹公告 · 每天最多弹一次 · 2027-01-04 00:00 后自动停用
+const showNewYearPopup = ref(false)
+const NEW_YEAR_POPUP_KEY = 'ny2027_popup_last'
+function maybeShowNewYearPopup() {
+  try {
+    const now = new Date()
+    if (now.getTime() >= new Date(2027, 0, 4, 0, 0, 0).getTime()) return
+    const today = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
+    if (localStorage.getItem(NEW_YEAR_POPUP_KEY) === today) return
+    localStorage.setItem(NEW_YEAR_POPUP_KEY, today)
+    setTimeout(() => { showNewYearPopup.value = true }, 700)
+  } catch (e) { /* 隐私模式/存储不可用时静默跳过 */ }
+}
 
 // 2026-12-17 沐燊：中央囍按钮取消弹窗，直接进入 v1 好物发布页（商品发布链路）
 function goMerchant() {
@@ -939,6 +957,7 @@ function onSubCarouselClick(slide) {
 }
 
 onMounted(() => {
+  maybeShowNewYearPopup()
   startStack3dAuto()
   
   if (stack3dWrap.value) {
