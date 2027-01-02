@@ -3,7 +3,7 @@
 // 所有随机来自 seed，同 seed 同结果（重掷 = 换 seed）
 
 import { FILM_PACES } from '../data/film-libraries'
-import { FILM_LENS_GROUPS, FILM_CUTS, FILM_QUICK_CUTS, FILM_ENDINGS } from '../data/film-lens'
+import { FILM_LENS_GROUPS, FILM_CUTS, FILM_QUICK_CUTS, FILM_ENDINGS, FILM_CUTS_WEDDING, FILM_QUICK_CUTS_WEDDING, FILM_ENDINGS_WEDDING } from '../data/film-lens'
 
 // 极简确定性 hash（32 位）
 export function hashSeed(str) {
@@ -77,11 +77,11 @@ function beatOf(seg, i) {
 }
 
 // 主角替换：对齐参考站 DL（顺序也照它：先小羊，再蹄四个，再蹄，再毛/角/布料，最后两只羊）
-// 只有填了主角名才换词；小羊主角（新春）原样保留
+// 严格对齐参考站：主角名为空时不替换；小羊主角（新春模板）原样保留
 export function swapHero(text, heroName, isLamb) {
   if (!text) return ''
-  const who = String(heroName == null ? '' : heroName).trim() || '新人'
-  if (isLamb) return String(text)
+  const who = String(heroName == null ? '' : heroName).trim()
+  if (isLamb || !who) return String(text)
   return String(text)
     .replaceAll('小羊', () => who)
     .replace(/蹄尖/g, '指尖').replace(/两蹄/g, '双手').replace(/前蹄/g, '手')
@@ -106,9 +106,10 @@ export function normalizePunct(s) {
   return String(s || '').trim().replace(ENDING_RE, '')
 }
 
-function bankOf(fxIdx) {
-  if (fxIdx < 0) return { name: '剧情衔接', items: FILM_QUICK_CUTS }
-  return FILM_CUTS[fxIdx] || null
+function bankOf(fxIdx, isLamb) {
+  const cuts = isLamb ? FILM_CUTS : FILM_CUTS_WEDDING
+  if (fxIdx < 0) return { name: '剧情衔接', items: isLamb ? FILM_QUICK_CUTS : FILM_QUICK_CUTS_WEDDING }
+  return cuts[fxIdx] || null
 }
 
 // 生成全部镜头
@@ -121,8 +122,10 @@ export function buildShots({ template, duration = 30, chapters = 8, shots = 16, 
   const group = FILM_LENS_GROUPS[Math.max(0, Math.min(FILM_LENS_GROUPS.length - 1, lens || 0))]
   const moveOrder = shuffle(group ? group.moves : [], hashSeed(String(seed) + ':lens'))
   const fxList = (fx && fx.length ? fx : [-1]).slice()
-  const bankOrder = shuffle(fxList.map(bankOf).filter(Boolean), hashSeed(String(seed) + ':fx'))
-  const endText = end > 0 ? (FILM_ENDINGS[end] && FILM_ENDINGS[end].text) || '' : ''
+  const quickCuts = isLamb ? FILM_QUICK_CUTS : FILM_QUICK_CUTS_WEDDING
+  const endings = isLamb ? FILM_ENDINGS : FILM_ENDINGS_WEDDING
+  const bankOrder = shuffle(fxList.map((v) => bankOf(v, isLamb)).filter(Boolean), hashSeed(String(seed) + ':fx'))
+  const endText = end > 0 ? (endings[end] && endings[end].text) || '' : ''
   const endBody = endText === '__REGION_ENDING__' ? ((region && region.ending) || '') : endText
 
   const raw = []
@@ -141,10 +144,10 @@ export function buildShots({ template, duration = 30, chapters = 8, shots = 16, 
         if (endBody) beat = endBody
       } else if (bankOrder.length) {
         const bank = bankOrder[idx % bankOrder.length]
-        const items = bank.items && bank.items.length ? bank.items : FILM_QUICK_CUTS
+        const items = bank.items && bank.items.length ? bank.items : quickCuts
         trans = items[Math.floor(idx / bankOrder.length) % items.length] || ''
       } else {
-        trans = FILM_QUICK_CUTS[idx % FILM_QUICK_CUTS.length] || ''
+        trans = quickCuts[idx % quickCuts.length] || ''
       }
       raw.push({
         idx: key, chapter: c + 1, chapterLabel: seg.label || '未命名段落',
@@ -232,9 +235,8 @@ export function composePrompt(state) {
   } = state
 
   const who = String(heroName || '').trim()
-  const lookText = who
-    ? String(look || '').replace('细腻毛绒质感', '真实材质细节')
-    : String(look || '')
+  // 词表隔离：婚礼（非小羊）一律用真实材质细节，不出现毛绒
+  const lookText = isLamb ? String(look || '') : String(look || '').replace('细腻毛绒质感', '真实材质细节')
   const roleText = heroDesc && heroDesc.trim()
     ? heroDesc.trim()
     : (who ? '主角始终为' + who + '，保持外貌、体型、服装与运动方式一致。' : role || '')

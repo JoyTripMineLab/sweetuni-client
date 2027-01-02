@@ -167,6 +167,21 @@ export const FILM_CUTS = [
   }
 ]
 
+// 婚礼独立词表：小羊版（上方）与婚礼版严格隔离，婚礼输出不出现任何羊/蹄/毛绒用词
+const WEDDING_TEXT = {
+  '抬蹄时切，下一景接住落点': '抬步时切，下一景接住落点',
+  '贴地穿过小羊两脚之间，从远端抬升': '贴地穿过新人双脚之间，从远端抬升',
+  '卷毛纤维逐根绷直，织成下一景的纹理': '衣料纤维逐根绷直，织成下一景的纹理',
+  '小羊挤到镜头前，毛绒遮住画面再退开': '新人挤到镜头前，衣摆遮住画面再退开',
+  '从小羊视线反打': '从新人视线反打',
+  '借小羊短暂出画藏切点': '借新人短暂出画藏切点',
+  '小羊以为拍完了，松了一口气，刚摆好的造型立刻散开；发现还在拍，又悄悄挺直腰': '新人以为拍完了，松了一口气，刚摆好的造型立刻散开；发现还在拍，又悄悄挺直腰',
+  '镜头越过小羊肩头拉到极远处，最后只剩微小的身影和一层环境声': '镜头越过新人肩头拉到极远处，最后只剩微小的身影和一层环境声',
+  '小羊回头那一刻定格，相纸从底边显影，四周保留现场余音': '新人回头那一刻定格，相纸从底边显影，四周保留现场余音',
+}
+const toWedding = (t) => WEDDING_TEXT[t] || t
+export const FILM_CUTS_WEDDING = FILM_CUTS.map((c) => ({ name: c.name, items: c.items.map(toWedding) }))
+
 // 转场 chips：剧情衔接(-1＝走顺切库) + 6 类（值＝FILM_CUTS 下标）
 export const FILM_CUT_CHIPS = [{ value: -1, name: '剧情衔接' }].concat(FILM_CUTS.map((c, i) => ({ value: i, name: c.name })))
 
@@ -188,6 +203,8 @@ export const FILM_QUICK_CUTS = [
  "中心构图接偏心构图，留出运动空间",
  "跟随上一镜的运动轨迹转向"
 ]
+
+export const FILM_QUICK_CUTS_WEDDING = FILM_QUICK_CUTS.map(toWedding)
 
 export const FILM_ENDINGS = [
   {
@@ -215,3 +232,5 @@ export const FILM_ENDINGS = [
     "text": "小羊回头那一刻定格，相纸从底边显影，四周保留现场余音"
   }
 ]
+
+export const FILM_ENDINGS_WEDDING = FILM_ENDINGS.map((e) => ({ ...e, text: toWedding(e.text) }))
