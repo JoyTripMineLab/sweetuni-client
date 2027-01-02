@@ -3,6 +3,7 @@
 import { reactive, watch } from 'vue'
 import { FILM_TEMPLATES, FILM_PRO_PACKS } from '../data/film-templates'
 import { FILM_ROLES, FILM_THEMES, FILM_LOOK } from '../data/film-libraries'
+import { FILM_LENS_GROUPS } from '../data/film-lens'
 import { buildShots, composePrompt, validateParams, paceOf } from '../utils/filmPromptBuilder'
 
 const KEY = 'sweet_studio_v1'
@@ -91,6 +92,9 @@ export function createWork(templateId) {
     customText: '',
     status: '草稿',
     versions: [],
+    lens: 0,
+    fx: [],
+    end: 0,
     createdAt: nowIso(),
     updatedAt: nowIso(),
   }
@@ -103,7 +107,7 @@ export function createWork(templateId) {
 
 export function defaultRegion(isNewYear) {
   const p = FILM_THEMES.find((x) => x.code === (isNewYear ? 'theme-newyear' : 'theme-cn')) || FILM_THEMES[0]
-  return { code: p.code, name: p.name, level: 'theme', culture: p.culture, costume: p.costume, route: p.route, flavor: p.flavor, custom: p.custom, camera: p.camera }
+  return { code: p.code, name: p.name, level: 'theme', culture: p.culture, costume: p.costume, route: p.route, flavor: p.flavor, custom: p.custom, camera: p.camera, ending: isNewYear ? '收在门口的红灯笼与春联，画面留白给拜年吉语' : '收在两人并肩的红毯尽头，画面留白给喜字' }
 }
 
 export function rebuildShots(work) {
@@ -118,6 +122,11 @@ export function rebuildShots(work) {
     locked: work.locked || {},
     manual: work.manual || {},
     salt: work.salt || {},
+    lens: work.lens || 0,
+    fx: work.fx || [],
+    end: work.end || 0,
+    heroName: (work.hero && work.hero.name) || '',
+    region: work.region || null,
   })
 }
 
@@ -138,7 +147,11 @@ export function promptOf(work) {
     title: work.title,
     duration: work.duration,
     ratio: work.ratio,
-    pace: paceOf(work.chapters, work.shots),
+    lensName: (FILM_LENS_GROUPS[work.lens || 0] || FILM_LENS_GROUPS[0]).name,
+    path: '',
+    desc: '',
+    chapters: work.chapters,
+    shotsCount: work.shots,
     heroName: work.hero.name || '',
     heroDesc: work.hero.desc,
     role: '',
@@ -160,6 +173,7 @@ export function snapshot(work, name) {
     data: JSON.parse(JSON.stringify({
       title: work.title, duration: work.duration, ratio: work.ratio,
       chapters: work.chapters, shots: work.shots, seed: work.seed,
+      lens: work.lens || 0, fx: work.fx || [], end: work.end || 0,
       hero: work.hero, region: work.region, mustShots: work.mustShots,
       note: work.note, locked: work.locked, manual: work.manual,
       salt: work.salt, customMode: work.customMode, customText: work.customText,

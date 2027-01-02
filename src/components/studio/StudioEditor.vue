@@ -42,6 +42,22 @@
           <div class="slider-head"><span>镜头数</span><b>{{ work.shots }}</b></div>
           <input type="range" :min="work.chapters" :max="maxShots" :value="work.shots" @input="setShots(+$event.target.value)" />
         </div>
+        <div class="two-sel">
+          <label class="lab">运镜偏好
+            <select class="sel" :value="work.lens || 0" @change="setLens(+$event.target.value)">
+              <option v-for="(g, i) in lensGroups" :key="g.name" :value="i">{{ g.name }}</option>
+            </select>
+          </label>
+          <label class="lab">结尾方式
+            <select class="sel" :value="work.end || 0" @change="setEnd(+$event.target.value)">
+              <option v-for="(e, i) in endings" :key="e.name" :value="i">{{ e.name }}</option>
+            </select>
+          </label>
+        </div>
+        <div class="ctl-title">转场方式 <small>可多选，不选走顺切</small></div>
+        <div class="chips">
+          <button v-for="(c, i) in cutGroups" :key="c.name" class="chip" :class="{ on: (work.fx || []).includes(i) }" @click="toggleFx(i)">{{ c.name }}</button>
+        </div>
         <div class="p-foot">当前：{{ work.chapters }} 段 · {{ work.shots }} 镜 · 模板《{{ work.templateName }}》</div>
       </section>
 
@@ -187,9 +203,13 @@ import { composePrompt, paceOf, validateParams } from '../../utils/filmPromptBui
 import {
   FILM_RATIOS, FILM_PACES, FILM_THEMES, FILM_ROLES, FILM_REGIONS, FILM_WORK_STATUS, FILM_LOOK,
 } from '../../data/film-libraries'
+import { FILM_LENS_GROUPS, FILM_CUTS, FILM_ENDINGS } from '../../data/film-lens'
 
 const ratios = FILM_RATIOS
 const paces = FILM_PACES
+const lensGroups = FILM_LENS_GROUPS
+const cutGroups = FILM_CUTS
+const endings = FILM_ENDINGS
 const themes = FILM_THEMES
 const presets = FILM_ROLES
 const statuses = FILM_WORK_STATUS
@@ -207,6 +227,7 @@ const dims = [
   { key: 'flavor', label: '地方风味' },
   { key: 'custom', label: '民俗现场' },
   { key: 'camera', label: '标志运镜' },
+  { key: 'ending', label: '结尾设定' },
 ]
 
 const work = computed(() => currentWork())
@@ -285,6 +306,13 @@ function setChapters(n) {
   touch(work.value)
 }
 function setShots(n) { work.value.shots = n; touch(work.value) }
+function setLens(i) { work.value.lens = i; touch(work.value) }
+function setEnd(i) { work.value.end = i; touch(work.value) }
+function toggleFx(i) {
+  const a = work.value.fx || []
+  work.value.fx = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i)
+  touch(work.value)
+}
 
 function setDim(key, val) { work.value.region[key] = val; touch(work.value) }
 function applyNode(node) {
@@ -386,7 +414,9 @@ function promptFromVersion(id) {
   if (!v) return ''
   const d = v.data
   return composePrompt({
-    title: d.title, duration: d.duration, ratio: d.ratio, pace: paceOf(d.chapters, d.shots),
+    title: d.title, duration: d.duration, ratio: d.ratio,
+    lensName: (lensGroups[d.lens || 0] || lensGroups[0]).name,
+    chapters: d.chapters, shotsCount: d.shots,
     heroName: d.hero && d.hero.name, heroDesc: d.hero && d.hero.desc, role: '',
     look: FILM_LOOK.film, region: d.region, mustShots: d.mustShots || [], note: d.note || '',
     shots: d.shotsData || [], shotsText: d.customMode ? (d.customText || '') : '',
@@ -426,6 +456,8 @@ function fmt(iso) {
 .inp.short { max-width: 110px; }
 .area { width: 100%; border: 1px solid #eddcd4; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.6; color: #3a2b26; outline: none; background: #fffaf8; font-family: inherit; resize: vertical; }
 .area.big { margin-bottom: 8px; }
+.two-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+.two-sel .lab { display: flex; flex-direction: column; gap: 4px; }
 .ctl-title { font-size: 12px; color: #8a6a5e; margin: 8px 0 6px; }
 .ctl-title small { font-size: 11px; color: #b3a096; margin-left: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
