@@ -167,6 +167,9 @@ export const FILM_CUTS = [
   }
 ]
 
+// 转场 chips：剧情衔接(-1＝走顺切库) + 6 类（值＝FILM_CUTS 下标）
+export const FILM_CUT_CHIPS = [{ value: -1, name: '剧情衔接' }].concat(FILM_CUTS.map((c, i) => ({ value: i, name: c.name })))
+
 export const FILM_QUICK_CUTS = [
  "顺动作切近，看清落点",
  "从小羊视线反打",

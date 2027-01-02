@@ -4,6 +4,7 @@ import { reactive, watch } from 'vue'
 import { FILM_TEMPLATES, FILM_PRO_PACKS } from '../data/film-templates'
 import { FILM_ROLES, FILM_THEMES, FILM_LOOK } from '../data/film-libraries'
 import { FILM_LENS_GROUPS } from '../data/film-lens'
+import { clampPace } from '../utils/filmPromptBuilder'
 import { buildShots, composePrompt, validateParams, paceOf } from '../utils/filmPromptBuilder'
 
 const KEY = 'sweet_studio_v1'
@@ -93,7 +94,7 @@ export function createWork(templateId) {
     status: '草稿',
     versions: [],
     lens: 0,
-    fx: [],
+    fx: [-1],
     end: 0,
     createdAt: nowIso(),
     updatedAt: nowIso(),
@@ -113,6 +114,10 @@ export function defaultRegion(isNewYear) {
 export function rebuildShots(work) {
   const t = findTemplate(work.templateId)
   const tpl = { ...t, segs: t.segs || [] }
+  // 参考站 Rd：段 8–16、镜随片长封顶（wi），越界的旧草稿在这里被夹回
+  const pace = clampPace(work.duration, work.chapters, work.shots)
+  work.chapters = pace.chapters
+  work.shots = pace.shots
   return buildShots({
     template: tpl,
     duration: work.duration,
@@ -123,7 +128,7 @@ export function rebuildShots(work) {
     manual: work.manual || {},
     salt: work.salt || {},
     lens: work.lens || 0,
-    fx: work.fx || [],
+    fx: work.fx || [-1],
     end: work.end || 0,
     heroName: (work.hero && work.hero.name) || '',
     region: work.region || null,
@@ -140,6 +145,14 @@ export function currentWork() {
   return studio.works.find((w) => w.id === studio.currentId) || null
 }
 
+function templateOf(work) {
+  return FILM_TEMPLATES.find((x) => x.id === (work && work.templateId)) || null
+}
+function templateDesc(work) {
+  const t = templateOf(work)
+  return t && t.desc ? t.desc : ''
+}
+
 export function promptOf(work) {
   if (!work) return ''
   const shots = work.shotsData && work.shotsData.length ? work.shotsData : rebuildShots(work)
@@ -149,15 +162,18 @@ export function promptOf(work) {
     ratio: work.ratio,
     lensName: (FILM_LENS_GROUPS[work.lens || 0] || FILM_LENS_GROUPS[0]).name,
     path: '',
-    desc: '',
+    desc: templateDesc(work),
     chapters: work.chapters,
     shotsCount: work.shots,
+    isLamb: templateOf(work) ? templateOf(work).cat === 'newyear' : false,
+    end: work.end || 0,
     heroName: work.hero.name || '',
     heroDesc: work.hero.desc,
     role: '',
     look: FILM_LOOK.film,
     region: work.region,
     mustShots: work.mustShots,
+    mustExtra: work.mustExtra || '',
     note: work.note,
     shots,
     shotsText: work.customMode ? (work.customText || '') : '',
@@ -173,7 +189,7 @@ export function snapshot(work, name) {
     data: JSON.parse(JSON.stringify({
       title: work.title, duration: work.duration, ratio: work.ratio,
       chapters: work.chapters, shots: work.shots, seed: work.seed,
-      lens: work.lens || 0, fx: work.fx || [], end: work.end || 0,
+      lens: work.lens || 0, fx: work.fx || [-1], end: work.end || 0, mustExtra: work.mustExtra || '',
       hero: work.hero, region: work.region, mustShots: work.mustShots,
       note: work.note, locked: work.locked, manual: work.manual,
       salt: work.salt, customMode: work.customMode, customText: work.customText,

@@ -54,9 +54,9 @@
             </select>
           </label>
         </div>
-        <div class="ctl-title">转场方式 <small>可多选，不选走顺切</small></div>
+        <div class="ctl-title">转场方式 <small>剧情衔接默认走顺切库，可再叠 6 类</small></div>
         <div class="chips">
-          <button v-for="(c, i) in cutGroups" :key="c.name" class="chip" :class="{ on: (work.fx || []).includes(i) }" @click="toggleFx(i)">{{ c.name }}</button>
+          <button v-for="c in cutChips" :key="c.value" class="chip" :class="{ on: (work.fx || [-1]).includes(c.value) }" @click="toggleFx(c.value)">{{ c.name }}</button>
         </div>
         <div class="p-foot">当前：{{ work.chapters }} 段 · {{ work.shots }} 镜 · 模板《{{ work.templateName }}》</div>
       </section>
@@ -94,6 +94,9 @@
         <div class="chips">
           <button v-for="m in mustPool" :key="m" class="chip" :class="{ on: work.mustShots.includes(m) }" @click="toggleMust(m)">{{ m }}</button>
         </div>
+        <input class="note-in" placeholder="自己补必拍镜头，用 、或；分隔" :value="work.mustExtra || ''" @input="work.mustExtra = $event.target.value; touch(work)" />
+        <div class="ctl-title">导演补充 <small>写入【导演要求】，可不填</small></div>
+        <textarea class="note-in" rows="2" placeholder="例如：全片暖色，结尾不要字幕" :value="work.note || ''" @input="work.note = $event.target.value; touch(work)"></textarea>
       </section>
 
       <!-- ③ 角色与版本 -->
@@ -199,16 +202,16 @@ import {
   studio, currentWork, createWork, touch, saveStudio, snapshot, applyVersion,
   rebuildShots, promptOf, uid, FILM_TEMPLATES,
 } from '../../composables/useStudioStore'
-import { composePrompt, paceOf, validateParams } from '../../utils/filmPromptBuilder'
+import { composePrompt, paceOf, validateParams, maxShotsOf, clampPace } from '../../utils/filmPromptBuilder'
 import {
   FILM_RATIOS, FILM_PACES, FILM_THEMES, FILM_ROLES, FILM_REGIONS, FILM_WORK_STATUS, FILM_LOOK,
 } from '../../data/film-libraries'
-import { FILM_LENS_GROUPS, FILM_CUTS, FILM_ENDINGS } from '../../data/film-lens'
+import { FILM_LENS_GROUPS, FILM_CUT_CHIPS, FILM_ENDINGS } from '../../data/film-lens'
 
 const ratios = FILM_RATIOS
 const paces = FILM_PACES
 const lensGroups = FILM_LENS_GROUPS
-const cutGroups = FILM_CUTS
+const cutChips = FILM_CUT_CHIPS
 const endings = FILM_ENDINGS
 const themes = FILM_THEMES
 const presets = FILM_ROLES
@@ -235,7 +238,7 @@ const shots = computed(() => (work.value ? work.value.shotsData || [] : []))
 const shotCount = computed(() => shots.value.length) // keep lint quiet
 
 const maxChapters = computed(() => Math.min(16, work.value ? work.value.shots : 16))
-const maxShots = computed(() => (work.value ? Math.min(24, Math.max(work.value.chapters, work.value.duration)) : 24))
+const maxShots = computed(() => (work.value ? maxShotsOf(work.value.duration) : 24))
 
 // 地域选择路径
 const path = ref({ province: '', city: '', venue: '' })
@@ -305,12 +308,18 @@ function setChapters(n) {
   if (work.value.shots < n) work.value.shots = n
   touch(work.value)
 }
-function setShots(n) { work.value.shots = n; touch(work.value) }
+function setShots(n) {
+  const p = clampPace(work.value.duration, work.value.chapters, n)
+  work.value.chapters = p.chapters
+  work.value.shots = p.shots
+  touch(work.value)
+}
 function setLens(i) { work.value.lens = i; touch(work.value) }
 function setEnd(i) { work.value.end = i; touch(work.value) }
 function toggleFx(i) {
-  const a = work.value.fx || []
-  work.value.fx = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i)
+  const a = (work.value.fx || [-1]).slice()
+  const next = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i)
+  work.value.fx = next.length ? next : [-1]
   touch(work.value)
 }
 
@@ -418,7 +427,8 @@ function promptFromVersion(id) {
     lensName: (lensGroups[d.lens || 0] || lensGroups[0]).name,
     chapters: d.chapters, shotsCount: d.shots,
     heroName: d.hero && d.hero.name, heroDesc: d.hero && d.hero.desc, role: '',
-    look: FILM_LOOK.film, region: d.region, mustShots: d.mustShots || [], note: d.note || '',
+    look: FILM_LOOK.film, region: d.region, mustShots: d.mustShots || [], mustExtra: d.mustExtra || '',
+    note: d.note || '', end: d.end || 0,
     shots: d.shotsData || [], shotsText: d.customMode ? (d.customText || '') : '',
   })
 }
@@ -456,6 +466,7 @@ function fmt(iso) {
 .inp.short { max-width: 110px; }
 .area { width: 100%; border: 1px solid #eddcd4; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.6; color: #3a2b26; outline: none; background: #fffaf8; font-family: inherit; resize: vertical; }
 .area.big { margin-bottom: 8px; }
+.note-in { width: 100%; box-sizing: border-box; margin: 6px 0 4px; padding: 8px 10px; border: 1px solid rgba(120,90,60,.22); border-radius: 10px; font-size: 13px; background: #fff; resize: vertical; }
 .two-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
 .two-sel .lab { display: flex; flex-direction: column; gap: 4px; }
 .ctl-title { font-size: 12px; color: #8a6a5e; margin: 8px 0 6px; }
