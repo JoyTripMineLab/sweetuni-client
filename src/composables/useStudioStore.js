@@ -4,6 +4,7 @@ import { reactive, watch } from 'vue'
 import { FILM_TEMPLATES, FILM_PRO_PACKS } from '../data/film-templates'
 import { FILM_ROLES, FILM_THEMES, FILM_LOOK } from '../data/film-libraries'
 import { FILM_LENS_GROUPS } from '../data/film-lens'
+import { FILM_MODES, modeOf, pathOf } from '../data/film-modes'
 import { clampPace } from '../utils/filmPromptBuilder'
 import { buildShots, composePrompt, validateParams, paceOf } from '../utils/filmPromptBuilder'
 
@@ -76,6 +77,8 @@ export function createWork(templateId) {
     title: t.name,
     templateId: t.id,
     templateName: t.name,
+    mode: -1,        // -1 = 用模板自带分镜；0..4 = 创作模式
+    path: 0,
     duration: t.duration,
     ratio: t.ratio,
     chapters: t.chapters,
@@ -99,6 +102,8 @@ export function createWork(templateId) {
     createdAt: nowIso(),
     updatedAt: nowIso(),
   }
+  work.title = titleOf(work)
+  work.titleAuto = true
   work.shotsData = rebuildShots(work)
   studio.works.unshift(work)
   studio.currentId = work.id
@@ -113,7 +118,8 @@ export function defaultRegion(isNewYear) {
 
 export function rebuildShots(work) {
   const t = findTemplate(work.templateId)
-  const tpl = { ...t, segs: t.segs || [] }
+  const mp = work.mode == null || work.mode < 0 ? null : pathOf(work.mode, work.path || 0)
+  const tpl = { ...t, segs: (mp && mp.segs) || t.segs || [] }
   // 参考站 Rd：段 8–16、镜随片长封顶（wi），越界的旧草稿在这里被夹回
   const pace = clampPace(work.duration, work.chapters, work.shots)
   work.chapters = pace.chapters
@@ -140,6 +146,7 @@ export function rebuildShots(work) {
 
 export function touch(work) {
   work.updatedAt = nowIso()
+  if (work.titleAuto !== false && work.mode != null && work.mode >= 0) work.title = titleOf(work)
   work.shotsData = rebuildShots(work)
   saveStudio()
 }
@@ -152,9 +159,64 @@ function templateOf(work) {
   return FILM_TEMPLATES.find((x) => x.id === (work && work.templateId)) || null
 }
 function templateDesc(work) {
+  if (work.mode != null && work.mode >= 0) {
+    const p = pathOf(work.mode, work.path || 0)
+    if (p && p.desc) return p.desc
+  }
   const t = templateOf(work)
   return t && t.desc ? t.desc : ''
 }
+
+export function pathLine(work) {
+  if (!work || work.mode == null || work.mode < 0) return ''
+  const m = modeOf(work.mode)
+  const p = pathOf(work.mode, work.path || 0)
+  return (m.name + ' · ' + p.name)
+}
+
+// 切换创作模式 / 剧情走向（参考站：切走向同时换段模板与默认节奏）
+// 标题行对齐参考站：《主角游地区 · 主题》
+export function titleOf(work) {
+  if (!work || work.mode == null || work.mode < 0) return ((work && work.templateName) || (work && work.title) || '')
+  const m = modeOf(work.mode)
+  const who = (work.hero && work.hero.name) || ''
+  const rn = String((work.region && work.region.name) || '').replace(/(省|市|区)$/, '') || (m.cat === 'newyear' ? '新春' : '喜事')
+  return '《' + (who || (m.cat === 'newyear' ? '小羊' : '新人')) + '游' + rn + ' · ' + m.name + '》'
+}
+
+export function setMode(work, i) {
+  if (i < 0) {
+    work.mode = -1
+    work.path = 0
+    const t = findTemplate(work.templateId)
+    work.chapters = t.chapters
+    work.shots = t.shots
+    if (work.titleAuto !== false) work.title = t.name
+    touch(work)
+    return
+  }
+  work.mode = Math.max(0, Math.min(FILM_MODES.length - 1, i))
+  work.path = 0
+  const md = FILM_MODES[work.mode]
+  const tpl0 = findTemplate(work.templateId)
+  if ((md.cat === 'newyear') !== (tpl0.cat === 'newyear')) work.region = defaultRegion(md.cat === 'newyear')
+  const p = pathOf(work.mode, 0)
+  work.chapters = p.chapters
+  work.shots = p.shots
+  if (work.titleAuto !== false) work.title = titleOf(work)
+  touch(work)
+}
+export function setPath(work, i) {
+  if (work.mode == null || work.mode < 0) return
+  const m = modeOf(work.mode)
+  work.path = Math.max(0, Math.min(m.paths.length - 1, i))
+  const p = pathOf(work.mode, work.path)
+  work.chapters = p.chapters
+  work.shots = p.shots
+  if (work.titleAuto !== false) work.title = titleOf(work)
+  touch(work)
+}
+export { FILM_MODES }
 
 export function promptOf(work) {
   if (!work) return ''
@@ -164,7 +226,7 @@ export function promptOf(work) {
     duration: work.duration,
     ratio: work.ratio,
     lensName: (FILM_LENS_GROUPS[work.lens || 0] || FILM_LENS_GROUPS[0]).name,
-    path: '',
+    path: pathLine(work),
     desc: templateDesc(work),
     chapters: work.chapters,
     shotsCount: work.shots,
@@ -190,7 +252,7 @@ export function snapshot(work, name) {
     name: name || (work.title || '版本') + ' · ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
     at: nowIso(),
     data: JSON.parse(JSON.stringify({
-      title: work.title, templateId: work.templateId, duration: work.duration, ratio: work.ratio,
+      title: work.title, templateId: work.templateId, mode: work.mode, path: work.path, duration: work.duration, ratio: work.ratio,
       chapters: work.chapters, shots: work.shots, seed: work.seed,
       lens: work.lens || 0, fx: work.fx || [-1], end: work.end || 0, mustExtra: work.mustExtra || '',
       hero: work.hero, region: work.region, mustShots: work.mustShots,

@@ -25,6 +25,21 @@
           <label class="lab">时长（秒）</label>
           <input class="inp short" type="number" min="15" max="600" :value="work.duration" @input="setDuration($event.target.value)" />
         </div>
+        <div class="ctl-title">创作模式 <small>换模式＝换整段分镜模板，节奏跟着走</small></div>
+        <div class="two-sel">
+          <label class="lab">模式
+            <select class="sel" :value="work.mode == null ? -1 : work.mode" @change="onMode(+$event.target.value)">
+              <option :value="-1">模板自带分镜（默认）</option>
+              <option v-for="(m, i) in modes" :key="m.id" :value="i">{{ m.name }} · {{ m.group }}</option>
+            </select>
+          </label>
+        </div>
+        <template v-if="work.mode >= 0">
+          <div class="ctl-title">剧情走向 <small>{{ modeNow.desc }}</small></div>
+          <div class="chips">
+            <button v-for="(p, i) in paths" :key="p.name" class="chip" :class="{ on: (work.path || 0) === i }" @click="onPath(i)">{{ p.name }}</button>
+          </div>
+        </template>
         <div class="ctl-title">画幅</div>
         <div class="chips">
           <button v-for="r in ratios" :key="r" class="chip" :class="{ on: work.ratio === r }" @click="setRatio(r)">{{ r }}</button>
@@ -200,7 +215,7 @@ import { computed, ref, watch } from 'vue'
 import { showToast } from 'vant'
 import {
   studio, currentWork, createWork, touch, saveStudio, snapshot, applyVersion,
-  rebuildShots, promptOf, uid, FILM_TEMPLATES,
+  rebuildShots, promptOf, uid, FILM_TEMPLATES, FILM_MODES, setMode, setPath, titleOf,
 } from '../../composables/useStudioStore'
 import { composePrompt, paceOf, validateParams, maxShotsOf, clampPace } from '../../utils/filmPromptBuilder'
 import {
@@ -213,6 +228,7 @@ const paces = FILM_PACES
 const lensGroups = FILM_LENS_GROUPS
 const cutChips = FILM_CUT_CHIPS
 const endings = FILM_ENDINGS
+const modes = FILM_MODES
 const themes = FILM_THEMES
 const presets = FILM_ROLES
 const statuses = FILM_WORK_STATUS
@@ -239,6 +255,8 @@ const shotCount = computed(() => shots.value.length) // keep lint quiet
 
 const maxChapters = computed(() => Math.min(16, work.value ? work.value.shots : 16))
 const maxShots = computed(() => (work.value ? maxShotsOf(work.value.duration) : 24))
+const modeNow = computed(() => { const m = work.value && work.value.mode; return (m != null && m >= 0) ? modes[m] : modes[0] })
+const paths = computed(() => modeNow.value.paths)
 
 // 地域选择路径
 const path = ref({ province: '', city: '', venue: '' })
@@ -318,7 +336,7 @@ function setShots(n) {
 function setLens(i) { work.value.lens = i; touch(work.value) }
 function setEnd(i) { work.value.end = i; touch(work.value) }
 function toggleFx(i) {
-  const a = (work.value.fx || [-1]).slice()
+  const a = (work.value.fx && work.value.fx.length ? work.value.fx : [-1]).slice()
   const next = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i)
   work.value.fx = next.length ? next : [-1]
   touch(work.value)
@@ -371,7 +389,9 @@ function usePreset(r) {
   work.value.hero.desc = r.desc
   touch(work.value)
 }
-function setTitle(v) { work.value.title = v; touch(work.value) }
+function setTitle(v) { work.value.title = v; work.value.titleAuto = false; touch(work.value) }
+function onMode(i) { setMode(work.value, i); showToast({ message: i < 0 ? '已切回模板自带分镜' : '已切到「' + modes[i].name + '」', duration: 1200 }) }
+function onPath(i) { setPath(work.value, i); showToast({ message: '剧情走向：' + paths.value[i].name, duration: 1200 }) }
 
 function toggleCustomMode() {
   work.value.customMode = !work.value.customMode
@@ -427,8 +447,8 @@ function promptFromVersion(id) {
   return composePrompt({
     title: d.title, duration: d.duration, ratio: d.ratio,
     lensName: (lensGroups[d.lens || 0] || lensGroups[0]).name,
-    path: '',
-    desc: tpl.desc || '',
+    path: (d.mode != null && d.mode >= 0 && FILM_MODES[d.mode]) ? (FILM_MODES[d.mode].name + ' · ' + FILM_MODES[d.mode].paths[d.path || 0].name) : '',
+    desc: (d.mode != null && d.mode >= 0 && FILM_MODES[d.mode]) ? (FILM_MODES[d.mode].paths[d.path || 0].desc || tpl.desc || '') : (tpl.desc || ''),
     chapters: d.chapters, shotsCount: d.shots,
     isLamb: tpl.cat === 'newyear',
     heroName: d.hero && d.hero.name, heroDesc: d.hero && d.hero.desc, role: '',

@@ -240,7 +240,7 @@ export function composePrompt(state) {
   const roleText = heroDesc && heroDesc.trim()
     ? heroDesc.trim()
     : (who ? '主角始终为' + who + '，保持外貌、体型、服装与运动方式一致。' : role || '')
-  const head2 = [lensName, path].filter(Boolean).join(' · ')
+  const head2 = path || lensName
   const pace = clampPace(duration, chapters, shotsCount || shots.length)
   const realShots = shots && shots.length ? shots.length : pace.shots
   // 参考站：结尾方式非 0 时，第二行的模板描述只留前两段
@@ -248,7 +248,8 @@ export function composePrompt(state) {
   const must = mustList(mustShots, mustExtra)
 
   const blocks = []
-  blocks.push('《' + (title || '喜事片场作品') + '》')
+  const tt = String(title || '喜事片场作品').trim()
+  blocks.push(/^《.*》$/.test(tt) ? tt : '《' + tt + '》')
   blocks.push('一次生成' + duration + '秒，' + ratio + '，' + (head2 || '电影混合') + '。' + pace.chapters + '段，' + realShots + '镜。' + (descText ? descText.replace(/[。.]+$/, '') + '。' : ''))
   blocks.push('【固定角色】' + roleText + '\n【视听风格】' + lookText)
   if (region) blocks.push('【地域素材】' + regionLine(region, who, isLamb) + '。依照分镜取舍，按地点换装，标志运镜融入对应场景，不额外增加时长。')
