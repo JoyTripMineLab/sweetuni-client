@@ -2,9 +2,9 @@
 <template>
   <div class="home">
     <section class="hero">
-      <div class="hero-tag">AI 喜帖视频 · 婚礼大屏宣传片</div>
+      <div class="hero-tag">AI 喜帖视频 · 婚礼大屏 · 新春喜庆短片</div>
       <h1>把你们的喜事，写成一支片。</h1>
-      <p>12 套免费模板 · 免登录直接体验。选模板 → 调段数镜数 → 一键复制提示词，去视频模型出片。</p>
+      <p>{{ freeCount }} 套免费模板 · 免登录直接体验。选模板 → 调段数镜数 → 一键复制提示词，去视频模型出片。</p>
       <div class="hero-actions">
         <button class="btn primary" @click="startBlank">开始创作</button>
         <button class="btn ghost" @click="go('templates')">逛模板</button>
@@ -28,8 +28,8 @@
 
     <section class="block">
       <div class="block-head">
-        <h2>婚礼精选</h2>
-        <button class="link" @click="go('templates')">12 套免费模板 ›</button>
+        <h2>精选模板</h2>
+        <button class="link" @click="go('templates')">{{ freeCount }} 套免费模板 ›</button>
       </div>
       <div class="feature-grid">
         <button v-for="t in featured" :key="t.id" class="feature-card" @click="pick(t)">
@@ -63,7 +63,12 @@ import { computed } from 'vue'
 import { studio, createWork, saveStudio } from '../../composables/useStudioStore'
 import { FILM_TEMPLATES } from '../../data/film-templates'
 
-const featured = computed(() => FILM_TEMPLATES.slice(0, 4))
+const freeCount = computed(() => FILM_TEMPLATES.length)
+const featured = computed(() => {
+  const w = FILM_TEMPLATES.filter((t) => t.cat !== 'newyear').slice(0, 2)
+  const n = FILM_TEMPLATES.filter((t) => t.cat === 'newyear').slice(0, 2)
+  return w.concat(n)
+})
 const quick = computed(() => {
   const q = (studio.query || '').trim()
   const list = q ? FILM_TEMPLATES.filter((t) => (t.name + t.style + t.tone + t.desc).includes(q)) : FILM_TEMPLATES

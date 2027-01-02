@@ -193,7 +193,13 @@ const paces = FILM_PACES
 const themes = FILM_THEMES
 const presets = FILM_ROLES
 const statuses = FILM_WORK_STATUS
-const mustPool = ['交换戒指', '掀头纱', '敬茶礼', '交杯酒', '抛捧花', '全场大合影', '父母落泪', '逆光剪影', '喜宴上菜', '彩带礼花', '婚礼倒计时', '牵手走过红毯']
+const WEDDING_MUST = ['交换戒指', '掀头纱', '敬茶礼', '交杯酒', '抛捧花', '全场大合影', '父母落泪', '逆光剪影', '喜宴上菜', '彩带礼花', '婚礼倒计时', '牵手走过红毯']
+const NEWYEAR_MUST = ['贴春联', '年夜饭', '舞龙舞狮', '发红包', '放烟花', '全家福', '拜年作揖', '返乡进站', '小羊登场', '守岁钟声', '包饺子', '庙会糖画']
+const isNewYear = computed(() => {
+  const t = FILM_TEMPLATES.find((x) => x.id === (work.value ? work.value.templateId : ''))
+  return !!(t && t.cat === 'newyear')
+})
+const mustPool = computed(() => (isNewYear.value ? NEWYEAR_MUST : WEDDING_MUST))
 const dims = [
   { key: 'culture', label: '地域文化' },
   { key: 'costume', label: '服饰造型' },

@@ -2,7 +2,7 @@
 // 对齐参考站「底层组装逻辑」：段×镜分配 → 秒数切分 → 逐镜取节拍/运镜/转场 → 五段式提示词
 // 所有随机来自 seed，同 seed 同结果（重掷 = 换 seed）
 
-import { FILM_PACES, FILM_TRANSITIONS, FILM_CAMERA_MOVES } from '../data/film-libraries'
+import { FILM_PACES, FILM_TRANSITIONS, FILM_TRANSITIONS_NEWYEAR, FILM_CAMERA_MOVES } from '../data/film-libraries'
 
 // 极简确定性 hash（32 位）
 export function hashSeed(str) {
@@ -56,6 +56,7 @@ function beatOf(seg, i) {
 // 生成全部镜头
 export function buildShots({ template, duration = 30, chapters = 8, shots = 16, seed = 1, locked = {}, manual = {}, salt = {} }) {
   const segs = template && template.segs ? template.segs : []
+  const banks = template && template.cat === 'newyear' ? FILM_TRANSITIONS_NEWYEAR : FILM_TRANSITIONS
   const counts = allocateShots(chapters, shots)
   const times = shotTimes(duration, shots)
   const out = []
@@ -68,7 +69,7 @@ export function buildShots({ template, duration = 30, chapters = 8, shots = 16, 
       const beat = beatOf(seg, k)
       const s = seed + ':' + (salt[key] || 0)
       const camera = pick(FILM_CAMERA_MOVES, s, 'cam' + key)
-      const bank = FILM_TRANSITIONS[hashSeed(s + ':bank' + (c + 1)) % FILM_TRANSITIONS.length]
+      const bank = banks[hashSeed(s + ':bank' + (c + 1)) % banks.length]
       const trans = pick(bank.items, s, 'tr' + key)
       const auto = [beat, camera, trans ? trans.v : ''].filter(Boolean).join('。') + '。'
       const isLocked = !!locked[key]
@@ -130,7 +131,7 @@ export function composePrompt(state) {
   lines.push('《' + (title || '喜事片场作品') + '》')
   lines.push('一次生成' + duration + '秒，' + ratio + '，' + (pace || '自定义') + '。')
 
-  const who = heroName && heroName.trim() ? heroName.trim() : '新人'
+  const who = heroName && heroName.trim() ? heroName.trim() : ''
   const roleText = heroDesc && heroDesc.trim()
     ? heroDesc.trim()
     : (heroName && heroName.trim() ? '主角始终为' + heroName.trim() + '，保持外貌、体型、服装与动作方式一致。' : role || '')

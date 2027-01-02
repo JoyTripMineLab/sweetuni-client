@@ -67,6 +67,8 @@ export function findTemplate(id) {
 // 新建作品（从模板或空白）
 export function createWork(templateId) {
   const t = findTemplate(templateId)
+  const presetId = t.cat === 'newyear' ? 'lamb' : 'couple'
+  const preset = FILM_ROLES.find((r) => r.id === presetId) || FILM_ROLES[0]
   const work = {
     id: uid(),
     title: t.name,
@@ -77,8 +79,8 @@ export function createWork(templateId) {
     chapters: t.chapters,
     shots: t.shots,
     seed: 1,
-    hero: { name: '', desc: '', presetId: 'couple' },
-    region: defaultRegion(),
+    hero: { name: '', desc: preset.desc, presetId: preset.id },
+    region: defaultRegion(t.cat === 'newyear'),
     mustShots: [],
     note: '',
     locked: {},
@@ -99,8 +101,8 @@ export function createWork(templateId) {
   return work
 }
 
-export function defaultRegion() {
-  const p = FILM_THEMES[0]
+export function defaultRegion(isNewYear) {
+  const p = FILM_THEMES.find((x) => x.code === (isNewYear ? 'theme-newyear' : 'theme-cn')) || FILM_THEMES[0]
   return { code: p.code, name: p.name, level: 'theme', culture: p.culture, costume: p.costume, route: p.route, flavor: p.flavor, custom: p.custom, camera: p.camera }
 }
 
@@ -137,7 +139,7 @@ export function promptOf(work) {
     duration: work.duration,
     ratio: work.ratio,
     pace: paceOf(work.chapters, work.shots),
-    heroName: work.hero.name,
+    heroName: work.hero.name || '',
     heroDesc: work.hero.desc,
     role: '',
     look: FILM_LOOK.film,
