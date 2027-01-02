@@ -118,6 +118,9 @@ export function rebuildShots(work) {
   const pace = clampPace(work.duration, work.chapters, work.shots)
   work.chapters = pace.chapters
   work.shots = pace.shots
+  // 夹掉越界镜位时同步清理其锁定/手改/salt，避免孤儿键
+  const prune = (m) => { for (const k of Object.keys(m || {})) { if (Number(k) > pace.shots) delete m[k] } }
+  prune(work.locked); prune(work.manual); prune(work.salt)
   return buildShots({
     template: tpl,
     duration: work.duration,
@@ -187,7 +190,7 @@ export function snapshot(work, name) {
     name: name || (work.title || '版本') + ' · ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
     at: nowIso(),
     data: JSON.parse(JSON.stringify({
-      title: work.title, duration: work.duration, ratio: work.ratio,
+      title: work.title, templateId: work.templateId, duration: work.duration, ratio: work.ratio,
       chapters: work.chapters, shots: work.shots, seed: work.seed,
       lens: work.lens || 0, fx: work.fx || [-1], end: work.end || 0, mustExtra: work.mustExtra || '',
       hero: work.hero, region: work.region, mustShots: work.mustShots,
@@ -203,7 +206,9 @@ export function snapshot(work, name) {
 }
 
 export function applyVersion(work, v) {
-  Object.assign(work, JSON.parse(JSON.stringify(v.data)))
+  const d = JSON.parse(JSON.stringify(v.data))
+  if (!d.templateId) delete d.templateId
+  Object.assign(work, d)
   work.seed = v.data.seed
   work.status = work.status || '草稿'
   touch(work)

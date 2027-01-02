@@ -56,7 +56,7 @@
         </div>
         <div class="ctl-title">转场方式 <small>剧情衔接默认走顺切库，可再叠 6 类</small></div>
         <div class="chips">
-          <button v-for="c in cutChips" :key="c.value" class="chip" :class="{ on: (work.fx || [-1]).includes(c.value) }" @click="toggleFx(c.value)">{{ c.name }}</button>
+          <button v-for="c in cutChips" :key="c.value" class="chip" :class="{ on: (work.fx && work.fx.length ? work.fx : [-1]).includes(c.value) }" @click="toggleFx(c.value)">{{ c.name }}</button>
         </div>
         <div class="p-foot">当前：{{ work.chapters }} 段 · {{ work.shots }} 镜 · 模板《{{ work.templateName }}》</div>
       </section>
@@ -225,7 +225,7 @@ const isNewYear = computed(() => {
 const mustPool = computed(() => (isNewYear.value ? NEWYEAR_MUST : WEDDING_MUST))
 const dims = [
   { key: 'culture', label: '地域文化' },
-  { key: 'costume', label: '服饰造型' },
+  { key: 'costume', label: '地域服饰' },
   { key: 'route', label: '场景路线' },
   { key: 'flavor', label: '地方风味' },
   { key: 'custom', label: '民俗现场' },
@@ -286,8 +286,9 @@ const prompt = computed(() => (work.value ? promptOf(work.value) : ''))
 function createNew() { createWork(FILM_TEMPLATES[0].id); window.scrollTo(0, 0) }
 function onStatus(s) { work.value.status = s; touch(work.value) }
 function setDuration(v) {
-  const n = parseInt(v, 10)
-  if (!Number.isFinite(n)) return
+  const raw = parseInt(v, 10)
+  if (!Number.isFinite(raw)) return
+  const n = Math.min(600, Math.max(15, raw))
   work.value.duration = n
   touch(work.value)
 }
@@ -422,10 +423,14 @@ function promptFromVersion(id) {
   const v = work.value.versions.find((x) => x.id === id)
   if (!v) return ''
   const d = v.data
+  const tpl = FILM_TEMPLATES.find((x) => x.id === (d.templateId || work.value.templateId)) || {}
   return composePrompt({
     title: d.title, duration: d.duration, ratio: d.ratio,
     lensName: (lensGroups[d.lens || 0] || lensGroups[0]).name,
+    path: '',
+    desc: tpl.desc || '',
     chapters: d.chapters, shotsCount: d.shots,
+    isLamb: tpl.cat === 'newyear',
     heroName: d.hero && d.hero.name, heroDesc: d.hero && d.hero.desc, role: '',
     look: FILM_LOOK.film, region: d.region, mustShots: d.mustShots || [], mustExtra: d.mustExtra || '',
     note: d.note || '', end: d.end || 0,

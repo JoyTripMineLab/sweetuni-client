@@ -143,7 +143,7 @@ export const FILM_TEMPLATES = [
     ],
   },
   {
-    id: 'countdown', name: '倒计时·大屏开场', style: '大屏', tone: '燃', chapters: 8, shots: 16, ratio: '16:9', duration: 15,
+    id: 'countdown', name: '倒计时·大屏开场', style: '大屏', tone: '燃', chapters: 8, shots: 8, ratio: '16:9', duration: 15,
     desc: '婚礼大屏开场短片：从倒数到开场，一秒不停，直接把气氛推到最高。',
     segs: [
       { label: '序 · 数字', beats: ['黑屏中央亮起一个巨大的「10」，沙砾感纹理在数字里流动', '数字跳到「9」，镜头穿进数字内部，光从孔洞里炸开'] },
@@ -243,7 +243,7 @@ export const FILM_TEMPLATES = [
     ],
   },
   {
-    id: 'ny-greeting', cat: 'newyear', name: '拜年·大屏祝福', style: '大屏', tone: '喜庆', chapters: 8, shots: 12, ratio: '16:9', duration: 20,
+    id: 'ny-greeting', cat: 'newyear', name: '拜年·大屏祝福', style: '大屏', tone: '喜庆', chapters: 8, shots: 11, ratio: '16:9', duration: 20,
     desc: '20 秒拜年大屏短片：吉语、全家、烟花，一秒不拖。',
     segs: [
       { label: '序 · 起势', beats: ['黑场里红灯笼亮起，金粉在空中飞舞', '一个「春」字被写满，笔锋甩出一串金光'] },

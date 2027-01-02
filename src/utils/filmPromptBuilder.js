@@ -142,7 +142,7 @@ export function buildShots({ template, duration = 30, chapters = 8, shots = 16, 
       } else if (bankOrder.length) {
         const bank = bankOrder[idx % bankOrder.length]
         const items = bank.items && bank.items.length ? bank.items : FILM_QUICK_CUTS
-        trans = items[(Math.floor(idx / bankOrder.length) + hashSeed(s + ':tr')) % items.length] || ''
+        trans = items[Math.floor(idx / bankOrder.length) % items.length] || ''
       } else {
         trans = FILM_QUICK_CUTS[idx % FILM_QUICK_CUTS.length] || ''
       }
@@ -247,7 +247,7 @@ export function composePrompt(state) {
 
   const blocks = []
   blocks.push('《' + (title || '喜事片场作品') + '》')
-  blocks.push('一次生成' + duration + '秒，' + ratio + '，' + (head2 || '电影混合') + '。' + pace.chapters + '段，' + realShots + '镜。' + descText)
+  blocks.push('一次生成' + duration + '秒，' + ratio + '，' + (head2 || '电影混合') + '。' + pace.chapters + '段，' + realShots + '镜。' + (descText ? descText.replace(/[。.]+$/, '') + '。' : ''))
   blocks.push('【固定角色】' + roleText + '\n【视听风格】' + lookText)
   if (region) blocks.push('【地域素材】' + regionLine(region, who, isLamb) + '。依照分镜取舍，按地点换装，标志运镜融入对应场景，不额外增加时长。')
   if (must.length) blocks.push('【必拍内容】' + must.join('；'))
