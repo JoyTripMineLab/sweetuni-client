@@ -61,6 +61,8 @@ const routes = [
   { path: '/invitation', component: () => import('../views/Invitation.vue'), meta: { title: '发喜帖' } },
   // 未央 2026-12-04 · 发喜帖一期：模板推荐页（复刻婚贝四段式 + 共创预留）
   { path: '/invitation/templates', component: () => import('../views/InvitationTemplates.vue'), meta: { title: '喜帖模板' } },
+  // 2027-01-02 沐燊拍板 · 喜事片场（AI 喜帖视频 / 婚礼大屏宣传片提示词工作台）
+  { path: '/studio', component: () => import('../views/Studio.vue'), meta: { title: '喜事片场' } },
   { path: '/invitation/templates/list', component: () => import('../views/InvitationTemplateList.vue'), meta: { title: '模板列表' } },
   // 未央 2026-12-04 · 我的喜帖：我发出的喜帖 + 我创建的模板
   { path: '/invitation/mine', component: () => import('../views/MyInvitations.vue'), meta: { title: '我的喜帖' } },

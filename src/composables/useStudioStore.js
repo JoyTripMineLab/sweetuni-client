@@ -1,0 +1,193 @@
+// 喜事片场 · 本地状态（localStorage 持久化；P0 不上后端）
+// 对齐参考站「作品仅在本页暂存」的提示条：本地存，不联网，刷新不丢（我们比它多存一层）
+import { reactive, watch } from 'vue'
+import { FILM_TEMPLATES, FILM_PRO_PACKS } from '../data/film-templates'
+import { FILM_ROLES, FILM_THEMES, FILM_LOOK } from '../data/film-libraries'
+import { buildShots, composePrompt, validateParams, paceOf } from '../utils/filmPromptBuilder'
+
+const KEY = 'sweet_studio_v1'
+
+export const studio = reactive({
+  loaded: false,
+  tab: 'home',         // home | works | templates | roles | shop
+  user: '',            // 预留给 P1 登录态
+  works: [],           // 作品库
+  currentId: '',       // 当前编辑中的作品
+  roles: [],           // 自定义角色
+  query: '',           // 搜索词
+})
+
+export function uid() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
+  return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+}
+
+function nowIso() { return new Date().toISOString() }
+
+export function loadStudio() {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) {
+      const d = JSON.parse(raw)
+      if (d && typeof d === 'object') {
+        studio.works = Array.isArray(d.works) ? d.works : []
+        studio.roles = Array.isArray(d.roles) ? d.roles : []
+        studio.currentId = d.currentId || ''
+        studio.tab = d.tab || 'home'
+      }
+    }
+  } catch (e) { /* ignore */ }
+  if (!studio.roles.length) studio.roles = defaultRoles()
+  studio.loaded = true
+}
+
+function defaultRoles() {
+  return FILM_ROLES.map((r) => ({ id: r.id, name: r.name, desc: r.desc, tag: r.tag, builtin: true }))
+}
+
+let saveTimer = null
+export function saveStudio() {
+  if (saveTimer) clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        works: studio.works.slice(0, 60),
+        roles: studio.roles,
+        currentId: studio.currentId,
+        tab: studio.tab,
+      }))
+    } catch (e) { /* 配额满时静默 */ }
+  }, 300)
+}
+
+export function findTemplate(id) {
+  return FILM_TEMPLATES.find((t) => t.id === id) || FILM_TEMPLATES[0]
+}
+
+// 新建作品（从模板或空白）
+export function createWork(templateId) {
+  const t = findTemplate(templateId)
+  const work = {
+    id: uid(),
+    title: t.name,
+    templateId: t.id,
+    templateName: t.name,
+    duration: t.duration,
+    ratio: t.ratio,
+    chapters: t.chapters,
+    shots: t.shots,
+    seed: 1,
+    hero: { name: '', desc: '', presetId: 'couple' },
+    region: defaultRegion(),
+    mustShots: [],
+    note: '',
+    locked: {},
+    manual: {},
+    salt: {},
+    shotsData: [],
+    customMode: false,
+    customText: '',
+    status: '草稿',
+    versions: [],
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+  }
+  work.shotsData = rebuildShots(work)
+  studio.works.unshift(work)
+  studio.currentId = work.id
+  saveStudio()
+  return work
+}
+
+export function defaultRegion() {
+  const p = FILM_THEMES[0]
+  return { code: p.code, name: p.name, level: 'theme', culture: p.culture, costume: p.costume, route: p.route, flavor: p.flavor, custom: p.custom, camera: p.camera }
+}
+
+export function rebuildShots(work) {
+  const t = findTemplate(work.templateId)
+  const tpl = { ...t, segs: t.segs || [] }
+  return buildShots({
+    template: tpl,
+    duration: work.duration,
+    chapters: work.chapters,
+    shots: work.shots,
+    seed: work.seed,
+    locked: work.locked || {},
+    manual: work.manual || {},
+    salt: work.salt || {},
+  })
+}
+
+export function touch(work) {
+  work.updatedAt = nowIso()
+  work.shotsData = rebuildShots(work)
+  saveStudio()
+}
+
+export function currentWork() {
+  return studio.works.find((w) => w.id === studio.currentId) || null
+}
+
+export function promptOf(work) {
+  if (!work) return ''
+  const shots = work.shotsData && work.shotsData.length ? work.shotsData : rebuildShots(work)
+  return composePrompt({
+    title: work.title,
+    duration: work.duration,
+    ratio: work.ratio,
+    pace: paceOf(work.chapters, work.shots),
+    heroName: work.hero.name,
+    heroDesc: work.hero.desc,
+    role: '',
+    look: FILM_LOOK.film,
+    region: work.region,
+    mustShots: work.mustShots,
+    note: work.note,
+    shots,
+    shotsText: work.customMode ? (work.customText || '') : '',
+  })
+}
+
+// 保存版本快照
+export function snapshot(work, name) {
+  const v = {
+    id: uid(),
+    name: name || (work.title || '版本') + ' · ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+    at: nowIso(),
+    data: JSON.parse(JSON.stringify({
+      title: work.title, duration: work.duration, ratio: work.ratio,
+      chapters: work.chapters, shots: work.shots, seed: work.seed,
+      hero: work.hero, region: work.region, mustShots: work.mustShots,
+      note: work.note, locked: work.locked, manual: work.manual,
+      salt: work.salt, customMode: work.customMode, customText: work.customText,
+      shotsData: work.shotsData,
+    })),
+  }
+  work.versions.unshift(v)
+  if (work.versions.length > 12) work.versions.length = 12
+  saveStudio()
+  return v
+}
+
+export function applyVersion(work, v) {
+  Object.assign(work, JSON.parse(JSON.stringify(v.data)))
+  work.seed = v.data.seed
+  work.status = work.status || '草稿'
+  touch(work)
+  return work
+}
+
+export function removeWork(id) {
+  const i = studio.works.findIndex((w) => w.id === id)
+  if (i >= 0) studio.works.splice(i, 1)
+  if (studio.currentId === id) studio.currentId = ''
+  saveStudio()
+}
+
+export function setStatus(work, status) {
+  work.status = status
+  touch(work)
+}
+
+export { FILM_TEMPLATES, FILM_PRO_PACKS, FILM_ROLES, FILM_THEMES, composePrompt, validateParams }

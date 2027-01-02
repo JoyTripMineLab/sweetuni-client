@@ -52,6 +52,11 @@
           <div class="card-desc">我发出的 · 我创建的</div>
           <span class="card-arrow">›</span>
         </button>
+        <button class="banner-card" @click="goStudio">
+          <div class="card-title">喜事片场</div>
+          <div class="card-desc">AI 视频 · 提示词</div>
+          <span class="card-arrow">›</span>
+        </button>
       </div>
     </div>
 
@@ -338,6 +343,7 @@ async function onPick(t) {
 function goMine() { router.push('/invitation/mine') }
 function onSearch() { showToast('搜索功能开发中') }
 function goWorkshop() { window.location.href = '/font-lab/full/' }
+function goStudio() { router.push('/studio') }
 function onBack() { safeBack(router) }
 
 onMounted(async () => {
